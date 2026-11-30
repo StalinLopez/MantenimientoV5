@@ -10,27 +10,36 @@ import json
 
 app = Flask(__name__)
 
+
+ALLOWED_ORIGINS = [
+    "http://localhost:8000",
+    "http://127.0.0.1:8000",
+
+    # Dominio real de producción
+    "https://mantenimientov5.vercel.app"
+]
+
 CORS(app, resources={
     r"/api/*": {
-        "origins": [
-            "http://localhost:8080",
-            "http://127.0.0.1:8080"
-        ],
-        "methods": ["GET", "OPTIONS"],
-        "allow_headers": ["Content-Type"]
+        "origins": ALLOWED_ORIGINS,
+        "methods": ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+        "allow_headers": ["Content-Type", "Authorization"]
     }
 })
-
 # =====================================================
 # 1. CONEXION A NEON
 # =====================================================
 
 BASE = Path(__file__).resolve().parent.parent.parent
 
+# Cargar el .env ubicado en la raíz del proyecto
+ENV_PATH = BASE / ".env"
+
 load_dotenv(
-    BASE / "Base_Datos" / ".env",
+    ENV_PATH,
     override=True
 )
+
 
 DATABASE_URL = os.getenv("DATABASE_URL")
 
