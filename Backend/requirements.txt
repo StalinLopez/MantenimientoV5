@@ -1,4 +1,0 @@
-flask>=3
-flask-cors>=4
-psycopg[binary]>=3.2,<4
-python-dotenv>=1,<2
