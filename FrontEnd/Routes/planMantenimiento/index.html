@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Plan de Mantenimiento | Portal SAP</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="../styles/planMantenimiento/plan_mantenimiento.css">
+
+
+</head>
+
+<body>
+
+<div class="app-shell">
+
+<aside class="sidebar">
+
+  <div class="brand">
+    <div class="brand-title">PORTAL<br>MANTENIMIENTO</div>
+    <div class="brand-sub">SAP · Ingeniería</div>
+  </div>
+
+  <nav class="side-nav">
+        <a href="../Login/"><span class="nav-icon">♟</span>Inicio</a>
+    <a href="../avisos/"><span class="nav-icon">♟</span>Control Avisos</a>
+    <a href="../ordenes/"><span class="nav-icon">⚒</span>Control Órdenes</a>
+    <a href="../planMantenimiento/"><span class="nav-icon">▤</span>Plan de Mantenimiento</a>
+    <a href="../dashboardSap/"><span class="nav-icon">▥</span>Dashboard SAP</a>
+  </nav>
+</aside>
+
+
+<main class="main">
+
+<header class="page-header">
+
+  <div>
+    <div class="eyebrow">GESTIÓN DE MANTENIMIENTO</div>
+
+    <h1>Demanda Plan de Mantenimiento</h1>
+
+    <p>
+      Demanda valorizada, recurrencias mensuales,
+      criticidad y disponibilidad de repuestos.
+    </p>
+  </div>
+
+  <div class="header-actions">
+
+    <input
+      id="excelFile"
+      type="file"
+      accept=".xlsx,.xls"
+      style="display:none"
+    >
+
+    <button id="btnUploadExcel" class="btn btn-success">
+      Cargar Excel
+    </button>
+
+    <button id="btnClear" class="btn btn-secondary">
+      Limpiar filtros
+    </button>
+
+    <button id="btnExport" class="btn btn-success">
+      Exportar CSV
+    </button>
+
+  </div>
+
+</header>
+
+<div style="
+  background:#fff;
+  border-bottom:1px solid #dce5ef;
+  padding:8px 28px;
+  font-size:11px;
+  color:#66758a;
+">
+  <strong>Fuente de datos:</strong>
+  <span id="dataSourceStatus">Cargando...</span>
+</div>
+
+<section class="dashboard-layout">
+<section class="filters-card" aria-label="Filtros de consulta">
+  <div class="filters-heading"><div><strong>⚲ Filtros de consulta</strong><p>Filtra por período, línea, equipo, sistema y criticidad. Selecciones combinadas automáticamente.</p></div></div>
+  <div class="filters-horizontal"><details class="filter-dropdown" data-filter="month"><summary><span class="filter-label">Mes de inicio / intervención</span><span class="filter-choice" data-choice="month">Todos</span><span class="filter-chevron">⌄</span></summary><div class="filter-popup"><div id="filterMonth" class="check-list scroll"></div></div></details><details class="filter-dropdown" data-filter="line"><summary><span class="filter-label">Línea</span><span class="filter-choice" data-choice="line">Todos</span><span class="filter-chevron">⌄</span></summary><div class="filter-popup"><input id="searchLine" class="filter-search" type="text" placeholder="Buscar línea..." autocomplete="off"><div id="filterLine" class="check-list scroll"></div></div></details><details class="filter-dropdown" data-filter="equipment"><summary><span class="filter-label">Equipo</span><span class="filter-choice" data-choice="equipment">Todos</span><span class="filter-chevron">⌄</span></summary><div class="filter-popup"><input id="searchEquipment" class="filter-search" type="text" placeholder="Buscar equipo..." autocomplete="off"><div id="filterEquipment" class="check-list scroll"></div></div></details><details class="filter-dropdown" data-filter="system"><summary><span class="filter-label">Sistema</span><span class="filter-choice" data-choice="system">Todos</span><span class="filter-chevron">⌄</span></summary><div class="filter-popup"><input id="searchSystem" class="filter-search" type="text" placeholder="Buscar sistema..." autocomplete="off"><div id="filterSystem" class="check-list scroll"></div></div></details><details class="filter-dropdown" data-filter="criticality"><summary><span class="filter-label">Criticidad</span><span class="filter-choice" data-choice="criticality">Todos</span><span class="filter-chevron">⌄</span></summary><div class="filter-popup"><div id="filterCriticality" class="check-list scroll"></div></div></details></div>
+  <div class="filters-extra"><div class="filters-additional"><details class="filter-dropdown" data-filter="justification"><summary><span class="filter-label">Justificación</span><span class="filter-choice" data-choice="justification">Todos</span><span class="filter-chevron">⌄</span></summary><div class="filter-popup"><div id="filterJustification" class="check-list scroll"></div></div></details><details class="filter-dropdown" data-filter="frequency"><summary><span class="filter-label">Frecuencia</span><span class="filter-choice" data-choice="frequency">Todos</span><span class="filter-chevron">⌄</span></summary><div class="filter-popup"><div id="filterFrequency" class="check-list scroll"></div></div></details></div><button type="button" class="btn btn-secondary" id="btnClearInline">↻ Limpiar filtros</button></div>
+</section>
+<div class="content">
+<!-- KPI -->
+<section class="kpi-grid">
+
+  <article class="kpi kpi-primary">
+
+    <div class="kpi-icon">▤</div>
+
+    <div>
+
+      <span class="kpi-label">
+        VALOR DEMANDA FILTRADA
+      </span>
+
+      <strong id="kpiFilteredValue">$0</strong>
+
+      <small id="kpiSelectedMonths">
+        Todos los meses
+      </small>
+
+    </div>
+
+  </article>
+
+
+  <article class="kpi">
+
+    <div class="kpi-icon blue">▧</div>
+
+    <div>
+
+      <span class="kpi-label">
+        VALOR ANUAL DEL PLAN
+      </span>
+
+      <strong id="kpiAnnualValue">$0</strong>
+
+      <small id="kpiRecords">
+        0 registros
+      </small>
+
+    </div>
+
+  </article>
+
+  <article class="kpi kpi-green"><div class="kpi-icon blue">▤</div><div><span class="kpi-label">REGISTROS FILTRADOS</span><strong id="kpiFilteredRecords">0</strong><small>Filas de demanda</small></div></article>
+  <article class="kpi kpi-amber"><div class="kpi-icon warning">▦</div><div><span class="kpi-label">MESES PROGRAMADOS</span><strong id="kpiProgrammedMonths">0</strong><small>Meses con demanda</small></div></article>
+</section>
+
+<!-- TABLA -->
+<section class="panel table-panel">
+
+  <div class="panel-header">
+
+    <div>
+
+      <h2>Detalle de demanda</h2>
+
+      <p id="resultSummary">
+        Cargando información...
+      </p>
+
+    </div>
+
+
+    <div class="panel-actions">
+
+      <button
+        id="btnOnlyMissing"
+        class="btn btn-outline-danger">
+        Ver faltantes
+      </button>
+
+
+      <select
+        id="pageSize"
+        class="page-size">
+
+        <option value="20">20 filas</option>
+        <option value="50">50 filas</option>
+        <option value="100">100 filas</option>
+
+      </select>
+
+    </div>
+
+  </div>
+
+
+  <div class="table-wrap">
+
+    <table id="demandTable">
+
+      <thead>
+
+        <tr>
+          <th>CÓDIGO SAP</th>
+          <th>DENOMINACIÓN</th>
+          <th class="num">CANT. DEMANDA</th>
+          <th class="num">VALOR UNIT.</th>
+          <th class="num">VALOR DEMANDA</th>
+          <th>LÍNEA</th>
+          <th>EQUIPO</th>
+          <th>SISTEMA</th>
+          <th>FRECUENCIA</th>
+          <th>MESES PROGRAMADOS</th>
+          <th>CRITICIDAD</th>
+          
+          
+          
+        </tr>
+
+      </thead>
+
+      <tbody></tbody>
+
+    </table>
+
+  </div>
+
+
+  <div class="pagination">
+
+    <button id="prevPage" class="page-btn">‹</button>
+
+    <span id="pageInfo">
+      Página 1
+    </span>
+
+    <button id="nextPage" class="page-btn">›</button>
+
+  </div>
+
+</section>
+
+
+<!-- GRÁFICOS -->
+<section class="charts-grid">
+
+  <article class="panel chart-panel">
+
+    <div class="panel-header compact">
+
+      <div>
+
+        <h2>Demanda por mes</h2>
+
+        <p>
+          Valor del plan según cada ocurrencia programada.
+        </p>
+
+      </div>
+
+    </div>
+
+    <div class="chart-container">
+      <canvas id="monthlyChart"></canvas>
+    </div>
+
+  </article>
+
+
+  <article class="panel chart-panel">
+
+    <div class="panel-header compact">
+
+      <div>
+
+        <h2>Valor por criticidad</h2>
+
+        <p>
+          Distribución de la demanda filtrada por criticidad.
+        </p>
+
+      </div>
+
+    </div>
+
+    <div class="criticidad-chart-layout">
+      <div class="chart-container donut"><canvas id="justificationChart"></canvas></div>
+      <div id="criticidadLegend" class="criticidad-legend" aria-label="Valores por criticidad"></div>
+    </div>
+
+  </article>
+
+</section>
+
+
+</div>
+</section>
+
+</main>
+</div>
+
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+<!-- v=7 fuerza cargar JS nuevo -->
+<script src="js/plan_mantenimiento.js?v=13"></script>
+
+</body>
+</html>

@@ -1,0 +1,642 @@
+
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+
+    <meta charset="utf-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+
+    <title>Dashboard SAP | Mantenimiento</title>
+
+    <link rel="stylesheet" href="../styles/dashboardSap/styles.css">
+
+</head>
+
+<body>
+
+    <!-- ==========================================
+         1. MENU LATERAL
+    =========================================== -->
+
+    <aside>
+
+        <div class="brand">
+            tesalia ✦ cbc
+        </div>
+
+        <h3>PORTAL MANTENIMIENTO</h3>
+
+        <small>SAP · Ingeniería</small>
+
+        <nav>
+    <a href="../Login/"><span class="nav-icon">♟</span>Inicio</a>
+     <a href="../avisos/"><span class="nav-icon">♟</span>Control Avisos</a>
+    <a href="../ordenes/"><span class="nav-icon">⚒</span>Control Órdenes</a>
+    <a href="../planMantenimiento/"><span class="nav-icon">▤</span>Plan de Mantenimiento</a>
+    <a href="../dashboardSap/"><span class="nav-icon">▥</span>Dashboard SAP</a>
+        </nav>
+
+    </aside>
+
+
+    <main>
+
+        <!-- ======================================
+             2. ENCABEZADO PRINCIPAL
+        ======================================= -->
+
+        <header>
+
+            <div class="eyebrow">
+                GESTIÓN DE MANTENIMIENTO · MACHACHI
+            </div>
+
+            <h1>Dashboard de Mantenimiento SAP</h1>
+
+            <p>
+                Seguimiento de órdenes IW39 ·
+                Mantenimiento autónomo y preventivo
+            </p>
+
+            <div id="status" role="status">
+                Conectando con los datos...
+            </div>
+
+        </header>
+
+
+        <section>
+
+            <!-- ==================================
+                 3. PESTAÑAS DE MANTENIMIENTO
+            =================================== -->
+
+            <div class="tabs">
+
+                <button
+                    class="tab active"
+                    data-mode="autonomo"
+                    aria-pressed="true"
+                >
+                    ⚙ Mantenimiento Autónomo
+                </button>
+
+                <button
+                    class="tab"
+                    data-mode="preventivo"
+                    aria-pressed="false"
+                >
+                    🛠 Mantenimiento Preventivo
+                </button>
+
+                <button
+                    class="tab"
+                    data-mode="todas"
+                    aria-pressed="false"
+                >
+                    ▤ Todas las órdenes IW39
+                </button>
+
+            </div>
+
+
+            <!-- ==================================
+                 4. FILTROS Y SEGMENTADORES
+            =================================== -->
+
+            <div class="filters panel">
+
+                <!-- FILTRO POR AÑO -->
+
+                <div class="slicer" data-slicer="anio">
+
+                    <span class="slicer-label">
+                        Año
+                    </span>
+
+                    <button
+                        type="button"
+                        class="slicer-trigger"
+                    >
+                        Todos ▾
+                    </button>
+
+                    <div class="slicer-popup">
+
+                        <input
+                            class="slicer-search"
+                            type="search"
+                            placeholder="Buscar..."
+                        >
+
+                        <div class="slicer-options"></div>
+
+                        <button
+                            type="button"
+                            class="slicer-clear"
+                        >
+                            Limpiar selección
+                        </button>
+
+                    </div>
+
+                </div>
+
+
+                <!-- FILTRO POR MES -->
+
+                <div class="slicer" data-slicer="mes">
+
+                    <span class="slicer-label">
+                        Mes
+                    </span>
+
+                    <button
+                        type="button"
+                        class="slicer-trigger"
+                    >
+                        Todos ▾
+                    </button>
+
+                    <div class="slicer-popup">
+
+                        <input
+                            class="slicer-search"
+                            type="search"
+                            placeholder="Buscar..."
+                        >
+
+                        <div class="slicer-options"></div>
+
+                        <button
+                            type="button"
+                            class="slicer-clear"
+                        >
+                            Limpiar selección
+                        </button>
+
+                    </div>
+
+                </div>
+
+
+                <!-- FILTRO POR CLASE DE ORDEN -->
+
+                <div class="slicer" data-slicer="clase">
+
+                    <span class="slicer-label">
+                        Clase de orden (Y)
+                    </span>
+
+                    <button
+                        type="button"
+                        class="slicer-trigger"
+                    >
+                        Todos ▾
+                    </button>
+
+                    <div class="slicer-popup">
+
+                        <input
+                            class="slicer-search"
+                            type="search"
+                            placeholder="Buscar..."
+                        >
+
+                        <div class="slicer-options"></div>
+
+                        <button
+                            type="button"
+                            class="slicer-clear"
+                        >
+                            Limpiar selección
+                        </button>
+
+                    </div>
+
+                </div>
+
+
+                <!-- FILTRO POR ACTIVIDAD PM -->
+
+                <div class="slicer" data-slicer="tipo">
+
+                    <span class="slicer-label">
+                        Actividad PM (Z)
+                    </span>
+
+                    <button
+                        type="button"
+                        class="slicer-trigger"
+                    >
+                        Todos ▾
+                    </button>
+
+                    <div class="slicer-popup">
+
+                        <input
+                            class="slicer-search"
+                            type="search"
+                            placeholder="Buscar..."
+                        >
+
+                        <div class="slicer-options"></div>
+
+                        <button
+                            type="button"
+                            class="slicer-clear"
+                        >
+                            Limpiar selección
+                        </button>
+
+                    </div>
+
+                </div>
+
+
+                <!-- FILTRO POR TIPO DE PLAN -->
+
+                <div class="slicer" data-slicer="planm">
+
+                    <span class="slicer-label">
+                        Tipo por plan (V)
+                    </span>
+
+                    <button
+                        type="button"
+                        class="slicer-trigger"
+                    >
+                        Todos ▾
+                    </button>
+
+                    <div class="slicer-popup">
+
+                        <input
+                            class="slicer-search"
+                            type="search"
+                            placeholder="Buscar..."
+                        >
+
+                        <div class="slicer-options"></div>
+
+                        <button
+                            type="button"
+                            class="slicer-clear"
+                        >
+                            Limpiar selección
+                        </button>
+
+                    </div>
+
+                </div>
+
+
+                <!-- FILTRO POR ESTADO -->
+
+                <div class="slicer" data-slicer="estado">
+
+                    <span class="slicer-label">
+                        Estado
+                    </span>
+
+                    <button
+                        type="button"
+                        class="slicer-trigger"
+                    >
+                        Todos ▾
+                    </button>
+
+                    <div class="slicer-popup">
+
+                        <input
+                            class="slicer-search"
+                            type="search"
+                            placeholder="Buscar..."
+                        >
+
+                        <div class="slicer-options"></div>
+
+                        <button
+                            type="button"
+                            class="slicer-clear"
+                        >
+                            Limpiar selección
+                        </button>
+
+                    </div>
+
+                </div>
+
+
+                <!-- BUSCADOR DE ORDENES -->
+
+                <label>
+
+                    Buscar orden
+
+                    <input
+                        id="buscar"
+                        placeholder="N.º de orden"
+                    >
+
+                </label>
+
+
+                <!-- BOTONES DE ACCION -->
+
+                <button id="actualizar">
+                    ↻ Actualizar
+                </button>
+
+                <button id="limpiar" class="secondary">
+                    Limpiar filtros
+                </button>
+
+            </div>
+
+
+            <!-- ==================================
+                 5. REGLAS DE CLASIFICACION
+            =================================== -->
+
+            <div class="notice" id="validation">
+
+                Tipo por plan (columna V):
+                con número = Preventivo;
+                vacío = Correctivo.
+
+                Selección múltiple en todos los segmentadores.
+
+                Clasificación por Cl.actividad PM:
+                100–102 Autónomo;
+                103–104 Preventivo (Mecánico y Eléctrico).
+
+                Las demás actividades se conservan
+                en Todas las órdenes.
+
+                Si el JSON no incluye cl_actividad_pm,
+                se mostrarán sin clasificar hasta
+                actualizar la exportación IW39.
+
+                Los indicadores se calculan con
+                los datos JSON disponibles.
+
+                El cumplimiento mostrado es cierre técnico
+                (cerradas / abiertas + cerradas),
+                no necesariamente la medida DAX
+                «01. % STATUS MES» de Power BI.
+
+            </div>
+
+
+            <!-- ==================================
+                 6. INDICADORES PRINCIPALES
+            =================================== -->
+
+            <div class="cards">
+
+                <!-- TOTAL DE ORDENES -->
+
+                <article>
+
+                    <span>Órdenes en selección</span>
+
+                    <strong id="total">—</strong>
+
+                </article>
+
+
+                <!-- ORDENES CERRADAS -->
+
+                <article>
+
+                    <span>Órdenes cerradas</span>
+
+                    <strong id="cerradas">—</strong>
+
+                </article>
+
+
+                <!-- ORDENES ABIERTAS -->
+
+                <article>
+
+                    <span>Órdenes abiertas</span>
+
+                    <strong id="abiertas">—</strong>
+
+                </article>
+
+
+                <!-- PORCENTAJE DE CIERRE TECNICO -->
+
+                <article>
+
+                    <span>% cierre técnico</span>
+
+                    <strong id="cierre">—</strong>
+
+                </article>
+
+
+                <!-- COSTO PLANIFICADO -->
+
+                <article>
+
+                    <span>Costo planificado</span>
+
+                    <strong id="plan">—</strong>
+
+                </article>
+
+
+                <!-- COSTO REAL -->
+
+                <article>
+
+                    <span>Costo real</span>
+
+                    <strong id="real">—</strong>
+
+                </article>
+
+            </div>
+
+
+            <!-- ==================================
+                 7. GRAFICOS PRINCIPALES
+            =================================== -->
+
+            <div class="gridtop">
+
+                <!-- ESTATUS GENERAL -->
+
+                <div class="panel">
+
+                    <h2>ESTATUS GENERAL</h2>
+
+                    <p class="hint">
+                        Órdenes abiertas y cerradas
+                    </p>
+
+                    <div id="generalChart"></div>
+
+                </div>
+
+
+                <!-- CLASIFICACION SAP -->
+
+                <div class="panel">
+
+                    <h2>CLASIFICACIÓN</h2>
+
+                    <p class="hint">
+                        Distribución de clasificación SAP
+                    </p>
+
+                    <div id="classificationChart"></div>
+
+                </div>
+
+
+                <!-- ESTATUS POR LINEA -->
+
+                <div class="panel">
+
+                    <h2>ESTATUS POR LÍNEA</h2>
+
+                    <p class="hint">
+                        Porcentaje de órdenes abiertas
+                        y cerradas por línea o área
+                        (IW39, columna C)
+                    </p>
+
+                    <div
+                        id="descriptionChart"
+                        class="chartscroll"
+                    >
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- ==================================
+                 8. GRAFICO DE ESTATUS MENSUAL
+            =================================== -->
+
+            <div class="panel">
+
+                <div class="heading">
+
+                    <div>
+
+                        <h2>ESTATUS MENSUAL</h2>
+
+                        <p class="hint">
+                            Porcentaje mensual de órdenes
+                            cerradas y abiertas ·
+                            Meta según mantenimiento seleccionado
+                        </p>
+
+                    </div>
+
+                    <span class="badge" id="goalBadge">
+                        Meta 60 %
+                    </span>
+
+                </div>
+
+                <div id="monthlyChart"></div>
+
+            </div>
+
+
+            <!-- ==================================
+                 9. TABLA DE ORDENES SAP
+            =================================== -->
+
+            <div class="panel">
+
+                <div class="table-head">
+
+                    <h2>DETALLE DE ÓRDENES SAP</h2>
+
+                    <span id="cantidad"></span>
+
+                </div>
+
+
+                <!-- TABLA CON DESPLAZAMIENTO -->
+
+                <div class="scroll">
+
+                    <table>
+
+                        <thead>
+
+                            <tr>
+
+                                <th>Orden</th>
+
+                                <th>Descripción</th>
+
+                                <th>Clase orden</th>
+
+                                <th>Actividad PM</th>
+
+                                <th>Clasificación</th>
+
+                                <th>Status sistema PLANNER</th>
+
+                                <th>Estado agrupado</th>
+
+                                <th>Fecha ref.</th>
+
+                                <th>Costo plan.</th>
+
+                                <th>Costo real</th>
+
+                            </tr>
+
+                        </thead>
+
+                        <tbody id="filas"></tbody>
+
+                    </table>
+
+                </div>
+
+
+                <!-- NOTA DE VISUALIZACION -->
+
+                <p class="note">
+
+                    Se muestran las primeras 80 órdenes
+                    filtradas.
+
+                    Los indicadores consideran todas
+                    las órdenes.
+
+                </p>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- ==========================================
+         10. JAVASCRIPT PRINCIPAL
+    =========================================== -->
+
+    <script src="app.js?v=35"></script>
+
+</body>
+
+</html>
