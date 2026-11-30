@@ -1,7 +1,7 @@
 // CONTROL AVISOS SAP
 // VERSIÓN API NEON
 // CONFIGURACIÓN
-const DATA_URL = window.AVISOS_API_URL || "http://127.0.0.1:5002/api/iw28/consultar";
+const DATA_URL = window.AVISOS_API_URL || "https://mantenimiento-v5-gilt.vercel.app/api/iw28/consultar";
 // VARIABLES GLOBALES
 let DATA = [];
 let VERSION_ACTUAL = "";
