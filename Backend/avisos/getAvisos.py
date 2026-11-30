@@ -10,12 +10,19 @@ import json
 
 app = Flask(__name__)
 
+FRONTEND_URL = os.getenv("FRONTEND_URL", "").strip().rstrip("/")
+
+ORIGENES = [
+    "http://localhost:8080",
+    "http://127.0.0.1:8080"
+]
+
+if FRONTEND_URL:
+    ORIGENES.append(FRONTEND_URL)
+
 CORS(app, resources={
     r"/api/*": {
-        "origins": [
-            "http://localhost:8080",
-            "http://127.0.0.1:8080"
-        ],
+        "origins": ORIGENES,
         "methods": ["GET", "OPTIONS"],
         "allow_headers": ["Content-Type"]
     }
