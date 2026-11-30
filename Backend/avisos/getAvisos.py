@@ -11,13 +11,15 @@ import json
 app = Flask(__name__)
 
 
+FRONTEND_URL = os.getenv("FRONTEND_URL", "").strip().rstrip("/")
+
 ALLOWED_ORIGINS = [
     "http://localhost:8000",
-    "http://127.0.0.1:8000",
-
-    # Dominio real de producción
-    "https://mantenimientov5.vercel.app"
+    "http://127.0.0.1:8000"
 ]
+
+if FRONTEND_URL:
+    ALLOWED_ORIGINS.append(FRONTEND_URL)
 
 CORS(app, resources={
     r"/api/*": {
