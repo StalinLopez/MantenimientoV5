@@ -110,17 +110,12 @@
   <div class="sidebar-logo"><img src="./assets/portada/tesalia-cbc-logo.png" alt="Tesalia CBC"></div>
   <div class="brand"><strong>PORTAL DE<br>MANTENIMIENTO</strong><span>SAP · Ingeniería</span></div>
   <nav class="nav" aria-label="Módulos del portal">
-    <a class="active" aria-current="page" href="../Login/"><span class="nav-icon">⌂</span>Inicio</a>
+    <a href="../Login/"><span class="nav-icon">♟</span>Inicio</a>
     <a href="../avisos/"><span class="nav-icon">♟</span>Control Avisos</a>
-    <a href="./PLANILLA_DIARIA/"><span class="nav-icon">⚒</span>Control Órdenes</a>
-    <a href="./seguimiento-avisos/"><span class="nav-icon">▣</span>Seguimiento Avisos</a>
-    <a href="./planilla-semana/"><span class="nav-icon">▦</span>Planilla Semana</a>
-    <a href="./plan_mantenimiento_web/index.html?v=6"><span class="nav-icon">▤</span>Plan de Mantenimiento</a>
-    <a href="./dashboard_sap/"><span class="nav-icon">▥</span>Dashboard SAP</a>
-    <a href="./informance_3d_2025_2026/" title="Análisis de paros 2025 vs. 2026"><span class="nav-icon">◈</span>Informance 3D · Paros</a>
+    <a href="../ordenes/"><span class="nav-icon">⚒</span>Control Órdenes</a>
+    <a href="../planMantenimiento/"><span class="nav-icon">▤</span>Plan de Mantenimiento</a>
+    <a href="../dashboardSap/"><span class="nav-icon">▥</span>Dashboard SAP</a>
   </nav>
-  <div class="future">PRÓXIMAMENTE</div><div class="soon">▤ &nbsp; Presupuesto</div><div class="soon">▣ &nbsp; Repuestos</div>
-  <div class="slogan">PERSONAS QUE<br>REFRESCAN UN<br>FUTURO MEJOR</div>
 </aside>
 <main class="main">
   <header class="hero">
@@ -136,13 +131,274 @@
   <section class="content" aria-label="Módulos disponibles">
     <div class="section-heading"><div class="heading-icon">▦</div><div><h2>Módulos del Portal</h2><p>Acceso rápido a las principales herramientas de mantenimiento.</p></div></div>
     <div class="cards">
-      <article class="card card--avisos"><div class="card-inner"><div class="card-header"><div class="icon">A</div><h3>Control de Avisos SAP</h3></div><p>Seguimiento de avisos, estados, responsables, tiempos de notificación y detalle operativo.</p><ul class="features"><li>Avisos abiertos y cerrados</li><li>Estado de tiempo</li><li>Seguimiento por responsable</li><li>Descarga de detalle</li></ul><a class="open" href="./avisos/">Abrir Control Avisos →</a></div></article>
-      <article class="card card--seguimiento"><div class="card-inner"><div class="card-header"><div class="icon">SA</div><h3>Seguimiento de Avisos SAP</h3></div><p>Registro y consulta compartida del seguimiento de avisos de mantenimiento, con evidencias fotográficas.</p><ul class="features"><li>Consulta de avisos y órdenes SAP</li><li>Registro de seguimiento</li><li>Evidencias fotográficas</li><li>Información compartida mediante Supabase</li></ul><a class="open" href="./seguimiento-avisos/">Abrir Seguimiento Avisos →</a></div></article>
-      <article class="card card--ot"><div class="card-inner"><div class="card-header"><div class="icon">OT</div><h3>Control de Órdenes de Trabajo</h3></div><p>Seguimiento de la programación, estado SAP y notificaciones de las órdenes de trabajo.</p><ul class="features"><li>Programación publicada</li><li>Estados IW39 e IW47</li><li>Cumplimiento de notificación</li><li>Consulta y descarga de detalle</li></ul><a class="open" href="./PLANILLA_DIARIA/">Abrir Control Órdenes →</a></div></article>
-      <article class="card card--planilla"><div class="card-inner"><div class="card-header"><div class="icon">PS</div><h3>Planilla Semana de Ingeniería</h3></div><p>Programación semanal compartida de trabajos de Ingeniería, integrada con Avisos, Órdenes SAP e ingresos manuales.</p><ul class="features"><li>Programación semanal</li><li>Avisos y Órdenes SAP</li><li>Ingreso manual por línea y equipo</li><li>Información compartida entre usuarios</li></ul><a class="open" href="./planilla-semana/">Abrir Planilla Semana →</a></div></article>
-      <article class="card card--plan"><div class="card-inner"><div class="card-header"><div class="icon">PM</div><h3>Plan de Mantenimiento</h3></div><p>Consulta de la demanda del plan de mantenimiento, materiales, valorización, recurrencias y disponibilidad de repuestos.</p><ul class="features"><li>Filtro por mes, línea y equipo</li><li>Mes de inicio e intervenciones 2, 3 y 4</li><li>Demanda valorizada por mantenimiento</li><li>Criticidad, justificación y stock</li></ul><a class="open" href="./plan_mantenimiento_web/index.html?v=6">Abrir Plan de Mantenimiento →</a></div></article>
-      <article class="card card--sap"><div class="card-inner"><div class="card-header"><div class="icon">SAP</div><h3>Dashboard de Mantenimiento SAP</h3></div><p>Indicadores de órdenes de trabajo, estados SAP, costos y notificaciones, actualizados desde los datos publicados.</p><ul class="features"><li>Órdenes abiertas y cerradas</li><li>Porcentaje de cierre</li><li>Costos planificados y reales</li><li>Consulta de órdenes y notificaciones</li></ul><a class="open" href="./dashboard_sap/">Abrir Dashboard SAP →</a></div></article>
-      <article class="card card--informance" aria-label="Análisis de Paros Informance 3D">
+      
+<!-- ==========================================
+     1. CONTROL DE AVISOS SAP
+=========================================== -->
+
+<article class="card card--avisos">
+
+    <div class="card-inner">
+
+        <div class="card-header">
+
+            <div class="icon">A</div>
+
+            <h3>Control de Avisos SAP</h3>
+
+        </div>
+
+        <p>
+            Seguimiento de avisos, estados, responsables,
+            tiempos de notificación y detalle operativo.
+        </p>
+
+        <ul class="features">
+
+            <li>Avisos abiertos y cerrados</li>
+
+            <li>Estado de tiempo</li>
+
+            <li>Seguimiento por responsable</li>
+
+            <li>Descarga de detalle</li>
+
+        </ul>
+
+        <a class="open" href="../avisos/">
+            Abrir Control Avisos →
+        </a>
+
+    </div>
+
+</article>
+
+
+<!-- ==========================================
+     2. SEGUIMIENTO DE AVISOS SAP
+     <article class="card card--seguimiento">
+
+    <div class="card-inner">
+
+        <div class="card-header">
+
+            <div class="icon">SA</div>
+
+            <h3>Seguimiento de Avisos SAP</h3>
+
+        </div>
+
+        <p>
+            Registro y consulta compartida del seguimiento
+            de avisos de mantenimiento, con evidencias
+            fotográficas.
+        </p>
+
+        <ul class="features">
+
+            <li>Consulta de avisos y órdenes SAP</li>
+
+            <li>Registro de seguimiento</li>
+
+            <li>Evidencias fotográficas</li>
+
+            <li>Información compartida mediante Supabase</li>
+
+        </ul>
+
+        <a class="open" href="./seguimiento-avisos/">
+            Abrir Seguimiento Avisos →
+        </a>
+
+    </div>
+
+</article>
+=========================================== -->
+
+
+
+
+<!-- ==========================================
+     3. CONTROL DE ORDENES DE TRABAJO
+=========================================== -->
+
+<article class="card card--ot">
+
+    <div class="card-inner">
+
+        <div class="card-header">
+
+            <div class="icon">OT</div>
+
+            <h3>Control de Órdenes de Trabajo</h3>
+
+        </div>
+
+        <p>
+            Seguimiento de la programación, estado SAP
+            y notificaciones de las órdenes de trabajo.
+        </p>
+
+        <ul class="features">
+
+            <li>Programación publicada</li>
+
+            <li>Estados IW39 e IW47</li>
+
+            <li>Cumplimiento de notificación</li>
+
+            <li>Consulta y descarga de detalle</li>
+
+        </ul>
+
+        <a class="open" href="../ordenes/">
+            Abrir Control Órdenes →
+        </a>
+
+    </div>
+
+</article>
+
+
+<!-- ==========================================
+     4. PLANILLA SEMANAL DE INGENIERIA
+     <article class="card card--planilla">
+
+    <div class="card-inner">
+
+        <div class="card-header">
+
+            <div class="icon">PS</div>
+
+            <h3>Planilla Semana de Ingeniería</h3>
+
+        </div>
+
+        <p>
+            Programación semanal compartida de trabajos
+            de Ingeniería, integrada con Avisos,
+            Órdenes SAP e ingresos manuales.
+        </p>
+
+        <ul class="features">
+
+            <li>Programación semanal</li>
+
+            <li>Avisos y Órdenes SAP</li>
+
+            <li>Ingreso manual por línea y equipo</li>
+
+            <li>Información compartida entre usuarios</li>
+
+        </ul>
+
+        <a class="open" href="./planilla-semana/">
+            Abrir Planilla Semana →
+        </a>
+
+    </div>
+
+</article>
+
+=========================================== -->
+
+
+
+<!-- ==========================================
+     5. PLAN DE MANTENIMIENTO
+=========================================== -->
+
+<article class="card card--plan">
+
+    <div class="card-inner">
+
+        <div class="card-header">
+
+            <div class="icon">PM</div>
+
+            <h3>Plan de Mantenimiento</h3>
+
+        </div>
+
+        <p>
+            Consulta de la demanda del plan de mantenimiento,
+            materiales, valorización, recurrencias
+            y disponibilidad de repuestos.
+        </p>
+
+        <ul class="features">
+
+            <li>Filtro por mes, línea y equipo</li>
+
+            <li>Mes de inicio e intervenciones 2, 3 y 4</li>
+
+            <li>Demanda valorizada por mantenimiento</li>
+
+            <li>Criticidad, justificación y stock</li>
+
+        </ul>
+
+        <a
+            class="open"
+            href="../planMantenimiento/"
+        >
+            Abrir Plan de Mantenimiento →
+        </a>
+
+    </div>
+
+</article>
+
+
+<!-- ==========================================
+     6. DASHBOARD DE MANTENIMIENTO SAP
+=========================================== -->
+
+<article class="card card--sap">
+
+    <div class="card-inner">
+
+        <div class="card-header">
+
+            <div class="icon">SAP</div>
+
+            <h3>Dashboard de Mantenimiento SAP</h3>
+
+        </div>
+
+        <p>
+            Indicadores de órdenes de trabajo,
+            estados SAP, costos y notificaciones,
+            actualizados desde los datos publicados.
+        </p>
+
+        <ul class="features">
+
+            <li>Órdenes abiertas y cerradas</li>
+
+            <li>Porcentaje de cierre</li>
+
+            <li>Costos planificados y reales</li>
+
+            <li>Consulta de órdenes y notificaciones</li>
+
+        </ul>
+
+        <a class="open" href="../dashboardSap/">
+            Abrir Dashboard SAP →
+        </a>
+
+    </div>
+
+</article>
+
+
+<!-- ==========================================
+     7. ANALISIS DE PAROS INFORMANCE 3D<article
+    class="card card--informance"
+    aria-label="Análisis de Paros Informance 3D"
+>
+
         <div class="card-inner">
           <div class="card-header"><div class="icon">3D</div><h3>Análisis de Paros Informance 3D</h3></div>
           <p>Comparativo de horas de paro 2025 vs. 2026 con visualización interactiva de equipos por línea de producción.</p>
@@ -155,6 +411,9 @@
           <a class="open" href="./informance_3d_2025_2026/" title="Abrir análisis de paros en Informance 3D">Abrir Informance 3D →</a>
         </div>
       </article>
+=========================================== -->
+
+
     </div>
     <div class="next"><strong>Portal preparado para crecer:</strong> posteriormente podremos incorporar Presupuesto, Repuestos y otros módulos sin cambiar la dirección principal.</div>
   </section>
