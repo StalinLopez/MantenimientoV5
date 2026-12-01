@@ -10,9 +10,24 @@ import os
 import psycopg
 
 app = Flask(__name__)
-CORS(app, resources={r'/api/*': {'origins': ['http://localhost:8080', 'http://127.0.0.1:8080'], 'methods': ['GET', 'OPTIONS']}})
-app.json.ensure_ascii = False
-app.json.sort_keys = False
+
+FRONTEND_URL = os.getenv("FRONTEND_URL", "").strip().rstrip("/")
+
+ALLOWED_ORIGINS = [
+    "http://localhost:8000",
+    "http://127.0.0.1:8000"
+]
+
+if FRONTEND_URL:
+    ALLOWED_ORIGINS.append(FRONTEND_URL)
+
+CORS(app, resources={
+    r"/api/*": {
+        "origins": ALLOWED_ORIGINS,
+        "methods": ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+        "allow_headers": ["Content-Type", "Authorization"]
+    }
+})
 
 BASE = Path(__file__).resolve().parents[2]
 load_dotenv(BASE / '.env', override=True)

@@ -10,8 +10,26 @@ from flask_cors import CORS
 
 load_dotenv(Path(__file__).resolve().parents[2] / '.env', override=True)
 app = Flask(__name__)
-CORS(app, resources={r'/api/*': {'origins': ['http://localhost:8080', 'http://127.0.0.1:8080']}})
-app.json.ensure_ascii = False
+app = Flask(__name__)
+
+
+FRONTEND_URL = os.getenv("FRONTEND_URL", "").strip().rstrip("/")
+
+ALLOWED_ORIGINS = [
+    "http://localhost:8000",
+    "http://127.0.0.1:8000"
+]
+
+if FRONTEND_URL:
+    ALLOWED_ORIGINS.append(FRONTEND_URL)
+
+CORS(app, resources={
+    r"/api/*": {
+        "origins": ALLOWED_ORIGINS,
+        "methods": ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+        "allow_headers": ["Content-Type", "Authorization"]
+    }
+})
 SQL = '''
 WITH o AS (
  SELECT DISTINCT ON (orden) * FROM public.ordenes
