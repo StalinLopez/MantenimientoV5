@@ -11,6 +11,10 @@ load_dotenv(Path(__file__).resolve().parent.parent / ".env", override=True)
 from avisos.getAvisos import bp as avisos_bp
 from ordenes.getOrdenes import bp as ordenes_bp
 from avisos.getEstadoTiempo import bp as estado_tiempo_bp
+from Base_Datos.iw28_Update import bp as iw28_bp
+from Base_Datos.iw39_Update import bp as iw39_bp
+from Base_Datos.iw47_Update import bp as iw47_bp
+
 
 app = Flask(__name__)
 
@@ -37,6 +41,9 @@ def estado():
 app.register_blueprint(avisos_bp)
 app.register_blueprint(ordenes_bp)
 app.register_blueprint(estado_tiempo_bp)
+app.register_blueprint(iw28_bp)
+app.register_blueprint(iw39_bp)
+app.register_blueprint(iw47_bp)
 
 if __name__ == "__main__":
     app.run(host="127.0.0.1", port=5002)
