@@ -75,12 +75,17 @@ def convertir_fecha(valor):
     return None
 
 def convertir_hora(valor):
-    if isinstance(valor, (datetime, time)):
-        hora = valor.time() if isinstance(valor, datetime) else valor
-        return hora.strftime("%H:%M:%S")
+    if isinstance(valor, datetime):
+        return valor.time().replace(tzinfo=None)
+ 
+    if isinstance(valor, time):
+        return valor.replace(tzinfo=None)
+ 
     try:
-        return time.fromisoformat(texto(valor)).strftime("%H:%M:%S")
-    except ValueError:
+        return time.fromisoformat(
+            texto(valor)
+        ).replace(tzinfo=None)
+    except (ValueError, TypeError):
         return None
 
 def calcular_estado_tiempo(fila):
