@@ -1,7 +1,6 @@
 from pathlib import Path
 import os
 import re
-
 from dotenv import load_dotenv
 from flask import Flask, jsonify
 from flask_cors import CORS

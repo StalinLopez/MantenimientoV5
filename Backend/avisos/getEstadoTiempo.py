@@ -4,8 +4,11 @@ import psycopg
 import os
 import hashlib
 import json
+from datetime import datetime, date, time
+from collections import Counter
 
-bp = Blueprint("avisos", __name__)
+
+bp = Blueprint("estado_tiempo", __name__)
 
 # =====================================================
 # 1. CONEXION A NEON
@@ -72,12 +75,11 @@ def convertir_fecha(valor):
     return None
 
 def convertir_hora(valor):
-    if isinstance(valor, datetime):
-        return valor.time()
-    if isinstance(valor, time):
-        return valor
+    if isinstance(valor, (datetime, time)):
+        hora = valor.time() if isinstance(valor, datetime) else valor
+        return hora.strftime("%H:%M:%S")
     try:
-        return time.fromisoformat(texto(valor))
+        return time.fromisoformat(texto(valor)).strftime("%H:%M:%S")
     except ValueError:
         return None
 
@@ -118,11 +120,8 @@ def procesar_aviso(fila):
         'textoNotificacion': texto(fila['texto_notificacion'])
     }
 
-@app.get('/api/estado')
-def estado():
-    return jsonify(ok=True, servicio='API Estado Tiempo IW28-IW39-IW47')
 
-@app.get('/api/avisos/estado-tiempo')
+@bp.get('/api/avisos/estado-tiempo')
 def consultar_estado_tiempo():
     try:
         if not DATABASE_URL:
@@ -147,11 +146,6 @@ def consultar_estado_tiempo():
         print(indicadores, flush=True)
         return jsonify(ok=True, indicadores=indicadores, data=datos)
     except Exception as error:
-        app.logger.exception('Error consultando estado de tiempo')
+        current_app.logger.exception('Error consultando estado de tiempo')
         return jsonify(ok=False, error=type(error).__name__, mensaje='Error consultando Neon; revisar terminal del servidor'), 500
 
-if __name__ == '__main__':
-    if not DATABASE_URL:
-        raise ValueError('No se encontro DATABASE_URL en .env')
-    print('API ESTADO TIEMPO - NEON | Puerto 5005')
-    app.run(host='127.0.0.1', port=5005, debug=False, threaded=True, use_reloader=False)

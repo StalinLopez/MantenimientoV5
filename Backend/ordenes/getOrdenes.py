@@ -1,33 +1,13 @@
-from pathlib import Path
 from datetime import datetime
 from zoneinfo import ZoneInfo
 import os
 import psycopg
 from psycopg.rows import dict_row
-from dotenv import load_dotenv
-from flask import Flask, jsonify
-from flask_cors import CORS
+from flask import Blueprint, jsonify, current_app
 
-load_dotenv(Path(__file__).resolve().parents[2] / '.env', override=True)
-app = Flask(__name__)
-FRONTEND_URL = os.getenv("FRONTEND_URL", "").strip().rstrip("/")
+bp = Blueprint("ordenes", __name__)
 
-ALLOWED_ORIGINS = [
-    "http://localhost:8000",
-    "http://127.0.0.1:8000"
-]
 
-if FRONTEND_URL:
-    ALLOWED_ORIGINS.append(FRONTEND_URL)
-
-CORS(app, resources={
-    r"/api/*": {
-        "origins": ALLOWED_ORIGINS,
-        "methods": ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
-        "allow_headers": ["Content-Type", "Authorization"]
-    }
-})
-app.json.ensure_ascii = False
 SQL = '''
 WITH o AS (
  SELECT DISTINCT ON (orden) * FROM public.ordenes
@@ -58,11 +38,9 @@ def procesar(r):
     tiempo = 'POR NOTIFICAR' if not contab else ('REVISAR' if dias is None or dias < 0 else ('DENTRO DE TIEMPO' if dias <= 3 else 'FUERA DE TIEMPO'))
     return dict(orden=r['orden'], estadoOrden=estado, estadoTiempo=tiempo, statusSAP=r['status_sistema'] or '', responsable=r['puesto_trabajo_responsable'] or 'SIN RESPONSABLE', equipo=r['equipo'] or '', descripcionEquipo=r['descripcion_equipo'] or '', descripcion=r['texto_breve'] or '', fechaPlanilla=fecha.isoformat() if fecha else '', fechaContab=contab.isoformat() if contab else '', costoPlan=float(r['coste_total_plan']) if r['coste_total_plan'] is not None else None, costoReal=float(r['coste_total_real']) if r['coste_total_real'] is not None else None, textoNotificacion=r['texto_notificacion'] or '', dias=dias, existeIW47=r['orden_iw47'] is not None)
 
-@app.get('/api/estado')
-def estado():
-    return jsonify(ok=True, servicio='Control de órdenes')
 
-@app.get('/api/ordenes/consultar')
+
+@bp.get('/api/ordenes/consultar')
 def consultar():
     try:
         with psycopg.connect(os.environ['DATABASE_URL'], row_factory=dict_row, connect_timeout=15) as conn:
@@ -72,8 +50,5 @@ def consultar():
         data = [procesar(r) for r in rows]
         return jsonify(ok=True, data=data, cantidadOrdenes=len(data), coincidenciasIW47=sum(x['existeIW47'] for x in data), lastUpdate=datetime.now(ZoneInfo('America/Guayaquil')).isoformat())
     except Exception:
-        app.logger.exception('Error consultando órdenes')
+        current_app.logger.exception('Error consultando órdenes')
         return jsonify(ok=False, error='No se pudo consultar Neon. Revise la terminal de la API.'), 500
-
-if __name__ == '__main__':
-    app.run(host='127.0.0.1', port=5006, debug=False)

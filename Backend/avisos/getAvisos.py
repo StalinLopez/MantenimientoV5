@@ -125,7 +125,7 @@ def convertir_fecha(valor):
     try:
         return datetime.fromisoformat(texto).date()
     except ValueError:
-        app.logger.warning("Fecha no reconocida: %s", texto)
+        current_app.logger.warning("Fecha no reconocida: %s", texto)
         return None
 
 
@@ -172,24 +172,13 @@ def formatear_actualizacion(valor):
 
     except ValueError:
         return texto
-# =====================================================
-# 6. VERIFICAR ESTADO DE LA API
-# =====================================================
 
-@app.route("/api/estado", methods=["GET"])
-def estado():
-
-    return jsonify({
-        "ok": True,
-        "servicio": "API Consulta Avisos SAP",
-        "estado": "Disponible"
-    })
 
 # =====================================================
 # 7. CONSULTAR AVISOS DESDE NEON
 # =====================================================
 
-@app.route("/api/iw28/consultar", methods=["GET"])
+@bp.route("/api/iw28/consultar", methods=["GET"])
 def consultar_iw28():
 
     try:
@@ -372,7 +361,7 @@ def consultar_iw28():
 
     except Exception as error:
 
-      app.logger.exception("Error consultando Neon")
+      current_app.logger.exception("Error consultando Neon")
 
       return jsonify({ 
         "ok": False,
@@ -380,27 +369,3 @@ def consultar_iw28():
         "error": type(error).__name__
         }), 500
 
-
-# =====================================================
-# 8. INICIAR API
-# =====================================================
-
-if __name__ == "__main__":
-
-    app.json.sort_keys = False
-    app.json.ensure_ascii = False
-
-    print("====================================")
-    print("MANTENIMIENTO V5")
-    print("API CONSULTA AVISOS SAP")
-    print("BASE DE DATOS: NEON POSTGRESQL")
-    print("PUERTO: 5002")
-    print("====================================")
-
-    app.run(
-        host="127.0.0.1",
-        port=5002,
-        debug=False,
-        threaded=True,
-        use_reloader=False
-    )
