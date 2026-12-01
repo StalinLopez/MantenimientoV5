@@ -1,47 +1,21 @@
-from flask import Flask, jsonify
-from flask_cors import CORS
+from flask import Blueprint, jsonify, current_app
 from psycopg.rows import dict_row
-from pathlib import Path
-from dotenv import load_dotenv
 import psycopg
 import os
 import hashlib
 import json
 
-app = Flask(__name__)
+bp = Blueprint("avisos", __name__)
 
-FRONTEND_URL = os.getenv("FRONTEND_URL", "").strip().rstrip("/")
-
-ALLOWED_ORIGINS = [
-    "http://localhost:8000",
-    "http://127.0.0.1:8000"
-]
-
-if FRONTEND_URL:
-    ALLOWED_ORIGINS.append(FRONTEND_URL)
-
-CORS(app, resources={
-    r"/api/*": {
-        "origins": ALLOWED_ORIGINS,
-        "methods": ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
-        "allow_headers": ["Content-Type", "Authorization"]
-    }
-})
 # =====================================================
 # 1. CONEXION A NEON
 # =====================================================
-
-BASE = Path(__file__).resolve().parents[2]
-
-RUTA_ENV = BASE / ".env"
-
-load_dotenv(RUTA_ENV, override=True)
+# El .env se carga una sola vez en Backend/app.py
 
 DATABASE_URL = os.getenv("DATABASE_URL")
 
 if not DATABASE_URL:
     raise ValueError("No se encontro DATABASE_URL")
-
 # =====================================================
 # 2. MAPA DE MESES
 # =====================================================
