@@ -6,7 +6,7 @@
     // 1. CONFIGURACIÓN DE LA API
     // =====================================================
 
-    const API = 'https://mantenimiento-v5-gilt.vercel.app/api/ordenes/consultar';
+    const API = 'http://127.0.0.1:5006/api/ordenes/consultar';
 
     const $ = id => document.getElementById(id);
 

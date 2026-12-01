@@ -10,7 +10,6 @@ import os
 import psycopg
 
 app = Flask(__name__)
-
 FRONTEND_URL = os.getenv("FRONTEND_URL", "").strip().rstrip("/")
 
 ALLOWED_ORIGINS = [
@@ -28,6 +27,8 @@ CORS(app, resources={
         "allow_headers": ["Content-Type", "Authorization"]
     }
 })
+app.json.ensure_ascii = False
+app.json.sort_keys = False
 
 BASE = Path(__file__).resolve().parents[2]
 load_dotenv(BASE / '.env', override=True)

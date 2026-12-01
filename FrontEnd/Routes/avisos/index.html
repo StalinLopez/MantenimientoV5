@@ -36,13 +36,11 @@
 </div>
 
 <nav class="portal-module-nav" aria-label="Módulos del portal">
-  <a href="../Login/index.html"><span class="module-nav-icon">⌂</span> Inicio</a>
-  <a href="../avisos/" class="active" aria-current="page"><span class="module-nav-icon">▣</span> Control Avisos</a>
-  <a href="../ordenes/"><span class="module-nav-icon">⚒</span> Control Órdenes</a>
-  <a href="../seguimiento-avisos/"><span class="module-nav-icon">▤</span> Seguimiento Avisos</a>
-  <a href="../planilla-semana/"><span class="module-nav-icon">▦</span> Planilla Semana</a>
-  <a href="../plan_mantenimiento_web/index.html?v=6"><span class="module-nav-icon">▥</span> Plan de Mantenimiento</a>
-  <a href="../dashboard_sap/"><span class="module-nav-icon">▧</span> Dashboard SAP</a>
+    <a href="../Login/"><span class="nav-icon">♟</span>Inicio</a>
+    <a href="../avisos/"><span class="nav-icon">♟</span>Control Avisos</a>
+    <a href="../ordenes/"><span class="nav-icon">⚒</span>Control Órdenes</a>
+    <a href="../planMantenimiento/"><span class="nav-icon">▤</span>Plan de Mantenimiento</a>
+    <a href="../dashboardSap/"><span class="nav-icon">▥</span>Dashboard SAP</a>
 </nav>
 
 </aside>
@@ -73,15 +71,229 @@
 
 <main class="content"><section class="filter-toolbar" aria-label="Filtros de consulta SAP">
   <div class="filter-toolbar-header"><div class="filter-heading-icon">☷</div><div><h2>Filtros de consulta</h2><p>Consulta y análisis de avisos de mantenimiento SAP</p></div></div>
-  <div class="filter-toolbar-grid">
-    <div class="filter-group filter-field filter-field-month"><label for="monthFilter"><span class="filter-symbol">▦</span> Mes</label><select id="monthFilter"><option value="Todas">Todos los meses</option></select></div>
-    <div class="filter-group filter-field filter-field-day"><label for="dayFilter"><span class="filter-symbol">▣</span> Día – Fecha de aviso</label><select id="dayFilter"><option value="Todas">Todos los días</option></select></div>
-    <div class="filter-group filter-field filter-field-class"><label for="classFilter"><span class="filter-symbol">◆</span> Clasificación aviso</label><select id="classFilter"><option value="Todas">Todas las clasificaciones</option><option value="Emergente">Emergente</option><option value="Correctivo">Correctivo</option><option value="Mal levantada">Mal levantada</option></select></div>
-    <div class="filter-group filter-choice filter-choice-status"><div class="filter-choice-head"><span class="filter-choice-title"><span class="choice-icon">▤</span> Estado final aviso</span><span class="filter-count" id="statusCount">0 seleccionados</span></div><div class="checkbox-list" id="statusChecks"></div></div>
-    <div class="filter-group filter-choice filter-choice-time"><div class="filter-choice-head"><span class="filter-choice-title"><span class="choice-icon">◷</span> Estado de tiempo</span><span class="filter-count" id="timeCount">0 seleccionados</span></div><div class="checkbox-list" id="timeChecks"></div></div>
-    <div class="filter-group filter-choice filter-choice-responsible"><div class="filter-choice-head"><span class="filter-choice-title"><span class="choice-icon">♟</span> Responsable</span><span class="filter-count" id="responsibleCount">0 seleccionados</span></div><div class="checkbox-list" id="responsibleChecks"></div></div>
-    <div class="filter-toolbar-footer"><button type="button" class="btn btn-reset" id="btnReset">↻ &nbsp;Limpiar filtros</button><div class="filter-footer-right"><button type="button" class="btn btn-primary" id="btnRefresh">↻ &nbsp;Actualizar ahora</button><button type="button" class="btn btn-secondary" id="btnDownload">↓ &nbsp;Descargar detalle</button></div></div>
-  </div>
+
+<div class="filter-toolbar-grid">
+
+    <!-- ======================================
+         1. FILTRO POR MES
+    ======================================= -->
+
+    <div class="filter-group filter-field filter-field-month">
+
+        <label for="monthFilter">
+
+            <span class="filter-symbol">▦</span>
+
+            Mes
+
+        </label>
+
+        <select id="monthFilter">
+
+            <option value="Todas">
+                Todos los meses
+            </option>
+
+        </select>
+
+    </div>
+
+
+    <!-- ======================================
+         2. FILTRO POR DIA
+    ======================================= -->
+
+    <div class="filter-group filter-field filter-field-day">
+
+        <label for="dayFilter">
+
+            <span class="filter-symbol">▣</span>
+
+            Día – Fecha de aviso
+
+        </label>
+
+        <select id="dayFilter">
+
+            <option value="Todas">
+                Todos los días
+            </option>
+
+        </select>
+
+    </div>
+
+
+    <!-- ======================================
+         3. FILTRO POR CLASIFICACION
+    ======================================= -->
+
+    <div class="filter-group filter-field filter-field-class">
+
+        <label for="classFilter">
+
+            <span class="filter-symbol">◆</span>
+
+            Clasificación aviso
+
+        </label>
+
+        <select id="classFilter">
+
+            <option value="Todas">
+                Todas las clasificaciones
+            </option>
+
+            <option value="Emergente">
+                Emergente
+            </option>
+
+            <option value="Correctivo">
+                Correctivo
+            </option>
+
+            <option value="Mal levantada">
+                Mal levantada
+            </option>
+
+        </select>
+
+    </div>
+
+
+    <!-- ======================================
+         4. FILTRO POR ESTADO FINAL DEL AVISO
+    ======================================= -->
+
+    <div class="filter-group filter-choice filter-choice-status">
+
+        <div class="filter-choice-head">
+
+            <span class="filter-choice-title">
+
+                <span class="choice-icon">▤</span>
+
+                Estado final aviso
+
+            </span>
+
+            <span class="filter-count" id="statusCount">
+
+                0 seleccionados
+
+            </span>
+
+        </div>
+
+        <div class="checkbox-list" id="statusChecks"></div>
+
+    </div>
+
+
+    <!-- ======================================
+         5. FILTRO POR ESTADO DE TIEMPO
+    ======================================= -->
+
+    <div class="filter-group filter-choice filter-choice-time">
+
+        <div class="filter-choice-head">
+
+            <span class="filter-choice-title">
+
+                <span class="choice-icon">◷</span>
+
+                Estado de tiempo
+
+            </span>
+
+            <span class="filter-count" id="timeCount">
+
+                0 seleccionados
+
+            </span>
+
+        </div>
+
+        <div class="checkbox-list" id="timeChecks"></div>
+
+    </div>
+
+
+    <!-- ======================================
+         6. FILTRO POR RESPONSABLE
+    ======================================= -->
+
+    <div class="filter-group filter-choice filter-choice-responsible">
+
+        <div class="filter-choice-head">
+
+            <span class="filter-choice-title">
+
+                <span class="choice-icon">♟</span>
+
+                Responsable
+
+            </span>
+
+            <span class="filter-count" id="responsibleCount">
+
+                0 seleccionados
+
+            </span>
+
+        </div>
+
+        <div class="checkbox-list" id="responsibleChecks"></div>
+
+    </div>
+
+
+    <!-- ======================================
+         7. BOTONES DE ACCION
+    ======================================= -->
+
+    <div class="filter-toolbar-footer">
+
+        <!-- LIMPIAR FILTROS -->
+
+        <button
+            type="button"
+            class="btn btn-reset"
+            id="btnReset"
+        >
+            ↻ &nbsp;Limpiar filtros
+        </button>
+
+
+        <div class="filter-footer-right">
+
+            <!-- ACTUALIZAR INFORMACION -->
+
+            <button
+                type="button"
+                class="btn btn-primary"
+                id="btnRefresh"
+            >
+                ↻ &nbsp;Actualizar ahora
+            </button>
+
+
+            <!-- DESCARGAR DETALLE -->
+
+            <button
+                type="button"
+                class="btn btn-secondary"
+                id="btnDownload"
+            >
+                ↓ &nbsp;Descargar detalle
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
 </section>
 
 <section class="kpi-grid">
@@ -351,6 +563,16 @@
 </div>
 </div>
 </div>
-<script src="../../Scripts/Avisos/avisos.js"></script>
+<script src="../../Scripts/Avisos/utilidades.js"></script>
+
+<script src="../../Scripts/Avisos/filtrosAvisos.js"></script>
+
+<script src="../../Scripts/Avisos/CountAvisos.js"></script>
+
+<script src="../../Scripts/Avisos/graficosAvisos.js"></script>
+
+<script src="../../Scripts/Avisos/tablaAvisos.js"></script>
+
+<script src="../../Scripts/Avisos/main.js"></script>
 </body>
 </html>

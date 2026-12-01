@@ -10,7 +10,6 @@ import json
 
 app = Flask(__name__)
 
-
 FRONTEND_URL = os.getenv("FRONTEND_URL", "").strip().rstrip("/")
 
 ALLOWED_ORIGINS = [
@@ -32,16 +31,11 @@ CORS(app, resources={
 # 1. CONEXION A NEON
 # =====================================================
 
-BASE = Path(__file__).resolve().parent.parent.parent
+BASE = Path(__file__).resolve().parents[2]
 
-# Cargar el .env ubicado en la raíz del proyecto
-ENV_PATH = BASE / ".env"
+RUTA_ENV = BASE / ".env"
 
-load_dotenv(
-    ENV_PATH,
-    override=True
-)
-
+load_dotenv(RUTA_ENV, override=True)
 
 DATABASE_URL = os.getenv("DATABASE_URL")
 
@@ -283,7 +277,7 @@ def consultar_iw28():
 
             clasificacion = CLASIFICACIONES.get(
                 (fila["clase_aviso"] or "").strip(),
-                "Mal levantada"
+                "Mal ejecutada"
             )
 
             estado_aviso = ESTADOS.get(
