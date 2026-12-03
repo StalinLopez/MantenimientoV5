@@ -1,6 +1,6 @@
 // CONFIGURACION DE LAS API
-const API_AVISOS = "https://mantenimiento-v5-eight.vercel.app/api/iw28/consultar";
-const API_ESTADO_TIEMPO = "https://mantenimiento-v5-eight.vercel.app/api/avisos/estado-tiempo";
+const API_AVISOS = "https://mantenimiento-v5-five.vercel.app/api/iw28/consultar";
+const API_ESTADO_TIEMPO = "https://mantenimiento-v5-five.vercel.app/api/avisos/estado-tiempo";
 
 let DATA = [];
 let cargando = false;

@@ -6,7 +6,7 @@
     // 1. CONFIGURACIÓN DE LA API
     // =====================================================
 
-    const API = 'https://mantenimiento-v5-eight.vercel.app/api/ordenes/consultar';
+    const API = 'https://mantenimiento-v5-five.vercel.app/api/ordenes/consultar';
 
     
     const $ = id => document.getElementById(id);
