@@ -90,19 +90,20 @@ def convertir_hora(valor):
 
 def calcular_estado_tiempo(fila):
 
-    # 1. Validar descripciones obligatorias
+    # 1. Obtener plazo según clase de aviso
+    clase = texto(fila.get('clase_aviso')).upper()
+
+    limite = PLAZOS.get(clase)
+
+    # Si no es ZS ni ZA
+    if limite is None:
+        return 'MAL INGRESADA', None
+
+    # 2. Validar descripciones obligatorias
     if any(
         not texto(fila.get(c))
         for c in ('descripcion', 'descripcion_1', 'descripcion_2')
     ):
-        return 'MAL INGRESADA', None
-
-    # 2. Obtener plazo según clase de aviso
-    limite = PLAZOS.get(
-        texto(fila.get('clase_aviso')).upper()
-    )
-
-    if limite is None:
         return 'MAL INGRESADA', None
 
     # 3. Obtener fechas y horas
@@ -122,11 +123,10 @@ def calcular_estado_tiempo(fila):
         datetime.combine(fi, hi)
     ).total_seconds() / 3600
 
-    # 6. Validar resultado
+    # 6. Determinar cumplimiento
     if horas < 0:
-        return 'MAL INGRESADA', None
+        return 'DENTRO DE TIEMPO', horas
 
-    # 7. Determinar cumplimiento
     if horas <= limite:
         return 'DENTRO DE TIEMPO', horas
 
