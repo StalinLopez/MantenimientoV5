@@ -89,23 +89,48 @@ def convertir_hora(valor):
         return None
 
 def calcular_estado_tiempo(fila):
-    if any(not texto(fila.get(c)) for c in ('descripcion', 'descripcion_1', 'descripcion_2')):
-        return 'POR NOTIFICAR', None
-    limite = PLAZOS.get(texto(fila.get('clase_aviso')).upper())
+
+    # 1. Validar descripciones obligatorias
+    if any(
+        not texto(fila.get(c))
+        for c in ('descripcion', 'descripcion_1', 'descripcion_2')
+    ):
+        return 'MAL INGRESADA', None
+
+    # 2. Obtener plazo según clase de aviso
+    limite = PLAZOS.get(
+        texto(fila.get('clase_aviso')).upper()
+    )
+
     if limite is None:
-        return 'NO APLICA', None
+        return 'MAL INGRESADA', None
+
+    # 3. Obtener fechas y horas
     fi = convertir_fecha(fila.get('fecha_aviso'))
     hi = convertir_hora(fila.get('hora_creacion'))
+
     ff = convertir_fecha(fila.get('fecha_fin_ejecucion'))
     hf = convertir_hora(fila.get('hora_fin_ejecucion'))
-    if fi is None or hi is None:
-        return 'REVISAR', None
-    if ff is None or hf is None:
-        return 'PENDIENTE DE EJECUCIÓN', None
-    horas = (datetime.combine(ff, hf) - datetime.combine(fi, hi)).total_seconds() / 3600
+
+    # 4. Validar fechas y horas
+    if fi is None or hi is None or ff is None or hf is None:
+        return 'MAL INGRESADA', None
+
+    # 5. Calcular horas transcurridas
+    horas = (
+        datetime.combine(ff, hf) -
+        datetime.combine(fi, hi)
+    ).total_seconds() / 3600
+
+    # 6. Validar resultado
     if horas < 0:
-        return 'REVISAR', None
-    return ('DENTRO DE TIEMPO' if horas <= limite else 'FUERA DE TIEMPO'), horas
+        return 'MAL INGRESADA', None
+
+    # 7. Determinar cumplimiento
+    if horas <= limite:
+        return 'DENTRO DE TIEMPO', horas
+
+    return 'FUERA DE TIEMPO', horas
 
 def procesar_aviso(fila):
     estado, horas = calcular_estado_tiempo(fila)
