@@ -127,7 +127,7 @@ async function eliminarPendiente(id) {
 
 
 function filtrar(){
-  const q = $('f-q').value.trim().toLowerCase(), area = $('f-area').value,
+  const q = $('f-q').value.trim().toLowerCase(), area = $('f-area').value,solicitante = $('f-solicitante').value,
         est = $('f-estado').value, pri = $('f-prio').value, fec = $('f-fecha').value;
   vista = datos.filter(d =>
     (!q || String(d.id).includes(q.replace('#','')) || d.descripcion.toLowerCase().includes(q)) &&
