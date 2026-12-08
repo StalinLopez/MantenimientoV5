@@ -34,7 +34,7 @@ def listar_pendientes():
     filtros = []
     params = []
 
-    for campo in ('area_trabajo', 'estado', 'prioridad'):
+    for campo in ('area_trabajo','solicitante', 'estado', 'prioridad'):
         valor = request.args.get(campo)
         if valor:
             filtros.append(f"UPPER({campo}) = UPPER(%s)")
