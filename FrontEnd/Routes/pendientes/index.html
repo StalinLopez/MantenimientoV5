@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gestión de pendientes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0f2350;--blue:#1d4ed8;--bg:#f2f5fa;--card:#fff;--line:#e3e8f0;--text:#14213d;--muted:#64748b;--head:#eef2f8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.4 "Plus Jakarta Sans",system-ui,sans-serif}
+header{background:var(--navy);border-bottom:3px solid #1fa7d6;padding:12px 24px;display:flex;justify-content:space-between;align-items:center;color:#fff}
+.brand{font-weight:800;font-size:20px}.brand span{color:#38bdf8}
+.badge-demo{border:1px solid #475a8a;border-radius:99px;padding:5px 14px;font-size:12px;font-weight:600}
+main{max-width:1120px;margin:0 auto;padding:28px 24px 40px}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.eyebrow{color:var(--blue);font-weight:700;font-size:12px;letter-spacing:.08em}
+h1{font-size:34px;margin:4px 0 6px;font-weight:800;color:var(--navy)}
+.sub{color:var(--muted);margin:0}
+.btn{background:var(--blue);color:#fff;border:0;border-radius:8px;padding:11px 18px;font:600 13px inherit;font-family:inherit;cursor:pointer}
+.btn:hover{background:#1e40af}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:24px 0}
+.kpi{background:var(--card);border-radius:10px;padding:16px;border-left:4px solid var(--c);box-shadow:0 1px 4px #0f23500d}
+.kpi small{color:var(--muted);font-weight:500}.kpi b{display:block;font-size:28px;font-weight:800;color:var(--navy)}
+.panel{background:var(--card);border-radius:10px;box-shadow:0 1px 4px #0f23500d;margin-bottom:20px}
+.filters{padding:16px}
+.ftitle{display:flex;justify-content:space-between;font-weight:700;margin-bottom:14px}
+.ftitle a{color:var(--blue);font-weight:600;font-size:13px;cursor:pointer}
+.fgrid{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr 1fr;gap:14px}
+label{display:block;font-size:12px;font-weight:600;margin-bottom:6px}
+input,select{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;font:13px inherit;font-family:inherit;background:#fff;color:var(--text)}
+input:focus,select:focus,button:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+.thead{display:flex;justify-content:space-between;align-items:center;padding:16px;font-weight:700}
+.count{background:#e0e9fb;color:var(--blue);border-radius:99px;padding:3px 10px;font-size:11px;font-weight:600}
+.wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:760px}
+th{background:var(--head);text-align:left;padding:11px 14px;font-size:12px;font-weight:600;color:#334155;white-space:nowrap}
+th.s{cursor:pointer;user-select:none}th.s:hover{color:var(--blue)}
+td{padding:14px;border-top:1px solid var(--line)}
+tbody tr:nth-child(even){background:#f8fafd}
+.id{color:var(--blue);font-weight:700}.desc{color:#3b5a9a}
+.pill{display:inline-block;border-radius:99px;padding:3px 10px;font-size:11px;font-weight:600;white-space:nowrap}
+.pill::before{content:"● ";font-size:8px}
+.p-BAJA{background:#e8ecf2;color:#475569}.p-MEDIA{background:#fdf0d5;color:#a16207}
+.p-ALTA{background:#fde8c8;color:#b45309}.p-CRITICA{background:#fde0e3;color:#be123c}
+.e-PENDIENTE{background:#fdf0d5;color:#a16207}.e-EN-PROCESO{background:#dcebfb;color:#1d4ed8}
+.e-COMPLETADO{background:#dcf5e8;color:#15803d}.e-CANCELADO{background:#e8ecf2;color:#475569}
+.eye{background:none;border:0;cursor:pointer;color:var(--blue);font-size:16px}
+.foot{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-top:1px solid var(--line);color:var(--muted);font-size:13px;flex-wrap:wrap;gap:10px}
+.pager{display:flex;gap:8px}
+.pager button{width:36px;height:36px;border:1px solid var(--line);background:#fff;border-radius:8px;cursor:pointer;font:600 13px inherit;font-family:inherit}
+.pager button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.pager button:disabled{opacity:.4;cursor:default}
+.empty{text-align:center;color:var(--muted);padding:32px}
+dialog{border:0;border-radius:12px;padding:24px;max-width:420px;width:90%;box-shadow:0 10px 40px #0f235040}
+dialog h3{margin:0 0 12px;color:var(--navy)}
+dialog dl{display:grid;grid-template-columns:120px 1fr;gap:8px;margin:0 0 16px}
+dialog dt{color:var(--muted)}dialog dd{margin:0;font-weight:600}
+@media(max-width:900px){.kpis{grid-template-columns:1fr 1fr}.fgrid{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){.kpis,.fgrid{grid-template-columns:1fr}h1{font-size:26px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">tesalia<span>cbc</span></div>
+  <div class="badge-demo" id="origen">Cargando…</div>
+</header>
+
+<main>
+  <div class="top">
+    <div>
+      <div class="eyebrow">CONTROL OPERATIVO</div>
+      <h1>Gestión de pendientes</h1>
+      <p class="sub">Consulta el estado, las prioridades y los costos de cada área.</p>
+    </div>
+    <button class="btn" id="csv">Exportar CSV</button>
+  </div>
+
+  <section class="kpis">
+    <div class="kpi" style="--c:#1d4ed8"><small>Total de registros</small><b id="k-total">0</b></div>
+    <div class="kpi" style="--c:#f59e0b"><small>Pendientes</small><b id="k-pend">0</b></div>
+    <div class="kpi" style="--c:#06b6d4"><small>En proceso</small><b id="k-proc">0</b></div>
+    <div class="kpi" style="--c:#10b981"><small>Completados</small><b id="k-comp">0</b></div>
+  </section>
+
+  <section class="panel filters">
+    <div class="ftitle"><span>Filtros de consulta</span><a id="limpiar">Limpiar filtros</a></div>
+    <div class="fgrid">
+      <div><label for="f-q">Buscar registro</label><input id="f-q" placeholder="Buscar por ID o descripción"></div>
+      <div><label for="f-area">Área</label><select id="f-area"><option value="">Todas las áreas</option></select></div>
+      <div><label for="f-estado">Estado</label>
+        <select id="f-estado"><option value="">Todos los estados</option><option>PENDIENTE</option><option>EN PROCESO</option><option>COMPLETADO</option><option>CANCELADO</option></select></div>
+      <div><label for="f-prio">Prioridad</label>
+        <select id="f-prio"><option value="">Todas las prioridades</option><option>BAJA</option><option>MEDIA</option><option>ALTA</option><option>CRITICA</option></select></div>
+      <div><label for="f-fecha">Fecha de creación</label><input type="date" id="f-fecha"></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="thead"><span>Registros de pendientes</span><span class="count" id="count">0 registros</span></div>
+    <div class="wrap">
+      <table>
+        <thead><tr>
+          <th class="s" data-k="id">ID ↕</th><th>Área</th><th>Descripción</th>
+          <th class="s" data-k="costoAproximado">Costo aprox. ↕</th><th class="s" data-k="costoReal">Costo real ↕</th>
+          <th>Prioridad</th><th>Estado</th><th class="s" data-k="fechaCreacion">Fecha de creación ↕</th><th></th>
+        </tr></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+    <div class="foot"><span id="rango"></span><div class="pager" id="pager"></div></div>
+  </section>
+</main>
+
+<dialog id="dlg"><h3>Detalle del pendiente</h3><dl id="dl"></dl><button class="btn" id="cerrar">Cerrar</button></dialog>
+
+<script>
+const API = '/api/pendientes';          // endpoint de tu Flask
+const POR_PAGINA = 6;
+
+const EJEMPLO = [
+ [24,'Mantenimiento','Cambio de rodamientos en línea 2',1250,null,'ALTA','PENDIENTE','2026-12-08'],
+ [23,'Producción','Calibración de llenadora PET',480,465,'CRITICA','EN PROCESO','2026-12-07'],
+ [22,'Logística','Reparación de montacargas #04',875,null,'MEDIA','PENDIENTE','2026-12-06'],
+ [21,'Calidad','Reposición de insumos de laboratorio',320,310,'BAJA','COMPLETADO','2026-12-05'],
+ [20,'Seguridad','Inspección de tableros eléctricos',640,null,'ALTA','EN PROCESO','2026-12-04'],
+ [19,'Servicios Generales','Adecuación de luminarias en bodega',560,525,'MEDIA','COMPLETADO','2026-12-03'],
+ [18,'Mantenimiento','Lubricación de transportadores',150,140,'BAJA','COMPLETADO','2026-12-02'],
+ [17,'Producción','Cambio de filtros de aire',290,null,'MEDIA','PENDIENTE','2026-12-01']
+].map(a=>({id:a[0],area:a[1],descripcion:a[2],costoAproximado:a[3],costoReal:a[4],prioridad:a[5],estado:a[6],fechaCreacion:a[7]}));
+
+let datos = [], vista = [], pagina = 1, orden = {k:'fechaCreacion', dir:-1};
+const $ = id => document.getElementById(id);
+const money = v => v == null ? '—' : '$' + v.toLocaleString('en-US',{minimumFractionDigits:2});
+const fmtFecha = s => s ? new Date(s).toLocaleDateString('es-EC',{day:'2-digit',month:'short',year:'numeric'}).replace(/\./g,'') : '—';
+const cap = s => s.charAt(0) + s.slice(1).toLowerCase();
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+async function cargar(){
+  try{
+    const r = await fetch(API);
+    const j = await r.json();
+    if(!r.ok || !j.ok) throw new Error(j.error || r.status);
+    datos = j.data;
+    $('origen').textContent = 'Datos en vivo';
+  }catch(e){
+    console.warn('Usando datos de ejemplo:', e.message);
+    datos = EJEMPLO;
+    $('origen').textContent = 'Datos de ejemplo';
+  }
+  const areas = [...new Set(datos.map(d => d.area))].sort();
+  $('f-area').innerHTML = '<option value="">Todas las áreas</option>' + areas.map(a => `<option>${esc(a)}</option>`).join('');
+  $('k-total').textContent = datos.length;
+  $('k-pend').textContent = datos.filter(d => d.estado === 'PENDIENTE').length;
+  $('k-proc').textContent = datos.filter(d => d.estado === 'EN PROCESO').length;
+  $('k-comp').textContent = datos.filter(d => d.estado === 'COMPLETADO').length;
+  filtrar();
+}
+
+function filtrar(){
+  const q = $('f-q').value.trim().toLowerCase(), area = $('f-area').value,
+        est = $('f-estado').value, pri = $('f-prio').value, fec = $('f-fecha').value;
+  vista = datos.filter(d =>
+    (!q || String(d.id).includes(q.replace('#','')) || d.descripcion.toLowerCase().includes(q)) &&
+    (!area || d.area === area) && (!est || d.estado === est) && (!pri || d.prioridad === pri) &&
+    (!fec || (d.fechaCreacion || '').slice(0,10) === fec));
+  vista.sort((a,b) => {
+    const x = a[orden.k] ?? -Infinity, y = b[orden.k] ?? -Infinity;
+    return (x > y ? 1 : x < y ? -1 : 0) * orden.dir;
+  });
+  pagina = 1;
+  pintar();
+}
+
+function pintar(){
+  const total = vista.length, paginas = Math.max(1, Math.ceil(total / POR_PAGINA));
+  const ini = (pagina - 1) * POR_PAGINA, filas = vista.slice(ini, ini + POR_PAGINA);
+  $('count').textContent = total + ' registros';
+  $('tbody').innerHTML = filas.length ? filas.map(d => `
+    <tr>
+      <td class="id">#${String(d.id).padStart(3,'0')}</td>
+      <td><b>${esc(d.area)}</b></td>
+      <td class="desc">${esc(d.descripcion)}</td>
+      <td>${money(d.costoAproximado)}</td><td>${money(d.costoReal)}</td>
+      <td><span class="pill p-${d.prioridad}">${cap(d.prioridad)}</span></td>
+      <td><span class="pill e-${d.estado.replace(' ','-')}">${cap(d.estado)}</span></td>
+      <td>${fmtFecha(d.fechaCreacion)}</td>
+      <td><button class="eye" data-id="${d.id}" aria-label="Ver detalle">👁</button></td>
+    </tr>`).join('') : '<tr><td colspan="9" class="empty">No hay registros con esos filtros. Cambia los criterios o limpia los filtros.</td></tr>';
+  $('rango').textContent = total ? `Mostrando ${ini + 1}–${ini + filas.length} de ${total} registros` : 'Sin registros';
+  let p = `<button ${pagina === 1 ? 'disabled' : ''} data-p="${pagina - 1}" aria-label="Anterior">‹</button>`;
+  for(let i = 1; i <= paginas; i++) p += `<button class="${i === pagina ? 'on' : ''}" data-p="${i}">${i}</button>`;
+  p += `<button ${pagina === paginas ? 'disabled' : ''} data-p="${pagina + 1}" aria-label="Siguiente">›</button>`;
+  $('pager').innerHTML = p;
+}
+
+['f-q','f-area','f-estado','f-prio','f-fecha'].forEach(id => $(id).addEventListener('input', filtrar));
+$('limpiar').onclick = () => { ['f-q','f-area','f-estado','f-prio','f-fecha'].forEach(id => $(id).value = ''); filtrar(); };
+$('pager').onclick = e => { const b = e.target.closest('button'); if(b && !b.disabled){ pagina = +b.dataset.p; pintar(); } };
+document.querySelector('thead').onclick = e => {
+  const th = e.target.closest('th.s'); if(!th) return;
+  orden = {k: th.dataset.k, dir: orden.k === th.dataset.k ? -orden.dir : 1};
+  filtrar();
+};
+$('tbody').onclick = e => {
+  const b = e.target.closest('.eye'); if(!b) return;
+  const d = datos.find(x => x.id == b.dataset.id);
+  $('dl').innerHTML = [['ID','#'+d.id],['Área',d.area],['Descripción',d.descripcion],['Costo aprox.',money(d.costoAproximado)],
+    ['Costo real',money(d.costoReal)],['Prioridad',cap(d.prioridad)],['Estado',cap(d.estado)],['Creación',fmtFecha(d.fechaCreacion)]]
+    .map(([k,v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('');
+  $('dlg').showModal();
+};
+$('cerrar').onclick = () => $('dlg').close();
+$('csv').onclick = () => {
+  const cab = ['ID','Área','Descripción','Costo aproximado','Costo real','Prioridad','Estado','Fecha de creación'];
+  const f = vista.map(d => [d.id,d.area,d.descripcion,d.costoAproximado ?? '',d.costoReal ?? '',d.prioridad,d.estado,(d.fechaCreacion||'').slice(0,10)]);
+  const csv = [cab,...f].map(r => r.map(c => '"' + String(c).replace(/"/g,'""') + '"').join(',')).join('\r\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], {type:'text/csv;charset=utf-8'}));
+  a.download = 'pendientes.csv'; a.click();
+};
+
+cargar();
+</script>
+</body>
+</html>
