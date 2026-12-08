@@ -31,14 +31,52 @@ ORDER BY o.fecha_planificada DESC NULLS LAST, o.orden
 '''
 
 def procesar(r):
-    status = (r['status_sistema'] or '').upper().split()
-    estado = 'ORDEN CERRADA' if set(status) & {'CTEC','CERR','CERRAD','TECO','CLSD'} else ('ORDEN ABIERTA' if status else 'REVISAR')
-    fecha, contab = r['fecha_planificada'], r['fecha_contabilizacion']
-    dias = (contab-fecha).days if fecha and contab else None
-    tiempo = 'POR NOTIFICAR' if not contab else ('REVISAR' if dias is None or dias < 0 else ('DENTRO DE TIEMPO' if dias <= 3 else 'FUERA DE TIEMPO'))
-    return dict(orden=r['orden'], estadoOrden=estado, estadoTiempo=tiempo, statusSAP=r['status_sistema'] or '', responsable=r['puesto_trabajo_responsable'] or 'SIN RESPONSABLE', equipo=r['equipo'] or '', descripcionEquipo=r['descripcion_equipo'] or '', descripcion=r['texto_breve'] or '', fechaPlanilla=fecha.isoformat() if fecha else '', fechaContab=contab.isoformat() if contab else '', costoPlan=float(r['coste_total_plan']) if r['coste_total_plan'] is not None else None, costoReal=float(r['coste_total_real']) if r['coste_total_real'] is not None else None, textoNotificacion=r['texto_notificacion'] or '', dias=dias, existeIW47=r['orden_iw47'] is not None)
+    # --- Estado de la orden ---
+    status = (r['status_sistema'] or '').upper()
 
+    if 'CTEC' in status:
+        estado = 'ORDEN CERRADA'
+    elif status.strip():
+        estado = 'ORDEN ABIERTA'
+    else:
+        estado = 'REVISAR'
 
+    # --- Días entre fecha planificada y contabilización ---
+    fecha = r['fecha_planificada']
+    contab = r['fecha_contabilizacion']
+    dias = (contab - fecha).days if fecha and contab else None
+
+    # --- Estado de tiempo ---
+    if not contab:
+        tiempo = 'POR NOTIFICAR'
+    elif dias is None or dias < 0:
+        tiempo = 'REVISAR'
+    elif dias <= 3:
+        tiempo = 'DENTRO DE TIEMPO'
+    else:
+        tiempo = 'FUERA DE TIEMPO'
+
+    # --- Costos ---
+    costo_plan = r['coste_total_plan']
+    costo_real = r['coste_total_real']
+
+    return dict(
+        orden=r['orden'],
+        estadoOrden=estado,
+        estadoTiempo=tiempo,
+        statusSAP=r['status_sistema'] or '',
+        responsable=r['puesto_trabajo_responsable'] or 'SIN RESPONSABLE',
+        equipo=r['equipo'] or '',
+        descripcionEquipo=r['descripcion_equipo'] or '',
+        descripcion=r['texto_breve'] or '',
+        fechaPlanilla=fecha.isoformat() if fecha else '',
+        fechaContab=contab.isoformat() if contab else '',
+        costoPlan=float(costo_plan) if costo_plan is not None else None,
+        costoReal=float(costo_real) if costo_real is not None else None,
+        textoNotificacion=r['texto_notificacion'] or '',
+        dias=dias,
+        existeIW47=r['orden_iw47'] is not None,
+    )
 
 @bp.get('/api/ordenes/consultar')
 def consultar():
