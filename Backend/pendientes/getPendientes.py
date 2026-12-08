@@ -6,7 +6,7 @@ from flask import Blueprint, jsonify, request, current_app
 bp = Blueprint("pendientes", __name__)
 
 SQL_BASE = '''
-SELECT id, area, descripcion, costo_aproximado, costo_real,
+SELECT id, area_trabajo, descripcion, costo, 
        prioridad, estado, fecha_creacion
 FROM public.pendientes
 '''
@@ -19,10 +19,9 @@ def procesar(r):
 
     return dict(
         id=r['id'],
-        area=r['area'] or '',
+        area_trabajo=r['area'] or '',
         descripcion=r['descripcion'] or '',
-        costoAproximado=float(costo_aprox) if costo_aprox is not None else None,
-        costoReal=float(costo_real) if costo_real is not None else None,
+        costo=float(costo_aprox) if costo_aprox is not None else None,
         prioridad=r['prioridad'],
         estado=r['estado'],
         fechaCreacion=fecha.isoformat() if fecha else '',
