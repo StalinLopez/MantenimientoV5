@@ -8,23 +8,34 @@ const fmtFecha = s => s ? new Date(s).toLocaleDateString('es-EC',{day:'2-digit',
 const cap = s => s.charAt(0) + s.slice(1).toLowerCase();
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-async function cargar(){
-  try{
+async function cargar() {
+  try {
     const r = await fetch(API);
     const j = await r.json();
-    if(!r.ok || !j.ok) throw new Error(j.error || r.status);
+
+    if (!r.ok || !j.ok) {
+      throw new Error(j.error || r.status);
+    }
+
     datos = j.data;
     $('origen').textContent = 'Datos en vivo';
-  }catch(e){
+
+  } catch (e) {
     console.warn('Usando datos de ejemplo:', e.message);
     $('origen').textContent = 'Datos de ejemplo';
   }
+
   const areas = [...new Set(datos.map(d => d.area))].sort();
-  $('f-area').innerHTML = '<option value="">Todas las áreas</option>' + areas.map(a => `<option>${esc(a)}</option>`).join('');
+
+  $('f-area').innerHTML =
+    '<option value="">Todas las áreas</option>' +
+    areas.map(a => `<option>${esc(a)}</option>`).join('');
+
   $('k-total').textContent = datos.length;
   $('k-pend').textContent = datos.filter(d => d.estado === 'PENDIENTE').length;
   $('k-proc').textContent = datos.filter(d => d.estado === 'EN PROCESO').length;
   $('k-comp').textContent = datos.filter(d => d.estado === 'COMPLETADO').length;
+
   filtrar();
 }
 
@@ -126,17 +137,30 @@ async function eliminarPendiente(id) {
 
 
 
-function filtrar(){
-  const q = $('f-q').value.trim().toLowerCase(), area = $('f-area').value,solicitante = $('f-solicitante').value,
-        est = $('f-estado').value, pri = $('f-prio').value, fec = $('f-fecha').value;
+function filtrar() {
+  const q = $('f-q').value.trim().toLowerCase();
+  const area = $('f-area').value;
+  const est = $('f-estado').value;
+  const pri = $('f-prio').value;
+  const fec = $('f-fecha').value;
+
   vista = datos.filter(d =>
-    (!q || String(d.id).includes(q.replace('#','')) || d.descripcion.toLowerCase().includes(q)) &&
-    (!area || d.area === area) && (!solicitante || d.solicitante === solicitante) && (!est || d.estado === est) && (!pri || d.prioridad === pri) &&
-    (!fec || (d.fechaCreacion || '').slice(0,10) === fec));
-  vista.sort((a,b) => {
-    const x = a[orden.k] ?? -Infinity, y = b[orden.k] ?? -Infinity;
+    (!q || String(d.id).includes(q.replace('#', '')) ||
+      d.descripcion.toLowerCase().includes(q)) &&
+    (!area || d.area === area) &&
+    (!solicitante || d.solicitante === solicitante) &&
+    (!est || d.estado === est) &&
+    (!pri || d.prioridad === pri) &&
+    (!fec || (d.fechaCreacion || '').slice(0, 10) === fec)
+  );
+
+  vista.sort((a, b) => {
+    const x = a[orden.k] ?? -Infinity;
+    const y = b[orden.k] ?? -Infinity;
+
     return (x > y ? 1 : x < y ? -1 : 0) * orden.dir;
   });
+
   pagina = 1;
   pintar();
 }
