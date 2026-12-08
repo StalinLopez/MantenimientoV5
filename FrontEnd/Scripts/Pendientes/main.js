@@ -131,7 +131,7 @@ function filtrar(){
         est = $('f-estado').value, pri = $('f-prio').value, fec = $('f-fecha').value;
   vista = datos.filter(d =>
     (!q || String(d.id).includes(q.replace('#','')) || d.descripcion.toLowerCase().includes(q)) &&
-    (!area || d.area === area) && (!solicitante || d.solicitante === area) && (!est || d.estado === est) && (!pri || d.prioridad === pri) &&
+    (!area || d.area === area) && (!solicitante || d.solicitante === solicitante) && (!est || d.estado === est) && (!pri || d.prioridad === pri) &&
     (!fec || (d.fechaCreacion || '').slice(0,10) === fec));
   vista.sort((a,b) => {
     const x = a[orden.k] ?? -Infinity, y = b[orden.k] ?? -Infinity;
