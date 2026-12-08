@@ -279,7 +279,7 @@ formNuevo.onsubmit = async e => {
   const num = id => $(id).value === '' ? null : Number($(id).value);
   const body = {
     area_trabajo: $('n-area').value.trim(),
-    area_trabajo: $('n-user').value.trim(),
+    solicitante: $('n-user').value.trim(),
     descripcion: $('n-desc').value.trim(),
     costo: num('n-aprox'),
     prioridad: $('n-prio').value,
