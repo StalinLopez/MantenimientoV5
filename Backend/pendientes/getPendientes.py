@@ -64,12 +64,12 @@ def listar_pendientes():
 @bp.post('/api/pendientes')
 def crear_pendiente():
     d = request.get_json(silent=True) or {}
-    area = (d.get('area') or '').strip()
+    area_trabajo = (d.get('area') or '').strip()
     descripcion = (d.get('descripcion') or '').strip()
     prioridad = (d.get('prioridad') or 'MEDIA').upper()
     estado = (d.get('estado') or 'PENDIENTE').upper()
 
-    if not area or not descripcion:
+    if not area_trabajo or not descripcion:
         return jsonify(ok=False, error='El área y la descripción son obligatorias.'), 400
     if prioridad not in ('BAJA', 'MEDIA', 'ALTA', 'CRITICA'):
         return jsonify(ok=False, error='Prioridad no válida.'), 400
@@ -81,11 +81,11 @@ def crear_pendiente():
             with conn.cursor() as cur:
                 cur.execute('''
                     INSERT INTO public.pendientes
-                        (area, descripcion, costo_aproximado, costo_real, prioridad, estado)
+                        (area_trabajo, descripcion, costo,prioridad, estado)
                     VALUES (%s, %s, %s, %s, %s, %s)
-                    RETURNING id, area, descripcion, costo_aproximado, costo_real,
+                    RETURNING id, area_trabajo, descripcion, costo,
                               prioridad, estado, fecha_creacion
-                ''', (area, descripcion, d.get('costoAproximado'), d.get('costoReal'), prioridad, estado))
+                ''', (area_trabajo, descripcion, d.get('costo'), prioridad, estado))
                 fila = cur.fetchone()
         return jsonify(ok=True, data=procesar(fila)), 201
     except Exception:

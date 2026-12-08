@@ -95,8 +95,8 @@ $('tbody').onclick = e => {
 };
 $('cerrar').onclick = () => $('dlg').close();
 $('csv').onclick = () => {
-  const cab = ['ID','Área','Descripción','Costo aproximado','Costo real','Prioridad','Estado','Fecha de creación'];
-  const f = vista.map(d => [d.id,d.area,d.descripcion,d.costoAproximado ?? '',d.costoReal ?? '',d.prioridad,d.estado,(d.fechaCreacion||'').slice(0,10)]);
+  const cab = ['ID','Área','Descripción','Costo','Prioridad','Estado','Fecha de creación'];
+  const f = vista.map(d => [d.id,d.area,d.descripcion,d.costo ?? '',d.prioridad,d.estado,(d.fechaCreacion||'').slice(0,10)]);
   const csv = [cab,...f].map(r => r.map(c => '"' + String(c).replace(/"/g,'""') + '"').join(',')).join('\r\n');
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], {type:'text/csv;charset=utf-8'}));
@@ -117,10 +117,9 @@ formNuevo.onsubmit = async e => {
   e.preventDefault();
   const num = id => $(id).value === '' ? null : Number($(id).value);
   const body = {
-    area: $('n-area').value.trim(),
+    area_trabajo: $('n-area').value.trim(),
     descripcion: $('n-desc').value.trim(),
-    costoAproximado: num('n-aprox'),
-    costoReal: num('n-real'),
+    costo: num('n-aprox'),
     prioridad: $('n-prio').value,
     estado: $('n-estado').value
   };
