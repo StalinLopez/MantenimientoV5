@@ -17,7 +17,6 @@ async function cargar(){
     $('origen').textContent = 'Datos en vivo';
   }catch(e){
     console.warn('Usando datos de ejemplo:', e.message);
-    datos = EJEMPLO;
     $('origen').textContent = 'Datos de ejemplo';
   }
   const areas = [...new Set(datos.map(d => d.area))].sort();

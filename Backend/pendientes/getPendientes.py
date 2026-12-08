@@ -13,18 +13,19 @@ FROM public.pendientes
 
 
 def procesar(r):
-    costo = r['costo']
-    fecha = r['fecha_creacion']
+    row = dict(r) if not isinstance(r, dict) else r
+    costo = row.get('costo')
+    fecha = row.get('fecha_creacion')
 
     return dict(
-        id=r['id'],
-        area_trabajo=r['area_trabajo'] or '',
-        solicitante=r['solicitante'] or '',
-        descripcion=r['descripcion'] or '',
+        id=row.get('id'),
+        area_trabajo=row.get('area_trabajo') or '',
+        solicitante=row.get('solicitante') or '',
+        descripcion=row.get('descripcion') or '',
         costo=float(costo) if costo is not None else None,
-        prioridad=r['prioridad'],
-        estado=r['estado'],
-        fechaCreacion=fecha.isoformat() if fecha else '',
+        prioridad=row.get('prioridad'),
+        estado=row.get('estado'),
+        fechaCreacion=fecha.isoformat() if hasattr(fecha, 'isoformat') else (str(fecha) if fecha else ''),
     )
 
 
