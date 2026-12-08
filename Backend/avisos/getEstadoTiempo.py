@@ -97,14 +97,9 @@ def calcular_estado_tiempo(fila):
 
     # Si no es ZS ni ZA
     if limite is None:
-        return 'MAL INGRESADA', None
+        return 'MAL INGRESADA FORMATO ANTERIOR T1-T6', None
 
     # 2. Validar descripciones obligatorias
-    if any(
-        not texto(fila.get(c))
-        for c in ('descripcion', 'descripcion_1', 'descripcion_2')
-    ):
-        return 'MAL INGRESADA', None
 
     # 3. Obtener fechas y horas
     fi = convertir_fecha(fila.get('fecha_aviso'))
@@ -115,7 +110,7 @@ def calcular_estado_tiempo(fila):
 
     # 4. Validar fechas y horas
     if fi is None or hi is None or ff is None or hf is None:
-        return 'MAL INGRESADA', None
+        return 'No se Ingreso las horas', None
 
     # 5. Calcular horas transcurridas
     horas = (
