@@ -18,7 +18,7 @@ def procesar(r):
 
     return dict(
         id=r['id'],
-        area_trabajo=r['area'] or '',
+        area_trabajo=r['area_trabajo'] or '',
         descripcion=r['descripcion'] or '',
         costo=float(costo) if costo is not None else None,
         prioridad=r['prioridad'],
@@ -63,7 +63,7 @@ def listar_pendientes():
 @bp.post('/api/pendientes')
 def crear_pendiente():
     d = request.get_json(silent=True) or {}
-    area_trabajo = (d.get('area') or '').strip()
+    area_trabajo = (d.get('area_trabajo') or '').strip()
     descripcion = (d.get('descripcion') or '').strip()
     prioridad = (d.get('prioridad') or 'MEDIA').upper()
     estado = (d.get('estado') or 'PENDIENTE').upper()
