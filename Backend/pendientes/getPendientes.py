@@ -60,3 +60,34 @@ def listar_pendientes():
     except Exception:
         current_app.logger.exception('Error consultando pendientes')
         return jsonify(ok=False, error='No se pudo consultar los pendientes. Revise la terminal de la API.'), 500
+
+@bp.post('/api/pendientes')
+def crear_pendiente():
+    d = request.get_json(silent=True) or {}
+    area = (d.get('area') or '').strip()
+    descripcion = (d.get('descripcion') or '').strip()
+    prioridad = (d.get('prioridad') or 'MEDIA').upper()
+    estado = (d.get('estado') or 'PENDIENTE').upper()
+
+    if not area or not descripcion:
+        return jsonify(ok=False, error='El área y la descripción son obligatorias.'), 400
+    if prioridad not in ('BAJA', 'MEDIA', 'ALTA', 'CRITICA'):
+        return jsonify(ok=False, error='Prioridad no válida.'), 400
+    if estado not in ('PENDIENTE', 'EN PROCESO', 'COMPLETADO', 'CANCELADO'):
+        return jsonify(ok=False, error='Estado no válido.'), 400
+
+    try:
+        with psycopg.connect(os.environ['DATABASE_URL'], row_factory=dict_row, connect_timeout=15) as conn:
+            with conn.cursor() as cur:
+                cur.execute('''
+                    INSERT INTO public.pendientes
+                        (area, descripcion, costo_aproximado, costo_real, prioridad, estado)
+                    VALUES (%s, %s, %s, %s, %s, %s)
+                    RETURNING id, area, descripcion, costo_aproximado, costo_real,
+                              prioridad, estado, fecha_creacion
+                ''', (area, descripcion, d.get('costoAproximado'), d.get('costoReal'), prioridad, estado))
+                fila = cur.fetchone()
+        return jsonify(ok=True, data=procesar(fila)), 201
+    except Exception:
+        current_app.logger.exception('Error creando pendiente')
+        return jsonify(ok=False, error='No se pudo guardar el pendiente.'), 500

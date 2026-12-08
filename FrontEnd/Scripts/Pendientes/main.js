@@ -104,3 +104,36 @@ $('csv').onclick = () => {
 };
 
 cargar();
+
+
+
+
+const dlgNuevo = $('dlg-nuevo'), formNuevo = $('form-nuevo');
+
+$('nuevo').onclick = () => { formNuevo.reset(); $('n-error').hidden = true; dlgNuevo.showModal(); };
+$('n-cancelar').onclick = () => dlgNuevo.close();
+
+formNuevo.onsubmit = async e => {
+  e.preventDefault();
+  const num = id => $(id).value === '' ? null : Number($(id).value);
+  const body = {
+    area: $('n-area').value.trim(),
+    descripcion: $('n-desc').value.trim(),
+    costoAproximado: num('n-aprox'),
+    costoReal: num('n-real'),
+    prioridad: $('n-prio').value,
+    estado: $('n-estado').value
+  };
+  try {
+    const r = await fetch(API, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)});
+    const j = await r.json();
+    if (!r.ok || !j.ok) throw new Error(j.error || 'No se pudo guardar.');
+    dlgNuevo.close();
+    cargar();                      // recarga la tabla y los totales
+  } catch (err) {
+    $('n-error').textContent = err.message;
+    $('n-error').hidden = false;
+  }
+};
+
+

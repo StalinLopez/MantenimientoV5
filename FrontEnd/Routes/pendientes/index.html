@@ -21,7 +21,16 @@
       <h1>Gestión de pendientes</h1>
       <p class="sub">Consulta el estado, las prioridades y los costos de cada área.</p>
     </div>
-    <button class="btn" id="csv">Exportar CSV</button>
+    <div class="acciones">
+  <button class="btn btn-sec" id="csv">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 20h16"/></svg>
+    Exportar CSV
+  </button>
+  <button class="btn" id="nuevo">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+    Nuevo pendiente
+  </button>
+</div>
   </div>
 
   <section class="kpis">
@@ -61,6 +70,28 @@
 </main>
 
 <dialog id="dlg"><h3>Detalle del pendiente</h3><dl id="dl"></dl><button class="btn" id="cerrar">Cerrar</button></dialog>
+<dialog id="dlg-nuevo">
+  <h3>Nuevo pendiente</h3>
+  <form id="form-nuevo" class="form">
+    <div><label for="n-area">Área</label><input id="n-area" required maxlength="80"></div>
+    <div><label for="n-desc">Descripción</label><input id="n-desc" required maxlength="250"></div>
+    <div class="fila">
+      <div><label for="n-aprox">Costo aproximado</label><input id="n-aprox" type="number" min="0" step="0.01"></div>
+      <div><label for="n-real">Costo real</label><input id="n-real" type="number" min="0" step="0.01"></div>
+    </div>
+    <div class="fila">
+      <div><label for="n-prio">Prioridad</label>
+        <select id="n-prio"><option>BAJA</option><option selected>MEDIA</option><option>ALTA</option><option>CRITICA</option></select></div>
+      <div><label for="n-estado">Estado</label>
+        <select id="n-estado"><option selected>PENDIENTE</option><option>EN PROCESO</option><option>COMPLETADO</option></select></div>
+    </div>
+    <p class="error" id="n-error" hidden></p>
+    <div class="acciones">
+      <button type="button" class="btn btn-sec" id="n-cancelar">Cancelar</button>
+      <button type="submit" class="btn">Guardar pendiente</button>
+    </div>
+  </form>
+</dialog>
 <script src="../../Scripts/Pendientes/main.js"></script>
 
 </body>
