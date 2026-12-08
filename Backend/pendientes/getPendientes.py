@@ -13,15 +13,14 @@ FROM public.pendientes
 
 
 def procesar(r):
-    costo_aprox = r['costo_aproximado']
-    costo_real = r['costo_real']
+    costo = r['costo']
     fecha = r['fecha_creacion']
 
     return dict(
         id=r['id'],
         area_trabajo=r['area'] or '',
         descripcion=r['descripcion'] or '',
-        costo=float(costo_aprox) if costo_aprox is not None else None,
+        costo=float(costo) if costo is not None else None,
         prioridad=r['prioridad'],
         estado=r['estado'],
         fechaCreacion=fecha.isoformat() if fecha else '',
