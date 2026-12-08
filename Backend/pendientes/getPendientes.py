@@ -19,6 +19,7 @@ def procesar(r):
     return dict(
         id=r['id'],
         area_trabajo=r['area_trabajo'] or '',
+        solicitante=r['solicitante'] or '',
         descripcion=r['descripcion'] or '',
         costo=float(costo) if costo is not None else None,
         prioridad=r['prioridad'],
@@ -63,11 +64,12 @@ def listar_pendientes():
 def crear_pendiente():
     d = request.get_json(silent=True) or {}
     area_trabajo = (d.get('area_trabajo') or '').strip()
+    solicitante = (d.get('solicitante') or '').strip()
     descripcion = (d.get('descripcion') or '').strip()
     prioridad = (d.get('prioridad') or 'MEDIA').upper()
     estado = (d.get('estado') or 'PENDIENTE').upper()
 
-    if not area_trabajo or not descripcion:
+    if not area_trabajo or not descripcion or not solicitante:
         return jsonify(ok=False, error='El área y la descripción son obligatorias.'), 400
     if prioridad not in ('BAJA', 'MEDIA', 'ALTA', 'CRITICA'):
         return jsonify(ok=False, error='Prioridad no válida.'), 400
@@ -79,11 +81,11 @@ def crear_pendiente():
             with conn.cursor() as cur:
                 cur.execute('''
                     INSERT INTO public.pendientes
-                        (area_trabajo, descripcion, costo,prioridad, estado)
+                        (area_trabajo,solicitante, descripcion, costo,prioridad, estado)
                     VALUES (%s, %s, %s, %s, %s)
-                    RETURNING id, area_trabajo, descripcion, costo,
+                    RETURNING id, area_trabajo,solicitante, descripcion, costo,
                               prioridad, estado, fecha_creacion
-                ''', (area_trabajo, descripcion, d.get('costo'), prioridad, estado))
+                ''', (area_trabajo,solicitante, descripcion, d.get('costo'), prioridad, estado))
                 fila = cur.fetchone()
         return jsonify(ok=True, data=procesar(fila)), 201
     except Exception:
@@ -126,6 +128,9 @@ def modificar_pendiente(id):
                 # Mantener los valores actuales si no se envían
                 area_trabajo = (
                     d.get('area_trabajo', actual['area_trabajo']) or ''
+                ).strip()
+                solicitante = (
+                    d.get('solicitante', actual['solicitante']) or ''
                 ).strip()
 
                 descripcion = (
@@ -171,6 +176,7 @@ def modificar_pendiente(id):
                     UPDATE public.pendientes
                     SET
                         area_trabajo = %s,
+                        solicitante = %s,
                         descripcion = %s,
                         costo = %s,
                         prioridad = %s,
@@ -179,6 +185,7 @@ def modificar_pendiente(id):
                     RETURNING *
                 ''', (
                     area_trabajo,
+                    solicitante,
                     descripcion,
                     costo,
                     prioridad,

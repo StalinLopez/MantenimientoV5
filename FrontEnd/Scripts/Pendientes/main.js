@@ -1,9 +1,6 @@
 const API = 'https://mantenimiento-v5-five.vercel.app/api/pendientes';          // endpoint de tu Flask
 const POR_PAGINA = 6;
 
-const EJEMPLO = [
-].map(a=>({id:a[0],area:a[1],descripcion:a[2],costoAproximado:a[3],prioridad:a[5],estado:a[6],fechaCreacion:a[7]}));
-
 let datos = [], vista = [], pagina = 1, orden = {k:'fechaCreacion', dir:-1};
 const $ = id => document.getElementById(id);
 const money = v => v == null ? '—' : '$' + v.toLocaleString('en-US',{minimumFractionDigits:2});
@@ -39,6 +36,8 @@ async function modificarPendiente(d) {
   const area = prompt('Área de trabajo:', d.area);
 
   if (area === null) return;
+      const solicitante = prompt('Solicitante:', d.solicitante);
+        if (solicitante === null) return;
 
   const descripcion = prompt('Descripción:', d.descripcion);
 
@@ -71,6 +70,7 @@ async function modificarPendiente(d) {
       },
       body: JSON.stringify({
         area_trabajo: area,
+        solicitante:solicitante,
         descripcion: descripcion,
         prioridad: prioridad,
         estado: estado,
@@ -132,7 +132,7 @@ function filtrar(){
         est = $('f-estado').value, pri = $('f-prio').value, fec = $('f-fecha').value;
   vista = datos.filter(d =>
     (!q || String(d.id).includes(q.replace('#','')) || d.descripcion.toLowerCase().includes(q)) &&
-    (!area || d.area === area) && (!est || d.estado === est) && (!pri || d.prioridad === pri) &&
+    (!area || d.area === area) && (!solicitante || d.solicitante === area) && (!est || d.estado === est) && (!pri || d.prioridad === pri) &&
     (!fec || (d.fechaCreacion || '').slice(0,10) === fec));
   vista.sort((a,b) => {
     const x = a[orden.k] ?? -Infinity, y = b[orden.k] ?? -Infinity;
@@ -155,6 +155,7 @@ function pintar(){
     <tr>
       <td class="id">#${String(d.id).padStart(3,'0')}</td>
       <td><b>${esc(d.area_trabajo)}</b></td>
+      <td><b>${esc(d.solicitante)}</b></td>
       <td class="desc">${esc(d.descripcion)}</td>
       <td>${money(d.costo)}</td>
       <td><span class="pill p-${d.prioridad}">${cap(d.prioridad)}</span></td>
@@ -218,6 +219,7 @@ $('tbody').onclick = async e => {
     $('dl').innerHTML = [
       ['ID','#'+d.id],
       ['Área',d.area_trabajo],
+      ['Solicitante',d.solicitante],
       ['Descripción',d.descripcion],
       ['Costo aprox.',money(d.costo)],
       ['Prioridad',cap(d.prioridad)],
@@ -254,8 +256,8 @@ $('tbody').onclick = async e => {
 
 $('cerrar').onclick = () => $('dlg').close();
 $('csv').onclick = () => {
-  const cab = ['ID','Área','Descripción','Costo','Prioridad','Estado','Fecha de creación'];
-  const f = vista.map(d => [d.id,d.area,d.descripcion,d.costo ?? '',d.prioridad,d.estado,(d.fechaCreacion||'').slice(0,10)]);
+  const cab = ['ID','Área','Solicitante','Descripción','Costo','Prioridad','Estado','Fecha de creación'];
+  const f = vista.map(d => [d.id,d.area,d.solicitante,d.descripcion,d.costo ?? '',d.prioridad,d.estado,(d.fechaCreacion||'').slice(0,10)]);
   const csv = [cab,...f].map(r => r.map(c => '"' + String(c).replace(/"/g,'""') + '"').join(',')).join('\r\n');
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], {type:'text/csv;charset=utf-8'}));
@@ -277,6 +279,7 @@ formNuevo.onsubmit = async e => {
   const num = id => $(id).value === '' ? null : Number($(id).value);
   const body = {
     area_trabajo: $('n-area').value.trim(),
+    area_trabajo: $('n-user').value.trim(),
     descripcion: $('n-desc').value.trim(),
     costo: num('n-aprox'),
     prioridad: $('n-prio').value,

@@ -61,7 +61,7 @@
           <th class="s" data-k="id">ID ↕</th>
           <th>Área</th>
           <th>Descripción</th>
-          <th class="s" data-k="costoAproximado">Costo aprox. ↕</th><th class="s" data-k="costoReal">Costo real ↕</th>
+          <th class="s" data-k="costoAproximado">Costo aprox. ↕</th>
           <th>Prioridad</th>
           <th>Estado</th>
           <th class="s" data-k="fechaCreacion">Fecha de creación ↕</th>
@@ -80,17 +80,27 @@
 <dialog id="dlg-nuevo">
   <h3>Nuevo pendiente</h3>
   <form id="form-nuevo" class="form">
-    <div><label for="n-area">Área</label><input id="n-area" required maxlength="80"></div>
-    <div><label for="n-desc">Descripción</label><input id="n-desc" required maxlength="250"></div>
+    <div><label for="n-area">Área</label>
+      <input id="n-area" required maxlength="80">
+    </div>
+        <div><label for="n-user">Solicitante</label>
+      <input id="n-area" required maxlength="80">
+    </div>
+    <div><label for="n-desc">Descripción</label>
+      <input id="n-desc" required maxlength="250"></div>
     <div class="fila">
-      <div><label for="n-aprox">Costo </label><input id="n-aprox" type="number" min="0" step="0.01"></div>
+      <div><label for="n-aprox">Costo </label>
+        <input id="n-aprox" type="number" min="0" step="0.01"></div>
 
     </div>
     <div class="fila">
       <div><label for="n-prio">Prioridad</label>
         <select id="n-prio"><option>BAJA</option><option selected>MEDIA</option><option>ALTA</option><option>CRITICA</option></select></div>
       <div><label for="n-estado">Estado</label>
-        <select id="n-estado"><option selected>PENDIENTE</option><option>EN PROCESO</option><option>COMPLETADO</option></select></div>
+        <select id="n-estado">
+          <option selected>PENDIENTE</option>
+          <option>EN PROCESO</option>
+          <option>COMPLETADO</option></select></div>
     </div>
     <p class="error" id="n-error" hidden></p>
     <div class="acciones">
