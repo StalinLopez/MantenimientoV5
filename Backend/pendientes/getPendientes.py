@@ -82,7 +82,7 @@ def crear_pendiente():
                 cur.execute('''
                     INSERT INTO public.pendientes
                         (area_trabajo, descripcion, costo,prioridad, estado)
-                    VALUES (%s, %s, %s, %s, %s, %s)
+                    VALUES (%s, %s, %s, %s, %s)
                     RETURNING id, area_trabajo, descripcion, costo,
                               prioridad, estado, fecha_creacion
                 ''', (area_trabajo, descripcion, d.get('costo'), prioridad, estado))
