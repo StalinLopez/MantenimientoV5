@@ -7,7 +7,7 @@ header{background:var(--navy);border-bottom:3px solid #1fa7d6;padding:12px 24px;
 .badge-demo{border:1px solid #475a8a;border-radius:99px;padding:5px 14px;font-size:12px;font-weight:600}
 main{max-width:1120px;margin:0 auto;padding:28px 24px 40px}
 .top{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
-.eyebrow{color:var(--blue);font-weight:700;font-size:12px;letter-spacing:.08em}
+.eyebrow{color:var(--red);font-weight:700;font-size:12px;letter-spacing:.08em}
 h1{font-size:34px;margin:4px 0 6px;font-weight:800;color:var(--navy)}
 .sub{color:var(--muted);margin:0}
 .btn{background:var(--blue);color:#fff;border:0;border-radius:8px;padding:11px 18px;font:600 13px inherit;font-family:inherit;cursor:pointer}
