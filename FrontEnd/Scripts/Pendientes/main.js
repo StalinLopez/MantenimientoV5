@@ -34,6 +34,101 @@ async function cargar(){
   filtrar();
 }
 
+
+async function modificarPendiente(d) {
+
+  // Solicitar nuevos valores
+  const area = prompt('Área de trabajo:', d.area);
+
+  if (area === null) return;
+
+  const descripcion = prompt('Descripción:', d.descripcion);
+
+  if (descripcion === null) return;
+
+  const prioridad = prompt(
+    'Prioridad (BAJA, MEDIA, ALTA, CRITICA):',
+    d.prioridad
+  );
+
+  if (prioridad === null) return;
+
+  const estado = prompt(
+    'Estado (PENDIENTE, EN PROCESO, COMPLETADO, CANCELADO):',
+    d.estado
+  );
+
+  if (estado === null) return;
+
+  const costo = prompt('Costo:', d.costo ?? '');
+
+  if (costo === null) return;
+
+  try {
+
+    const respuesta = await fetch(`${API}/${d.id}`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        area_trabajo: area,
+        descripcion: descripcion,
+        prioridad: prioridad,
+        estado: estado,
+        costo: costo === '' ? null : Number(costo)
+      })
+    });
+
+    const resultado = await respuesta.json();
+
+    if (!respuesta.ok) {
+      throw new Error(resultado.error || 'Error al modificar');
+    }
+
+    alert('Pendiente actualizado correctamente.');
+
+    // Actualizar registros desde el backend
+    await cargarPendientes();
+
+  } catch (error) {
+    console.error('Error modificando:', error);
+    alert(error.message);
+  }
+}
+
+
+
+
+async function eliminarPendiente(id) {
+
+  try {
+
+    const respuesta = await fetch(`${API}/${id}`, {
+      method: 'DELETE'
+    });
+
+    const resultado = await respuesta.json();
+
+    if (!respuesta.ok) {
+      throw new Error(resultado.error || 'No se pudo eliminar');
+    }
+
+    alert('Pendiente eliminado correctamente.');
+
+    // Actualizar registros desde el backend
+    await cargarPendientes();
+
+  } catch (error) {
+    console.error('Error eliminando:', error);
+    alert(error.message);
+  }
+}
+
+
+
+
+
 function filtrar(){
   const q = $('f-q').value.trim().toLowerCase(), area = $('f-area').value,
         est = $('f-estado').value, pri = $('f-prio').value, fec = $('f-fecha').value;
@@ -125,10 +220,9 @@ $('tbody').onclick = async e => {
 
     $('dl').innerHTML = [
       ['ID','#'+d.id],
-      ['Área',d.area],
+      ['Área',d.area_trabajo],
       ['Descripción',d.descripcion],
-      ['Costo aprox.',money(d.costoAproximado)],
-      ['Costo real',money(d.costoReal)],
+      ['Costo aprox.',money(d.costo)],
       ['Prioridad',cap(d.prioridad)],
       ['Estado',cap(d.estado)],
       ['Creación',fmtFecha(d.fechaCreacion)]
