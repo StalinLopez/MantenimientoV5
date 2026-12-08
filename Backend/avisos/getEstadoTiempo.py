@@ -110,7 +110,7 @@ def calcular_estado_tiempo(fila):
 
     # 4. Validar fechas y horas
     if fi is None or hi is None or ff is None or hf is None:
-        return 'No se Ingreso las horas', None
+        return 'DENTRO DE TIEMPO', None
 
     # 5. Calcular horas transcurridas
     horas = (
