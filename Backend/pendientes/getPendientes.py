@@ -53,8 +53,7 @@ def listar_pendientes():
             ok=True,
             data=data,
             cantidad=len(data),
-            totalAproximado=sum(x['costoAproximado'] or 0 for x in data),
-            totalReal=sum(x['costoReal'] or 0 for x in data),
+            totalAproximado=sum(x['costo'] or 0 for x in data),
         )
     except Exception:
         current_app.logger.exception('Error consultando pendientes')
