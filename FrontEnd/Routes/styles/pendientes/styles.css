@@ -59,3 +59,35 @@ dialog dt{color:var(--muted)}dialog dd{margin:0;font-weight:600}
 .form .fila{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .form .acciones{justify-content:flex-end;margin-top:4px}
 .error{color:#be123c;font-size:13px;margin:0}
+
+.acciones {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.acciones button {
+  border: none;
+  border-radius: 6px;
+  padding: 7px 9px;
+  cursor: pointer;
+  font-size: 14px;
+  transition: .2s;
+}
+
+.acciones .eye {
+  background: #e0f2fe;
+}
+
+.acciones .editar {
+  background: #fef3c7;
+}
+
+.acciones .eliminar {
+  background: #fee2e2;
+}
+
+.acciones button:hover {
+  filter: brightness(.92);
+}

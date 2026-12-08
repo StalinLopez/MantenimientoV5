@@ -2,12 +2,6 @@ const API = 'https://mantenimiento-v5-five.vercel.app/api/pendientes';          
 const POR_PAGINA = 6;
 
 const EJEMPLO = [
- [24,'Mantenimiento','Cambio de rodamientos en línea 2',1250,null,'ALTA','PENDIENTE','2026-12-08'],
- [23,'Producción','Calibración de llenadora PET',480,465,'CRITICA','EN PROCESO','2026-12-07'],
- [22,'Logística','Reparación de montacargas #04',875,null,'MEDIA','PENDIENTE','2026-12-06'],
- [21,'Calidad','Reposición de insumos de laboratorio',320,310,'BAJA','COMPLETADO','2026-12-05'],
- [20,'Seguridad','Inspección de tableros eléctricos',640,null,'ALTA','EN PROCESO','2026-12-04'],
- [19,'Servicios Generales','Adecuación de luminarias en bodega',560,525,'MEDIA','COMPLETADO','2026-12-03'],
  [18,'Mantenimiento','Lubricación de transportadores',150,140,'BAJA','COMPLETADO','2026-12-02'],
  [17,'Producción','Cambio de filtros de aire',290,null,'MEDIA','PENDIENTE','2026-12-01']
 ].map(a=>({id:a[0],area:a[1],descripcion:a[2],costoAproximado:a[3],costoReal:a[4],prioridad:a[5],estado:a[6],fechaCreacion:a[7]}));
@@ -55,27 +49,57 @@ function filtrar(){
   pintar();
 }
 
+
 function pintar(){
-  const total = vista.length, paginas = Math.max(1, Math.ceil(total / POR_PAGINA));
-  const ini = (pagina - 1) * POR_PAGINA, filas = vista.slice(ini, ini + POR_PAGINA);
+  const total = vista.length;
+  const paginas = Math.max(1, Math.ceil(total / POR_PAGINA));
+  const ini = (pagina - 1) * POR_PAGINA;
+  const filas = vista.slice(ini, ini + POR_PAGINA);
+
   $('count').textContent = total + ' registros';
+
   $('tbody').innerHTML = filas.length ? filas.map(d => `
     <tr>
       <td class="id">#${String(d.id).padStart(3,'0')}</td>
       <td><b>${esc(d.area)}</b></td>
       <td class="desc">${esc(d.descripcion)}</td>
-      <td>${money(d.costoAproximado)}</td><td>${money(d.costoReal)}</td>
+      <td>${money(d.costoAproximado)}</td>
+      <td>${money(d.costoReal)}</td>
       <td><span class="pill p-${d.prioridad}">${cap(d.prioridad)}</span></td>
       <td><span class="pill e-${d.estado.replace(' ','-')}">${cap(d.estado)}</span></td>
       <td>${fmtFecha(d.fechaCreacion)}</td>
-      <td><button class="eye" data-id="${d.id}" aria-label="Ver detalle">👁</button></td>
-    </tr>`).join('') : '<tr><td colspan="9" class="empty">No hay registros con esos filtros. Cambia los criterios o limpia los filtros.</td></tr>';
-  $('rango').textContent = total ? `Mostrando ${ini + 1}–${ini + filas.length} de ${total} registros` : 'Sin registros';
-  let p = `<button ${pagina === 1 ? 'disabled' : ''} data-p="${pagina - 1}" aria-label="Anterior">‹</button>`;
-  for(let i = 1; i <= paginas; i++) p += `<button class="${i === pagina ? 'on' : ''}" data-p="${i}">${i}</button>`;
-  p += `<button ${pagina === paginas ? 'disabled' : ''} data-p="${pagina + 1}" aria-label="Siguiente">›</button>`;
+
+      <td class="acciones">
+        <button class="eye" data-id="${d.id}" title="Ver detalle">👁</button>
+
+        <button class="editar" data-id="${d.id}" title="Modificar">✏️</button>
+
+        <button class="eliminar" data-id="${d.id}" title="Eliminar">🗑️</button>
+      </td>
+    </tr>
+  `).join('') : `
+    <tr>
+      <td colspan="9" class="empty">
+        No hay registros con esos filtros.
+      </td>
+    </tr>
+  `;
+
+  $('rango').textContent = total
+    ? `Mostrando ${ini + 1}–${ini + filas.length} de ${total} registros`
+    : 'Sin registros';
+
+  let p = `<button ${pagina === 1 ? 'disabled' : ''} data-p="${pagina - 1}">‹</button>`;
+
+  for(let i = 1; i <= paginas; i++){
+    p += `<button class="${i === pagina ? 'on' : ''}" data-p="${i}">${i}</button>`;
+  }
+
+  p += `<button ${pagina === paginas ? 'disabled' : ''} data-p="${pagina + 1}">›</button>`;
+
   $('pager').innerHTML = p;
 }
+
 
 ['f-q','f-area','f-estado','f-prio','f-fecha'].forEach(id => $(id).addEventListener('input', filtrar));
 $('limpiar').onclick = () => { ['f-q','f-area','f-estado','f-prio','f-fecha'].forEach(id => $(id).value = ''); filtrar(); };
@@ -85,14 +109,58 @@ document.querySelector('thead').onclick = e => {
   orden = {k: th.dataset.k, dir: orden.k === th.dataset.k ? -orden.dir : 1};
   filtrar();
 };
-$('tbody').onclick = e => {
-  const b = e.target.closest('.eye'); if(!b) return;
+
+
+$('tbody').onclick = async e => {
+
+  // IDENTIFICAR EL REGISTRO
+  const b = e.target.closest('button');
+  if (!b) return;
+
   const d = datos.find(x => x.id == b.dataset.id);
-  $('dl').innerHTML = [['ID','#'+d.id],['Área',d.area],['Descripción',d.descripcion],['Costo aprox.',money(d.costoAproximado)],
-    ['Costo real',money(d.costoReal)],['Prioridad',cap(d.prioridad)],['Estado',cap(d.estado)],['Creación',fmtFecha(d.fechaCreacion)]]
-    .map(([k,v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('');
-  $('dlg').showModal();
+  if (!d) return;
+
+  // VER DETALLE
+  if (b.classList.contains('eye')) {
+
+    $('dl').innerHTML = [
+      ['ID','#'+d.id],
+      ['Área',d.area],
+      ['Descripción',d.descripcion],
+      ['Costo aprox.',money(d.costoAproximado)],
+      ['Costo real',money(d.costoReal)],
+      ['Prioridad',cap(d.prioridad)],
+      ['Estado',cap(d.estado)],
+      ['Creación',fmtFecha(d.fechaCreacion)]
+    ]
+    .map(([k,v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`)
+    .join('');
+
+    $('dlg').showModal();
+    return;
+  }
+
+  // MODIFICAR
+  if (b.classList.contains('editar')) {
+    modificarPendiente(d);
+    return;
+  }
+
+  // ELIMINAR
+  if (b.classList.contains('eliminar')) {
+
+    if (!confirm(`¿Deseas eliminar el pendiente #${d.id}?`)) {
+      return;
+    }
+
+    await eliminarPendiente(d.id);
+    return;
+  }
+
 };
+
+
+
 $('cerrar').onclick = () => $('dlg').close();
 $('csv').onclick = () => {
   const cab = ['ID','Área','Descripción','Costo','Prioridad','Estado','Fecha de creación'];
