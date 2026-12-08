@@ -140,6 +140,7 @@ async function eliminarPendiente(id) {
 function filtrar() {
   const q = $('f-q').value.trim().toLowerCase();
   const area = $('f-area').value;
+  const solicitante = $('f-solicitante').value;
   const est = $('f-estado').value;
   const pri = $('f-prio').value;
   const fec = $('f-fecha').value;
