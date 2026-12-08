@@ -89,7 +89,7 @@ async function modificarPendiente(d) {
     alert('Pendiente actualizado correctamente.');
 
     // Actualizar registros desde el backend
-    await cargarPendientes();
+    await cargar();
 
   } catch (error) {
     console.error('Error modificando:', error);
@@ -117,7 +117,7 @@ async function eliminarPendiente(id) {
     alert('Pendiente eliminado correctamente.');
 
     // Actualizar registros desde el backend
-    await cargarPendientes();
+    await cargar();
 
   } catch (error) {
     console.error('Error eliminando:', error);
@@ -156,10 +156,9 @@ function pintar(){
   $('tbody').innerHTML = filas.length ? filas.map(d => `
     <tr>
       <td class="id">#${String(d.id).padStart(3,'0')}</td>
-      <td><b>${esc(d.area)}</b></td>
+      <td><b>${esc(d.area_trabajo)}</b></td>
       <td class="desc">${esc(d.descripcion)}</td>
-      <td>${money(d.costoAproximado)}</td>
-      <td>${money(d.costoReal)}</td>
+      <td>${money(d.costo)}</td>
       <td><span class="pill p-${d.prioridad}">${cap(d.prioridad)}</span></td>
       <td><span class="pill e-${d.estado.replace(' ','-')}">${cap(d.estado)}</span></td>
       <td>${fmtFecha(d.fechaCreacion)}</td>
