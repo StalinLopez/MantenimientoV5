@@ -29,8 +29,8 @@ if FRONTEND_URL:
 
 CORS(app, resources={r"/api/*": {
     "origins": ALLOWED_ORIGINS,
-    "methods": ["GET", "OPTIONS"],
-    "allow_headers": ["Content-Type"],
+    "methods": ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+    "allow_headers": ["Content-Type", "Authorization"],
 }})
 
 @app.get("/api/estado")
