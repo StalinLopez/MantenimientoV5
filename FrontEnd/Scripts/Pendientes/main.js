@@ -2,9 +2,7 @@ const API = 'https://mantenimiento-v5-five.vercel.app/api/pendientes';          
 const POR_PAGINA = 6;
 
 const EJEMPLO = [
- [18,'Mantenimiento','Lubricación de transportadores',150,140,'BAJA','COMPLETADO','2026-12-02'],
- [17,'Producción','Cambio de filtros de aire',290,null,'MEDIA','PENDIENTE','2026-12-01']
-].map(a=>({id:a[0],area:a[1],descripcion:a[2],costoAproximado:a[3],costoReal:a[4],prioridad:a[5],estado:a[6],fechaCreacion:a[7]}));
+].map(a=>({id:a[0],area:a[1],descripcion:a[2],costoAproximado:a[3],prioridad:a[5],estado:a[6],fechaCreacion:a[7]}));
 
 let datos = [], vista = [], pagina = 1, orden = {k:'fechaCreacion', dir:-1};
 const $ = id => document.getElementById(id);
