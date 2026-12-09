@@ -194,7 +194,7 @@ def consultar_iw28():
 
                 cursor.execute("""
                     SELECT *
-                    FROM public.maintince
+                    FROM public.avisos
                     ORDER BY fecha_aviso ASC NULLS LAST,
                              notificacion ASC
                 """)

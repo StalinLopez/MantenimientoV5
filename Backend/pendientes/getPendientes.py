@@ -3,6 +3,7 @@ import psycopg
 from psycopg.rows import dict_row
 from flask import Blueprint, jsonify, request, current_app
 
+
 bp = Blueprint("pendientes", __name__)
 
 SQL_BASE = '''

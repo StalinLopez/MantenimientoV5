@@ -31,7 +31,7 @@ SELECT a.notificacion, a.orden, a.clase_aviso,
        o.coste_total_real,
        n.fecha_fin_ejecucion, n.hora_fin_ejecucion,
        n.fecha_contabilizacion, n.texto_notificacion
-FROM public.maintince AS a
+FROM public.avisos AS a
 LEFT JOIN LATERAL (
     SELECT o.status_sistema, o.coste_total_real
     FROM public.ordenes AS o
