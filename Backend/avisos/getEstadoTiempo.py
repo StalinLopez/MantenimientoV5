@@ -48,7 +48,7 @@ LEFT JOIN LATERAL (
       AND n.fecha_fin_ejecucion IS NOT NULL
       AND n.hora_fin_ejecucion IS NOT NULL
       AND UPPER(TRIM(COALESCE(n.anulado::text, ''))) NOT IN ('X', '1', 'TRUE', 'SI', 'SÍ', 'S', 'Y')
-      AND UPPER(TRIM(COALESCE(n.confirmacion_cancelada::text, ''))) NOT IN ('X', '1', 'TRUE', 'SI', 'SÍ', 'S', 'Y')
+      AND UPPER(TRIM(COALESCE(n.confirmacion_cancelacion::text, ''))) NOT IN ('X', '1', 'TRUE', 'SI', 'SÍ', 'S', 'Y')
     ORDER BY n.fecha_fin_ejecucion DESC,
              n.hora_fin_ejecucion DESC,
              n.fecha_contabilizacion DESC NULLS LAST,
