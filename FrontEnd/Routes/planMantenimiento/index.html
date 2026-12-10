@@ -12,6 +12,22 @@
     <link rel="stylesheet" href="../styles/planMantenimiento/plan_mantenimiento.css">
 
 
+<!-- Ajustes de integración para las columnas y el panel SAP dinámicos. -->
+<style>
+  .table-panel, .content { min-width: 0; }
+  .table-wrap { max-width: 100%; overflow-x: auto; }
+  #demandTable th[data-sap-column] { min-width: 120px; white-space: normal; }
+  #demandTable th[data-sap-column]:nth-child(18),
+  #demandTable th[data-sap-column]:nth-child(19),
+  #demandTable th[data-sap-column]:nth-child(20) { min-width: 230px; }
+  #demandTable tbody td:nth-child(n+12) { white-space: normal; overflow-wrap: anywhere; vertical-align: top; }
+  #sapPanel { font-size: 13px; line-height: 1.55; }
+  #sapPanel summary { cursor: pointer; font-weight: 600; }
+  #sapPanel #filterSap .check-row { white-space: normal; }
+  #restorePortalData { font: inherit; font-weight: 600; cursor: pointer; padding: 7px 12px; border-radius: 6px; background: #fff; border: 1px solid #b9cbe0; color: #174b80; }
+  #restorePortalData:hover { background: #eef5fc; }
+  #restorePortalData:focus-visible, #sapPanel summary:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
+</style>
 </head>
 
 <body>
@@ -48,7 +64,7 @@
 
     <p>
       Demanda valorizada, recurrencias mensuales,
-      criticidad y disponibilidad de repuestos.
+      criticidad, disponibilidad de repuestos y validación de planes en SAP.
     </p>
   </div>
 
@@ -57,12 +73,12 @@
     <input
       id="excelFile"
       type="file"
-      accept=".xlsx,.xls"
+      accept=".xlsx,.xls,.xlsm,.json"
       style="display:none"
     >
 
     <button id="btnUploadExcel" class="btn btn-success">
-      Cargar Excel
+      Cargar Excel / JSON
     </button>
 
     <button id="btnClear" class="btn btn-secondary">
@@ -90,7 +106,7 @@
 
 <section class="dashboard-layout">
 <section class="filters-card" aria-label="Filtros de consulta">
-  <div class="filters-heading"><div><strong>⚲ Filtros de consulta</strong><p>Filtra por período, línea, equipo, sistema y criticidad. Selecciones combinadas automáticamente.</p></div></div>
+  <div class="filters-heading"><div><strong>⚲ Filtros de consulta</strong><p>Filtra por período, línea, equipo, sistema y criticidad. La validación SAP dispone de su propio filtro combinado.</p></div></div>
   <div class="filters-horizontal"><details class="filter-dropdown" data-filter="month"><summary><span class="filter-label">Mes de inicio / intervención</span><span class="filter-choice" data-choice="month">Todos</span><span class="filter-chevron">⌄</span></summary><div class="filter-popup"><div id="filterMonth" class="check-list scroll"></div></div></details><details class="filter-dropdown" data-filter="line"><summary><span class="filter-label">Línea</span><span class="filter-choice" data-choice="line">Todos</span><span class="filter-chevron">⌄</span></summary><div class="filter-popup"><input id="searchLine" class="filter-search" type="text" placeholder="Buscar línea..." autocomplete="off"><div id="filterLine" class="check-list scroll"></div></div></details><details class="filter-dropdown" data-filter="equipment"><summary><span class="filter-label">Equipo</span><span class="filter-choice" data-choice="equipment">Todos</span><span class="filter-chevron">⌄</span></summary><div class="filter-popup"><input id="searchEquipment" class="filter-search" type="text" placeholder="Buscar equipo..." autocomplete="off"><div id="filterEquipment" class="check-list scroll"></div></div></details><details class="filter-dropdown" data-filter="system"><summary><span class="filter-label">Sistema</span><span class="filter-choice" data-choice="system">Todos</span><span class="filter-chevron">⌄</span></summary><div class="filter-popup"><input id="searchSystem" class="filter-search" type="text" placeholder="Buscar sistema..." autocomplete="off"><div id="filterSystem" class="check-list scroll"></div></div></details><details class="filter-dropdown" data-filter="criticality"><summary><span class="filter-label">Criticidad</span><span class="filter-choice" data-choice="criticality">Todos</span><span class="filter-chevron">⌄</span></summary><div class="filter-popup"><div id="filterCriticality" class="check-list scroll"></div></div></details></div>
   <div class="filters-extra"><div class="filters-additional"><details class="filter-dropdown" data-filter="justification"><summary><span class="filter-label">Justificación</span><span class="filter-choice" data-choice="justification">Todos</span><span class="filter-chevron">⌄</span></summary><div class="filter-popup"><div id="filterJustification" class="check-list scroll"></div></div></details><details class="filter-dropdown" data-filter="frequency"><summary><span class="filter-label">Frecuencia</span><span class="filter-choice" data-choice="frequency">Todos</span><span class="filter-chevron">⌄</span></summary><div class="filter-popup"><div id="filterFrequency" class="check-list scroll"></div></div></details></div><button type="button" class="btn btn-secondary" id="btnClearInline">↻ Limpiar filtros</button></div>
 </section>
@@ -150,7 +166,7 @@
 
     <div>
 
-      <h2>Detalle de demanda</h2>
+      <h2>Detalle de demanda y validación SAP</h2>
 
       <p id="resultSummary">
         Cargando información...
@@ -163,6 +179,7 @@
 
       <button
         id="btnOnlyMissing"
+        title="Mostrar faltantes de inventario; para planes SAP utiliza el filtro de validación"
         class="btn btn-outline-danger">
         Ver faltantes
       </button>
@@ -183,6 +200,7 @@
   </div>
 
 
+  <!-- vista.js inserta el panel de validación SAP justo antes de esta tabla. -->
   <div class="table-wrap">
 
     <table id="demandTable">
@@ -190,7 +208,7 @@
       <thead>
 
         <tr>
-          <th>CÓDIGO SAP</th>
+          <th>CÓDIGO_SAP_REPUESTO</th>
           <th>DENOMINACIÓN</th>
           <th class="num">CANT. DEMANDA</th>
           <th class="num">VALOR UNIT.</th>
@@ -201,6 +219,7 @@
           <th>FRECUENCIA</th>
           <th>MESES PROGRAMADOS</th>
           <th>CRITICIDAD</th>
+          <!-- Las nueve columnas SAP se agregan desde modulos/vista.js. -->
           
           
           
@@ -289,11 +308,12 @@
 </div>
 
 
+<noscript>Activa JavaScript para consultar el plan de mantenimiento y la validación SAP.</noscript>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 
-<!-- v=7 fuerza cargar JS nuevo -->
-<script src="../../Scripts/PlanMantenimiento/plan_mantenimiento.js"></script>
+<!-- Cargador modular: importa config, cálculos, datos, validación SAP, filtros, vista, exportación e inicio. No duplicar etiquetas de módulos. -->
+<script src="../../Scripts/PlanMantenimiento/plan_mantenimiento.js?v=modular-20261210"></script>
 
 </body>
 </html>
