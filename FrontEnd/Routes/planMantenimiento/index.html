@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-<link rel="stylesheet" href="../styles/planMantenimiento/plan_mantenimiento.css">
+<link rel="stylesheet" href="/FrontEnd/Routes/styles/planMantenimiento/plan_mantenimiento.css">
 
 
 </head>
@@ -26,11 +26,13 @@
   </div>
 
   <nav class="side-nav">
-        <a href="../Login/"><span class="nav-icon">♟</span>Inicio</a>
-    <a href="../avisos/"><span class="nav-icon">♟</span>Control Avisos</a>
-    <a href="../ordenes/"><span class="nav-icon">⚒</span>Control Órdenes</a>
-    <a href="../planMantenimiento/"><span class="nav-icon">▤</span>Plan de Mantenimiento</a>
-    <a href="../dashboardSap/"><span class="nav-icon">▥</span>Dashboard SAP</a>
+    <a href="../" class="nav-link">⌂ <span>Inicio</span></a>
+    <a href="../avisos/" class="nav-link">▣ <span>Control Avisos</span></a>
+    <a href="../ordenes/" class="nav-link">▣ <span>Control Órdenes</span></a>
+    <a href="../seguimiento-avisos/" class="nav-link">▤ <span>Seguimiento Avisos</span></a>
+    <a href="../planilla-semana/" class="nav-link">▣ <span>Planilla Semana</span></a>
+    <a href="./" class="nav-link active">▦ <span>Plan de Mantenimiento</span></a>
+    <a href="../dashboard-sap/" class="nav-link">◫ <span>Dashboard SAP</span></a>
   </nav>
 </aside>
 
@@ -291,7 +293,7 @@
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 
 <!-- v=7 fuerza cargar JS nuevo -->
-<script src="js/plan_mantenimiento.js?v=13"></script>
+<script src="/FrontEnd/Scripts/PlanMantenimiento/plan_mantenimiento.js"></script>
 
 </body>
 </html>
