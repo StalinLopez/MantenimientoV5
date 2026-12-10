@@ -1,4 +1,4 @@
-const DATA_URL = "plan_mantenimiento.json";
+const DATA_URL = "data/plan_mantenimiento.json";
 
 const MONTHS = [
   "ENERO","FEBRERO","MARZO","ABRIL","MAYO","JUNIO",
