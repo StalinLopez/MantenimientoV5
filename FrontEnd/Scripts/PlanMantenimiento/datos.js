@@ -1,6 +1,4 @@
-/* ======================================================
-   BASE LOCAL PERSISTENTE (INDEXEDDB)
-   ====================================================== */
+
 
 const DB_NAME = "PlanMantenimientoDB";
 const DB_VERSION = 1;
