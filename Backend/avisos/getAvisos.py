@@ -206,9 +206,9 @@ def consultar_iw28():
         # OBTENER ULTIMA ACTUALIZACION
         ultima_actualizacion = max(
             (
-                fila["fecha_carga"]
+                fila["fecha_actualizacion"]
                 for fila in registros
-                if fila["fecha_carga"] is not None
+                if fila["fecha_actualizacion"] is not None
             ),
             default=None
         )
