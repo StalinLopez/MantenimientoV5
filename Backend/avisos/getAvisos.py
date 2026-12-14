@@ -220,7 +220,7 @@ def consultar_iw28():
             hora = convertir_hora(fila["hora_creacion"])
 
             puesto = (
-                fila["puesto_trabajo"] or ""
+                fila["puesto_trabajo_resp"] or ""
             ).strip()
 
             status = " ".join(
@@ -297,13 +297,13 @@ def consultar_iw28():
                 "descripcion2":
                     fila["descripcion_2"] or "",
 
-                "fechaAviso":
+                "fecha_Aviso":
                     fecha.strftime("%d/%m/%Y")
                     if fecha else "",
 
-                "horaAviso": hora,
+                "hora_creacion": hora,
 
-                "ptoTrabajo": puesto,
+                "puesto_trabajo_resp": puesto,
 
                 "fechaContab": "",
 
