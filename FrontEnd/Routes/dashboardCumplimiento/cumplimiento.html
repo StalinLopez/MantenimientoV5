@@ -1,0 +1,570 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cumplimiento del plan de mantenimiento</title>
+<style>
+:root{
+  color-scheme:light;
+  --page:#f9f9f9; --surface:#fff; --ink:#191919; --ink2:#666; --grid:#e7e7e7; --axis:#c2c2c2;
+  --accent:#257de0; --track:#cce3fd; --ring:rgba(11,11,11,.10); --hover:rgba(11,11,11,.05);
+  --good:#0aac23; --warn:#fbb315; --serious:#f18a59; --crit:#dc3c3d; --pend:#b9b9b9;
+  --on:#fff; --on-pend:#0b0b0b;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    color-scheme:dark;
+    --page:#0b0b0b; --surface:#191919; --ink:#efefef; --ink2:#9c9c9c; --grid:#303030; --axis:#474747;
+    --accent:#338ced; --track:#0e3d7e; --ring:rgba(255,255,255,.10); --hover:rgba(255,255,255,.06);
+    --pend:#4a4a4a; --on-pend:#fff;
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1280px;margin:0 auto;padding:20px 16px 48px;transition:opacity .15s}
+main.loading{opacity:.55}
+h1{font-size:20px;font-weight:600;margin:0}
+h2{font-size:15px;font-weight:600;margin:0}
+button,input,select{font:inherit;color:var(--ink)}
+button{cursor:pointer}
+.mu{color:var(--ink2)}
+.card{background:var(--surface);border:1px solid var(--ring);border-radius:8px;padding:16px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between;margin-bottom:14px}
+.buscar{display:flex;gap:6px}
+.buscar input{width:210px}
+input,select{background:var(--surface);border:1px solid var(--axis);border-radius:6px;padding:6px 8px;min-width:0}
+input:focus-visible,select:focus-visible,button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn{background:var(--surface);border:1px solid var(--axis);border-radius:6px;padding:6px 12px}
+.btn:hover{background:var(--hover)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+
+.filtros{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;margin-bottom:14px}
+.filtros label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--ink2)}
+.filtros input[type=number]{width:84px}
+.filtros input[type=date]{width:140px}
+.activos{margin-left:auto;font-size:12px;color:var(--ink2);display:flex;gap:8px;align-items:center}
+
+#err{border:1px solid var(--crit);border-radius:8px;padding:10px 14px;margin-bottom:14px}
+
+.resumen{display:grid;grid-template-columns:minmax(300px,1.2fr) minmax(300px,2fr);gap:14px;margin-bottom:14px}
+.hero{font-size:64px;font-weight:600;line-height:1;letter-spacing:-.02em;margin:6px 0 4px}
+.estado{display:flex;gap:6px;align-items:center;margin-bottom:14px}
+.medidor{position:relative;height:10px;border-radius:5px;background:var(--track);margin-top:26px}
+.medidor .fill{height:100%;border-radius:5px}
+.meta{position:absolute;top:-6px;bottom:-6px;border-left:1.5px dashed var(--ink2)}
+.meta span{position:absolute;right:6px;top:-8px;font-size:12px;color:var(--ink2);white-space:nowrap}
+.col2{display:flex;flex-direction:column;gap:14px}
+.seg{display:flex;gap:2px;height:28px;margin:10px 0}
+.seg .blk{display:flex;align-items:center;padding-left:8px;border-radius:4px;min-width:0;font-size:12px;font-weight:600;white-space:nowrap}
+.leyenda{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--ink2)}
+.leyenda span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:10px;height:10px;border-radius:2px;display:inline-block}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.tile .v{font-size:26px;font-weight:600;line-height:1.1;margin-top:2px}
+.tile .l{font-size:12px;color:var(--ink2)}
+
+.dos{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:14px;margin-bottom:14px}
+.card-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px}
+.lista{max-height:340px;overflow:auto}
+.fila{display:grid;grid-template-columns:minmax(120px,38%) 1fr 64px;gap:10px;align-items:center;padding:5px 4px;border-radius:6px}
+.fila:hover{background:var(--hover)}
+.fila .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fila .bar{height:8px;border-radius:4px;background:var(--track)}
+.fila .bar i{display:block;height:100%;border-radius:4px}
+.fila .f{text-align:right;font-variant-numeric:tabular-nums}
+.nota{font-size:12px;color:var(--ink2);margin-top:8px}
+
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:6px 10px;border-bottom:1px solid var(--grid);white-space:nowrap}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+thead th{position:sticky;top:0;background:var(--surface);z-index:1}
+thead tr.fl th{top:31px;padding:4px 6px}
+thead tr.fl input,thead tr.fl select{width:100%;min-width:90px;padding:3px 6px;font-size:12px}
+th button{background:none;border:0;padding:0;font-weight:600;display:inline-flex;gap:4px;align-items:center}
+.tabla{overflow:auto;max-height:560px;border:1px solid var(--grid);border-radius:6px}
+.pie{display:flex;justify-content:space-between;align-items:center;margin-top:10px;flex-wrap:wrap;gap:8px}
+
+.chip{display:inline-flex;align-items:center;gap:6px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--pend);display:inline-block}
+.chip.ok .dot{background:var(--good)} .chip.late .dot{background:var(--serious)}
+.chip.over .dot{background:var(--crit)} .chip.chk .dot{background:var(--warn)}
+.ico{width:14px;text-align:center;color:var(--ink2)}
+
+#detalle{margin-bottom:14px}
+#detalle dl{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px 18px;margin:12px 0}
+#detalle dt{font-size:12px;color:var(--ink2)}
+#detalle dd{margin:0;overflow-wrap:anywhere}
+#detalle h3{font-size:13px;margin:14px 0 6px}
+.sub{overflow:auto;border:1px solid var(--grid);border-radius:6px}
+
+#tip{position:fixed;z-index:20;pointer-events:none;background:var(--surface);border:1px solid var(--axis);
+  border-radius:6px;padding:6px 10px;font-size:12px;box-shadow:0 2px 8px rgba(0,0,0,.15);max-width:320px}
+#tip strong{display:block;font-size:14px}
+[hidden]{display:none!important}
+@media (max-width:820px){.resumen{grid-template-columns:1fr}.dos{grid-template-columns:1fr}.hero{font-size:52px}}
+</style>
+</head>
+<body>
+<main id="main">
+
+<header>
+  <div>
+    <h1>Cumplimiento del plan de mantenimiento</h1>
+    <div class="mu" id="act">Cargando…</div>
+  </div>
+  <form class="buscar" id="fBuscar" role="search">
+    <label class="sr" for="qOrden">Número de orden</label>
+    <input id="qOrden" inputmode="numeric" placeholder="Buscar orden: 800114951" autocomplete="off">
+    <button class="btn pri" type="submit">Buscar</button>
+  </form>
+</header>
+
+<section class="filtros" aria-label="Filtros">
+  <label>Periodo
+    <select id="preset">
+      <option value="mes">Mes actual</option>
+      <option value="ant">Mes anterior</option>
+      <option value="anio">Año completo</option>
+      <option value="custom">Personalizado</option>
+    </select>
+  </label>
+  <label>Desde <input type="date" id="desde"></label>
+  <label>Hasta <input type="date" id="hasta"></label>
+  <label>Tolerancia (días) <input type="number" id="tol" min="0" value="3"></label>
+  <label>Meta (%) <input type="number" id="meta" min="0" max="100" value="90"></label>
+  <button class="btn" id="btnAct" type="button">Actualizar</button>
+  <div class="activos">
+    <span id="nAct">Sin filtros de columna</span>
+    <button class="btn" id="btnLimpiar" type="button" hidden>Limpiar filtros</button>
+  </div>
+</section>
+
+<div id="err" hidden role="alert"></div>
+
+<section id="detalle" class="card" hidden aria-live="polite"></section>
+
+<section class="resumen">
+  <div class="card">
+    <h2>Cumplimiento del plan</h2>
+    <div class="hero" id="hero">—</div>
+    <div class="estado" id="estado"></div>
+    <div class="medidor" id="medidorHero" role="img" aria-label="Cumplimiento frente a la meta"></div>
+  </div>
+  <div class="col2">
+    <div class="card">
+      <h2>Estado de las órdenes del periodo</h2>
+      <div class="seg" id="seg" role="img"></div>
+      <div class="leyenda" id="leyenda"></div>
+    </div>
+    <div class="tiles" id="tiles"></div>
+  </div>
+</section>
+
+<section class="dos">
+  <div class="card" id="cardLinea">
+    <div class="card-h"><h2>Cumplimiento por línea</h2><button class="btn" data-vista="lista" type="button">Ver tabla</button></div>
+    <div class="lista" data-cuerpo></div>
+  </div>
+  <div class="card" id="cardResp">
+    <div class="card-h"><h2>Cumplimiento por responsable</h2><button class="btn" data-vista="lista" type="button">Ver tabla</button></div>
+    <div class="lista" data-cuerpo></div>
+  </div>
+</section>
+<p class="nota" id="notaMed"></p>
+
+<section class="card">
+  <div class="card-h">
+    <h2>Detalle por posición y orden</h2>
+    <button class="btn" id="btnCsv" type="button">Exportar CSV</button>
+  </div>
+  <div class="tabla" tabindex="0" aria-label="Tabla de órdenes por posición del plan">
+    <table id="tabla"><thead></thead><tbody></tbody></table>
+  </div>
+  <div class="pie">
+    <span class="mu" id="pieInfo"></span>
+    <span><button class="btn" id="prev" type="button">Anterior</button> <button class="btn" id="next" type="button">Siguiente</button></span>
+  </div>
+</section>
+
+</main>
+<div id="tip" role="tooltip" hidden></div>
+
+<script>
+// Si abres este archivo sin pasar por Flask, pon aquí la dirección de la API
+// (por ejemplo 'http://127.0.0.1:5000') y habilita CORS en el backend.
+const API_BASE = '';
+
+const $ = id => document.getElementById(id);
+const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
+const norm = s => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+const nf = new Intl.NumberFormat('es-EC', { maximumFractionDigits: 1 });
+const pctTxt = p => p == null ? '—' : nf.format(p) + '%';
+const dinero = v => v == null ? '—' : new Intl.NumberFormat('es-EC', { style: 'currency', currency: 'USD' }).format(v);
+
+// Estados: etiqueta + icono (el color nunca va solo)
+const ST = {
+  'DENTRO DE TIEMPO': { lab: 'Dentro de tiempo', ico: '✓', cls: 'ok' },
+  'FUERA DE TIEMPO':  { lab: 'Fuera de tiempo',  ico: '▲', cls: 'late' },
+  'VENCIDA':          { lab: 'Vencida',          ico: '✕', cls: 'over' },
+  'POR NOTIFICAR':    { lab: 'Por notificar',    ico: '○', cls: 'pend' },
+  'SIN ORDEN':        { lab: 'Sin orden',        ico: '–', cls: 'none' },
+  'REVISAR':          { lab: 'Revisar',          ico: '?', cls: 'chk' },
+  'EXCLUIDA':         { lab: 'Excluida',         ico: '⊘', cls: 'none' },
+};
+const BASE_CUMPLE = ['DENTRO DE TIEMPO', 'FUERA DE TIEMPO', 'VENCIDA'];
+const PARTES = [
+  { k: 'DENTRO DE TIEMPO', color: '--good',    on: '--on' },
+  { k: 'FUERA DE TIEMPO',  color: '--serious', on: '--on' },
+  { k: 'VENCIDA',          color: '--crit',    on: '--on' },
+  { k: 'POR NOTIFICAR',    color: '--pend',    on: '--on-pend' },
+];
+
+const COLS = [
+  { k: 'plan', t: 'Plan' },
+  { k: 'posicion', t: 'Posición' },
+  { k: 'linea', t: 'Línea' },
+  { k: 'descMantenimiento', t: 'Descripción mantenimiento' },
+  { k: 'equipo', t: 'Equipo' },
+  { k: 'descEquipo', t: 'Descripción equipo' },
+  { k: 'orden', t: 'Orden' },
+  { k: 'responsable', t: 'Responsable' },
+  { k: 'estadoOrden', t: 'Estado orden', sel: true },
+  { k: 'fechaPlan', t: 'F. planificada' },
+  { k: 'fechaFin', t: 'F. ejecución' },
+  { k: 'dias', t: 'Días', num: true },
+  { k: 'estadoTiempo', t: 'Cumplimiento', sel: true, chip: true },
+  { k: 'notificacion', t: 'Notificación' },
+  { k: 'estadoNotif', t: 'Estado notif.' },
+];
+
+let ROWS = [], F = {}, S = { k: null, dir: 1 }, PG = 0;
+const PAGINA = 100;
+let VIS = [];
+
+// ---------- almacenamiento ligero (puede fallar) ----------
+const guardar = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+const leer = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+
+// ---------- tooltip ----------
+const tipEl = $('tip');
+function mostrarTip(x, y, lineas) {
+  tipEl.replaceChildren(el('strong', '', lineas[0]), ...lineas.slice(1).map(l => el('div', 'mu', l)));
+  tipEl.hidden = false;
+  const w = tipEl.offsetWidth, h = tipEl.offsetHeight;
+  tipEl.style.left = Math.max(8, Math.min(x + 14, innerWidth - w - 8)) + 'px';
+  tipEl.style.top = Math.max(8, Math.min(y + 14, innerHeight - h - 8)) + 'px';
+}
+function conTip(nodo, fn) {
+  nodo.tabIndex = 0;
+  nodo.addEventListener('pointermove', e => mostrarTip(e.clientX, e.clientY, fn()));
+  nodo.addEventListener('pointerleave', () => tipEl.hidden = true);
+  nodo.addEventListener('focus', () => { const b = nodo.getBoundingClientRect(); mostrarTip(b.left + b.width / 2, b.bottom - 8, fn()); });
+  nodo.addEventListener('blur', () => tipEl.hidden = true);
+}
+
+// ---------- periodos ----------
+const f2 = (y, m, d) => `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+function aplicarPreset() {
+  const p = $('preset').value, h = new Date(), y = h.getFullYear(), m = h.getMonth();
+  if (p === 'mes') { $('desde').value = f2(y, m, 1); $('hasta').value = f2(y, m, new Date(y, m + 1, 0).getDate()); }
+  if (p === 'ant') { const a = new Date(y, m - 1, 1); $('desde').value = f2(a.getFullYear(), a.getMonth(), 1); $('hasta').value = f2(a.getFullYear(), a.getMonth(), new Date(a.getFullYear(), a.getMonth() + 1, 0).getDate()); }
+  if (p === 'anio') { $('desde').value = f2(y, 0, 1); $('hasta').value = f2(y, 11, 31); }
+}
+
+// ---------- carga ----------
+async function cargar() {
+  $('main').classList.add('loading');
+  $('err').hidden = true;
+  try {
+    const q = new URLSearchParams({ desde: $('desde').value, hasta: $('hasta').value, tolerancia: $('tol').value || 0 });
+    const r = await fetch(`${API_BASE}/api/cumplimiento/consultar?${q}`);
+    const j = await r.json();
+    if (!r.ok || !j.ok) throw new Error(j.error || ('HTTP ' + r.status));
+    ROWS = j.data;
+    $('act').textContent = 'Actualizado ' + new Date(j.lastUpdate).toLocaleString('es-EC', { dateStyle: 'medium', timeStyle: 'short' });
+    PG = 0;
+    construirFiltros();
+    pintar();
+  } catch (e) {
+    $('err').textContent = 'No se pudieron cargar los datos. ' + (e.message || '') + ' Verifique que la API (app.py) esté en ejecución.';
+    $('err').hidden = false;
+  } finally {
+    $('main').classList.remove('loading');
+  }
+}
+
+// ---------- filtros de columna ----------
+function valor(r, c) { const v = r[c.k]; return v == null ? '' : String(v); }
+function filtrar() {
+  const act = COLS.filter(c => F[c.k]);
+  return ROWS.filter(r => act.every(c => c.sel ? valor(r, c) === F[c.k] : norm(valor(r, c)).includes(norm(F[c.k]))));
+}
+function construirFiltros() {
+  const th = $('tabla').tHead; th.replaceChildren();
+  const r1 = el('tr'), r2 = el('tr', 'fl');
+  COLS.forEach(c => {
+    const h = el('th', c.num ? 'n' : '');
+    const b = el('button', '', c.t);
+    const fl = el('span', '', S.k === c.k ? (S.dir > 0 ? '▲' : '▼') : '');
+    b.append(fl);
+    b.title = 'Ordenar por ' + c.t;
+    b.onclick = () => { S = { k: c.k, dir: S.k === c.k ? -S.dir : 1 }; construirFiltros(); pintarTabla(); };
+    h.append(b); r1.append(h);
+
+    const h2 = el('th');
+    let inp;
+    if (c.sel) {
+      inp = el('select');
+      inp.append(new Option('Todos', ''));
+      [...new Set(ROWS.map(r => valor(r, c)).filter(Boolean))].sort().forEach(v => inp.append(new Option(c.chip ? (ST[v]?.lab || v) : v, v)));
+      inp.value = F[c.k] || '';
+      inp.onchange = () => { F[c.k] = inp.value; PG = 0; pintar(); };
+    } else {
+      inp = el('input'); inp.placeholder = 'Filtrar'; inp.value = F[c.k] || '';
+      let t; inp.oninput = () => { clearTimeout(t); t = setTimeout(() => { F[c.k] = inp.value.trim(); PG = 0; pintar(); }, 150); };
+    }
+    inp.setAttribute('aria-label', 'Filtrar ' + c.t);
+    h2.append(inp); r2.append(h2);
+  });
+  th.append(r1, r2);
+}
+
+// ---------- pintar todo ----------
+function pintar() {
+  VIS = filtrar();
+  const n = COLS.filter(c => F[c.k]).length;
+  $('nAct').textContent = n ? `${n} filtro${n > 1 ? 's' : ''} de columna activo${n > 1 ? 's' : ''}; los indicadores los reflejan` : 'Sin filtros de columna';
+  $('btnLimpiar').hidden = !n;
+  pintarIndicadores();
+  pintarTabla();
+}
+
+function sev(p, meta) { return p == null ? null : p >= meta ? 'ok' : p >= meta - 10 ? 'warn' : 'crit'; }
+const SEV = {
+  ok:   { color: '--accent', ico: '✓', txt: 'Cumple la meta' },
+  warn: { color: '--warn',   ico: '▲', txt: 'Cerca de la meta' },
+  crit: { color: '--crit',   ico: '✕', txt: 'Por debajo de la meta' },
+};
+
+function pintarIndicadores() {
+  const meta = +$('meta').value || 0;
+  // Una orden cuenta una sola vez aunque aparezca en varias posiciones
+  const ords = new Map();
+  let sinOrden = 0;
+  VIS.forEach(r => {
+    if (r.estadoTiempo === 'SIN ORDEN') sinOrden++;
+    else if (r.estadoTiempo !== 'EXCLUIDA' && r.orden && !ords.has(r.orden)) ords.set(r.orden, r);
+  });
+  const lista = [...ords.values()];
+  const cuenta = {};
+  lista.forEach(r => cuenta[r.estadoTiempo] = (cuenta[r.estadoTiempo] || 0) + 1);
+  const dentro = cuenta['DENTRO DE TIEMPO'] || 0;
+  const base = BASE_CUMPLE.reduce((a, k) => a + (cuenta[k] || 0), 0);
+  const p = base ? dentro * 100 / base : null;
+  const s = sev(p, meta);
+
+  // Cifra principal
+  $('hero').textContent = pctTxt(p);
+  const est = $('estado'); est.replaceChildren();
+  if (s) est.append(el('span', 'ico', SEV[s].ico), el('span', '', `${SEV[s].txt}: ${dentro} de ${base} órdenes dentro de tiempo`));
+  else est.append(el('span', 'mu', 'Sin órdenes evaluables con estos filtros'));
+
+  const m = $('medidorHero'); m.replaceChildren();
+  const fill = el('div', 'fill'); fill.style.width = Math.min(100, p || 0) + '%'; fill.style.background = s ? `var(${SEV[s].color})` : 'transparent';
+  const mk = el('div', 'meta'); mk.style.left = Math.min(100, meta) + '%'; mk.append(el('span', '', 'Meta ' + nf.format(meta) + '%'));
+  m.append(fill, mk);
+  m.setAttribute('aria-label', `Cumplimiento ${pctTxt(p)} frente a una meta de ${nf.format(meta)}%`);
+
+  barraSegmentada(cuenta, lista.length);
+
+  // Fichas
+  const ej = lista.filter(r => (r.estadoTiempo === 'DENTRO DE TIEMPO' || r.estadoTiempo === 'FUERA DE TIEMPO') && r.dias != null);
+  const desv = ej.length ? ej.reduce((a, r) => a + r.dias, 0) / ej.length : null;
+  const T = $('tiles'); T.replaceChildren();
+  [
+    ['Órdenes del periodo', String(lista.length), 'sin contar excluidas'],
+    ['Posiciones sin orden', String(sinOrden), 'en el periodo elegido'],
+    ['Desviación media', desv == null ? '—' : (desv > 0 ? '+' : '') + nf.format(desv) + ' d', 'ejecutadas vs. fecha planificada'],
+    ['Por revisar', String(cuenta['REVISAR'] || 0), 'ejecutadas sin fecha para evaluar'],
+  ].forEach(([l, v, sub]) => { const t = el('div', 'card tile'); t.append(el('div', 'l', l), el('div', 'v', v), el('div', 'l', sub)); T.append(t); });
+
+  // Medidores
+  grupo($('cardLinea'), lista, 'linea', 'Sin línea', meta);
+  grupo($('cardResp'), lista, 'responsable', 'Sin responsable', meta);
+  $('notaMed').textContent = `Azul: cumple la meta (${nf.format(meta)}%). Ámbar: hasta 10 puntos por debajo. Rojo: más de 10 puntos por debajo. Ordenado del menor al mayor cumplimiento.`;
+}
+
+function barraSegmentada(cuenta, total) {
+  const bar = $('seg'); bar.replaceChildren();
+  const partes = PARTES.map(p => ({ ...p, n: cuenta[p.k] || 0 }));
+  bar.setAttribute('aria-label', total ? 'Órdenes por estado: ' + partes.map(p => `${ST[p.k].lab} ${p.n}`).join(', ') : 'Sin órdenes');
+  const L = $('leyenda'); L.replaceChildren();
+  partes.forEach(p => {
+    const li = el('span'); const sw = el('i', 'sw'); sw.style.background = `var(${p.color})`;
+    li.append(sw, el('span', 'ico', ST[p.k].ico), document.createTextNode(ST[p.k].lab)); L.append(li);
+    if (!p.n) return;
+    const b = el('div', 'blk'); b.style.flex = `${p.n} 1 0`; b.style.background = `var(${p.color})`; b.style.color = `var(${p.on})`;
+    b.append(el('span', '', Math.round(p.n * 100 / total) + '%'));
+    conTip(b, () => [`${p.n} órdenes`, ST[p.k].lab, `${nf.format(p.n * 100 / total)}% del periodo`]);
+    bar.append(b);
+  });
+  // Una etiqueta que no cabe se omite (queda en el tooltip)
+  requestAnimationFrame(() => [...bar.children].forEach(b => { const s = b.firstChild; if (s.offsetWidth + 16 > b.clientWidth) s.textContent = ''; }));
+}
+
+function grupo(card, lista, campo, vacio, meta) {
+  const g = new Map();
+  lista.forEach(r => {
+    const k = r[campo] || vacio;
+    const x = g.get(k) || { k, n: 0, c: {} };
+    x.n++; x.c[r.estadoTiempo] = (x.c[r.estadoTiempo] || 0) + 1; g.set(k, x);
+  });
+  const filas = [...g.values()].map(x => {
+    const b = BASE_CUMPLE.reduce((a, k) => a + (x.c[k] || 0), 0);
+    return { ...x, base: b, p: b ? (x.c['DENTRO DE TIEMPO'] || 0) * 100 / b : null };
+  }).sort((a, b) => (a.p ?? 999) - (b.p ?? 999) || b.n - a.n);
+
+  const cuerpo = card.querySelector('[data-cuerpo]'), btn = card.querySelector('button');
+  const tabla = btn.dataset.vista === 'tabla';
+  cuerpo.replaceChildren();
+  if (!filas.length) { cuerpo.append(el('div', 'mu', 'Sin datos con estos filtros.')); }
+  else if (tabla) {
+    const t = el('table'), h = el('tr');
+    ['Nombre', 'Órdenes', 'Dentro', 'Fuera', 'Vencidas', 'Por notificar', 'Cumplimiento'].forEach((x, i) => h.append(el('th', i ? 'n' : '', x)));
+    const th = el('thead'); th.append(h); t.append(th);
+    const tb = el('tbody');
+    filas.forEach(f => { const tr = el('tr'); [f.k, f.n, f.c['DENTRO DE TIEMPO'] || 0, f.c['FUERA DE TIEMPO'] || 0, f.c['VENCIDA'] || 0, f.c['POR NOTIFICAR'] || 0, pctTxt(f.p)].forEach((x, i) => tr.append(el('td', i ? 'n' : '', x))); tb.append(tr); });
+    t.append(tb); cuerpo.append(t);
+  } else {
+    filas.forEach(f => {
+      const s = sev(f.p, meta), r = el('div', 'fila');
+      const n = el('div', 'n', f.k); n.title = f.k;
+      const bar = el('div', 'bar'), i = el('i'); i.style.width = Math.min(100, f.p || 0) + '%'; i.style.background = s ? `var(${SEV[s].color})` : 'transparent'; bar.append(i);
+      r.append(n, bar, el('div', 'f', (s ? SEV[s].ico + ' ' : '') + pctTxt(f.p)));
+      conTip(r, () => [pctTxt(f.p) + ' de cumplimiento', f.k, `${f.n} órdenes: ${f.c['DENTRO DE TIEMPO'] || 0} dentro, ${f.c['FUERA DE TIEMPO'] || 0} fuera, ${f.c['VENCIDA'] || 0} vencidas, ${f.c['POR NOTIFICAR'] || 0} por notificar`]);
+      cuerpo.append(r);
+    });
+  }
+}
+document.querySelectorAll('.dos .btn').forEach(b => b.onclick = () => {
+  b.dataset.vista = b.dataset.vista === 'tabla' ? 'lista' : 'tabla';
+  b.textContent = b.dataset.vista === 'tabla' ? 'Ver gráfico' : 'Ver tabla';
+  pintarIndicadores();
+});
+
+// ---------- tabla ----------
+function chip(est) {
+  const s = ST[est] || { lab: est || '—', ico: '', cls: 'none' };
+  const c = el('span', 'chip ' + s.cls); const ic = el('span', 'ico', s.ico); ic.setAttribute('aria-hidden', 'true');
+  c.append(el('i', 'dot'), ic, document.createTextNode(s.lab)); return c;
+}
+function pintarTabla() {
+  let rows = VIS.slice();
+  if (S.k) {
+    const col = COLS.find(c => c.k === S.k);
+    rows.sort((a, b) => {
+      const x = a[S.k], y = b[S.k];
+      if (col.num) return ((x ?? 1e9) - (y ?? 1e9)) * S.dir;
+      return String(x ?? '').localeCompare(String(y ?? ''), 'es', { numeric: true }) * S.dir;
+    });
+  }
+  const tot = rows.length, pags = Math.max(1, Math.ceil(tot / PAGINA));
+  PG = Math.min(PG, pags - 1);
+  const tb = $('tabla').tBodies[0]; tb.replaceChildren();
+  rows.slice(PG * PAGINA, (PG + 1) * PAGINA).forEach(r => {
+    const tr = el('tr');
+    COLS.forEach(c => {
+      const td = el('td', c.num ? 'n' : '');
+      if (c.chip) td.append(chip(r[c.k]));
+      else if (c.k === 'estadoOrden') td.textContent = r[c.k] ? r[c.k].replace('ORDEN ', '').toLowerCase().replace(/^./, m => m.toUpperCase()) : '';
+      else td.textContent = valor(r, c);
+      if (c.k === 'orden' && r.orden) { td.style.cursor = 'pointer'; td.title = 'Ver detalle de la orden'; td.onclick = () => { $('qOrden').value = r.orden; buscar(); }; }
+      tr.append(td);
+    });
+    tb.append(tr);
+  });
+  if (!tot) { const tr = el('tr'), td = el('td', 'mu', 'No hay filas con estos filtros. Cambie el periodo o limpie los filtros de columna.'); td.colSpan = COLS.length; tr.append(td); tb.append(tr); }
+  $('pieInfo').textContent = tot ? `Mostrando ${PG * PAGINA + 1}–${Math.min(tot, (PG + 1) * PAGINA)} de ${tot} filas` : '';
+  $('prev').disabled = PG === 0; $('next').disabled = PG >= pags - 1;
+}
+$('prev').onclick = () => { PG--; pintarTabla(); };
+$('next').onclick = () => { PG++; pintarTabla(); };
+
+function csv() {
+  const q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+  const out = [COLS.map(c => q(c.t)).join(';')];
+  VIS.forEach(r => out.push(COLS.map(c => q(c.chip ? (ST[r[c.k]]?.lab || r[c.k]) : valor(r, c))).join(';')));
+  const a = el('a'); a.href = URL.createObjectURL(new Blob(['﻿' + out.join('\n')], { type: 'text/csv;charset=utf-8' }));
+  a.download = `cumplimiento_${$('desde').value}_${$('hasta').value}.csv`; a.click(); URL.revokeObjectURL(a.href);
+}
+$('btnCsv').onclick = csv;
+
+// ---------- buscar una orden ----------
+function tablaSimple(cols, filas) {
+  const w = el('div', 'sub'), t = el('table'), h = el('tr');
+  cols.forEach(c => h.append(el('th', '', c[0]))); const th = el('thead'); th.append(h); t.append(th);
+  const tb = el('tbody');
+  filas.forEach(f => { const tr = el('tr'); cols.forEach(c => tr.append(el('td', '', f[c[1]] === true ? 'Sí' : f[c[1]] === false ? '' : (f[c[1]] ?? '')))); tb.append(tr); });
+  if (!filas.length) { const tr = el('tr'), td = el('td', 'mu', 'Sin registros.'); td.colSpan = cols.length; tr.append(td); tb.append(tr); }
+  t.append(tb); w.append(t); return w;
+}
+async function buscar() {
+  const num = $('qOrden').value.trim();
+  const D = $('detalle');
+  if (!num) { D.hidden = true; return; }
+  D.hidden = false; D.replaceChildren(el('div', 'mu', 'Buscando la orden ' + num + '…'));
+  try {
+    const r = await fetch(`${API_BASE}/api/cumplimiento/orden/${encodeURIComponent(num)}?tolerancia=${$('tol').value || 0}`);
+    const j = await r.json();
+    if (!r.ok || !j.ok) throw new Error(j.error || ('HTTP ' + r.status));
+    D.replaceChildren();
+    const cab = el('div', 'card-h'), cerrar = el('button', 'btn', 'Cerrar'); cerrar.type = 'button'; cerrar.onclick = () => { D.hidden = true; };
+    if (!j.encontrada) { cab.append(el('h2', '', 'Orden ' + num), cerrar); D.append(cab, el('div', '', 'No se encontró esta orden. Revise el número; la búsqueda no depende del periodo elegido.')); return; }
+    const o = j.orden;
+    const tit = el('h2', '', 'Orden ' + o.orden);
+    const chips = el('span', 'chip'); chips.append(chip(o.estadoTiempo));
+    const izq = el('div', 'chip'); izq.append(tit, chips);
+    const filt = el('button', 'btn', 'Filtrar la tabla por esta orden'); filt.type = 'button';
+    filt.onclick = () => { F = { orden: o.orden }; construirFiltros(); pintar(); $('tabla').scrollIntoView({ behavior: 'smooth' }); };
+    const der = el('div'); der.append(filt, document.createTextNode(' '), cerrar);
+    cab.append(izq, der); D.append(cab);
+    const dl = el('dl');
+    [
+      ['Plan', o.planMantPrev], ['Línea', o.linea], ['Equipo', o.equipo], ['Descripción equipo', o.descEquipo],
+      ['Texto breve', o.textoBreve], ['Responsable', o.responsable], ['Clase de orden', o.claseOrden], ['Prioridad', o.prioridad],
+      ['Status SAP', o.statusSAP], ['Estado de la orden', o.estadoOrden],
+      ['F. planificada', o.fechaPlan], ['F. inicio real', o.fechaInicioReal], ['F. fin real', o.fechaFinReal], ['F. ejecución (notif. final)', o.fechaFin],
+      ['Días vs. planificada', o.dias == null ? '' : o.dias], ['Costo planificado', dinero(o.costoPlan)], ['Costo real', dinero(o.costoReal)],
+    ].forEach(([k, v]) => { const d = el('div'); d.append(el('dt', '', k), el('dd', '', v === '' || v == null ? '—' : v)); dl.append(d); });
+    D.append(dl);
+    D.append(el('h3', '', 'Posiciones del plan ' + (o.planMantPrev || '')));
+    D.append(tablaSimple([['Posición', 'posicion'], ['Descripción', 'texto'], ['Línea', 'linea'], ['Equipo', 'equipo']], j.posiciones));
+    D.append(el('h3', '', 'Notificaciones (' + j.notificaciones.length + ')'));
+    D.append(tablaSimple([['Notificación', 'notificacion'], ['Estado', 'estado'], ['F. contab.', 'fechaContab'], ['F. fin ejec.', 'fechaFinEjec'], ['Hora fin', 'horaFinEjec'], ['Trabajo real', 'trabajoReal'], ['Final', 'final'], ['Anulada', 'anulada'], ['Operación', 'operacion'], ['Texto', 'texto']], j.notificaciones));
+    D.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  } catch (e) {
+    D.replaceChildren(el('div', '', 'No se pudo buscar la orden. ' + (e.message || '')));
+  }
+}
+$('fBuscar').onsubmit = e => { e.preventDefault(); buscar(); };
+document.addEventListener('keydown', e => { if (e.key === 'Escape') $('detalle').hidden = true; });
+
+// ---------- eventos ----------
+$('preset').onchange = () => { aplicarPreset(); cargar(); };
+['desde', 'hasta'].forEach(i => $(i).onchange = () => { $('preset').value = 'custom'; cargar(); });
+$('tol').onchange = () => { guardar('cmp_tol', $('tol').value); cargar(); };
+$('meta').oninput = () => { guardar('cmp_meta', $('meta').value); pintarIndicadores(); };
+$('btnAct').onclick = cargar;
+$('btnLimpiar').onclick = () => { F = {}; construirFiltros(); pintar(); };
+
+// ---------- inicio ----------
+$('tol').value = leer('cmp_tol') ?? 3;
+$('meta').value = leer('cmp_meta') ?? 90;
+aplicarPreset();
+cargar();
+</script>
+</body>
+</html>
