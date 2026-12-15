@@ -10,7 +10,7 @@ from psycopg.rows import dict_row
 from flask import Blueprint, jsonify, current_app, request, send_from_directory
 
 
-bp = Blueprint("cumplimiento_plan", __name__)
+bp = Blueprint("cumplimiento", __name__)
 
 
 # =====================================================
