@@ -10,7 +10,7 @@
   --page:#f9f9f9; --surface:#fff; --ink:#191919; --ink2:#666; --grid:#e7e7e7; --axis:#c2c2c2;
   --accent:#257de0; --track:#cce3fd; --ring:rgba(11,11,11,.10); --hover:rgba(11,11,11,.05);
   --good:#0aac23; --warn:#fbb315; --serious:#f18a59; --crit:#dc3c3d; --pend:#b9b9b9;
-  --on:#fff; --on-pend:#0b0b0b;
+  --on:#fff; --on-pend:#0b0b0b; --on-warn:#0b0b0b;
 }
 @media (prefers-color-scheme:dark){
   :root{
@@ -152,6 +152,7 @@ th button{background:none;border:0;padding:0;font-weight:600;display:inline-flex
     <div class="hero" id="hero">—</div>
     <div class="estado" id="estado"></div>
     <div class="medidor" id="medidorHero" role="img" aria-label="Cumplimiento frente a la meta"></div>
+    <p class="nota">Cumplimiento = órdenes ejecutadas ÷ órdenes programadas × 100. Programada: orden del plan con fecha planificada dentro del periodo. Ejecutada: status NOTI, CTEC o CERR, o con notificación final. La puntualidad (dentro o fuera de tolerancia) se ve en el detalle, pero no cambia este porcentaje.</p>
   </div>
   <div class="col2">
     <div class="card">
@@ -195,7 +196,7 @@ th button{background:none;border:0;padding:0;font-weight:600;display:inline-flex
 <script>
 // Si abres este archivo sin pasar por Flask, pon aquí la dirección de la API
 // (por ejemplo 'http://127.0.0.1:5000') y habilita CORS en el backend.
-const API_BASE = 'https://mantenimiento-v5-five.vercel.app';
+const API_BASE = '';
 
 const $ = id => document.getElementById(id);
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
@@ -211,15 +212,20 @@ const ST = {
   'VENCIDA':          { lab: 'Vencida',          ico: '✕', cls: 'over' },
   'POR NOTIFICAR':    { lab: 'Por notificar',    ico: '○', cls: 'pend' },
   'SIN ORDEN':        { lab: 'Sin orden',        ico: '–', cls: 'none' },
-  'REVISAR':          { lab: 'Revisar',          ico: '?', cls: 'chk' },
+  'REVISAR':          { lab: 'Ejecutada sin fecha', ico: '?', cls: 'chk' },
   'EXCLUIDA':         { lab: 'Excluida',         ico: '⊘', cls: 'none' },
 };
-const BASE_CUMPLE = ['DENTRO DE TIEMPO', 'FUERA DE TIEMPO', 'VENCIDA'];
+// Cumplimiento (%) = ejecutadas / programadas x 100
+// REVISAR = orden ejecutada a la que le falta alguna fecha: cuenta como ejecutada.
+const EJEC = ['DENTRO DE TIEMPO', 'FUERA DE TIEMPO', 'REVISAR'];
+const PEND = ['VENCIDA', 'POR NOTIFICAR'];
+const PROG = [...EJEC, ...PEND];
 const PARTES = [
   { k: 'DENTRO DE TIEMPO', color: '--good',    on: '--on' },
   { k: 'FUERA DE TIEMPO',  color: '--serious', on: '--on' },
   { k: 'VENCIDA',          color: '--crit',    on: '--on' },
   { k: 'POR NOTIFICAR',    color: '--pend',    on: '--on-pend' },
+  { k: 'REVISAR',          color: '--warn',    on: '--on-warn' },
 ];
 
 const COLS = [
@@ -361,16 +367,16 @@ function pintarIndicadores() {
   const lista = [...ords.values()];
   const cuenta = {};
   lista.forEach(r => cuenta[r.estadoTiempo] = (cuenta[r.estadoTiempo] || 0) + 1);
-  const dentro = cuenta['DENTRO DE TIEMPO'] || 0;
-  const base = BASE_CUMPLE.reduce((a, k) => a + (cuenta[k] || 0), 0);
-  const p = base ? dentro * 100 / base : null;
+  const suma = ks => ks.reduce((a, k) => a + (cuenta[k] || 0), 0);
+  const prog = suma(PROG), ejec = suma(EJEC), pend = suma(PEND), venc = cuenta['VENCIDA'] || 0;
+  const p = prog ? ejec * 100 / prog : null;
   const s = sev(p, meta);
 
-  // Cifra principal
+  // Cifra principal: ejecutadas / programadas
   $('hero').textContent = pctTxt(p);
   const est = $('estado'); est.replaceChildren();
-  if (s) est.append(el('span', 'ico', SEV[s].ico), el('span', '', `${SEV[s].txt}: ${dentro} de ${base} órdenes dentro de tiempo`));
-  else est.append(el('span', 'mu', 'Sin órdenes evaluables con estos filtros'));
+  if (s) est.append(el('span', 'ico', SEV[s].ico), el('span', '', `${SEV[s].txt}: ${ejec} de ${prog} órdenes ejecutadas`));
+  else est.append(el('span', 'mu', 'Sin órdenes programadas con estos filtros'));
 
   const m = $('medidorHero'); m.replaceChildren();
   const fill = el('div', 'fill'); fill.style.width = Math.min(100, p || 0) + '%'; fill.style.background = s ? `var(${SEV[s].color})` : 'transparent';
@@ -385,10 +391,11 @@ function pintarIndicadores() {
   const desv = ej.length ? ej.reduce((a, r) => a + r.dias, 0) / ej.length : null;
   const T = $('tiles'); T.replaceChildren();
   [
-    ['Órdenes del periodo', String(lista.length), 'sin contar excluidas'],
+    ['Programadas', String(prog), 'órdenes del periodo, sin excluidas'],
+    ['Ejecutadas', String(ejec), 'NOTI, CTEC, CERR o notificación final'],
+    ['Pendientes', String(pend), `${venc} vencidas`],
     ['Posiciones sin orden', String(sinOrden), 'en el periodo elegido'],
     ['Desviación media', desv == null ? '—' : (desv > 0 ? '+' : '') + nf.format(desv) + ' d', 'ejecutadas vs. fecha planificada'],
-    ['Por revisar', String(cuenta['REVISAR'] || 0), 'ejecutadas sin fecha para evaluar'],
   ].forEach(([l, v, sub]) => { const t = el('div', 'card tile'); t.append(el('div', 'l', l), el('div', 'v', v), el('div', 'l', sub)); T.append(t); });
 
   // Medidores
@@ -423,8 +430,9 @@ function grupo(card, lista, campo, vacio, meta) {
     x.n++; x.c[r.estadoTiempo] = (x.c[r.estadoTiempo] || 0) + 1; g.set(k, x);
   });
   const filas = [...g.values()].map(x => {
-    const b = BASE_CUMPLE.reduce((a, k) => a + (x.c[k] || 0), 0);
-    return { ...x, base: b, p: b ? (x.c['DENTRO DE TIEMPO'] || 0) * 100 / b : null };
+    const prog = PROG.reduce((a, k) => a + (x.c[k] || 0), 0);
+    const ejec = EJEC.reduce((a, k) => a + (x.c[k] || 0), 0);
+    return { ...x, prog, ejec, pend: prog - ejec, p: prog ? ejec * 100 / prog : null };
   }).sort((a, b) => (a.p ?? 999) - (b.p ?? 999) || b.n - a.n);
 
   const cuerpo = card.querySelector('[data-cuerpo]'), btn = card.querySelector('button');
@@ -433,10 +441,10 @@ function grupo(card, lista, campo, vacio, meta) {
   if (!filas.length) { cuerpo.append(el('div', 'mu', 'Sin datos con estos filtros.')); }
   else if (tabla) {
     const t = el('table'), h = el('tr');
-    ['Nombre', 'Órdenes', 'Dentro', 'Fuera', 'Vencidas', 'Por notificar', 'Cumplimiento'].forEach((x, i) => h.append(el('th', i ? 'n' : '', x)));
+    ['Nombre', 'Programadas', 'Ejecutadas', 'Pendientes', 'Vencidas', 'Cumplimiento'].forEach((x, i) => h.append(el('th', i ? 'n' : '', x)));
     const th = el('thead'); th.append(h); t.append(th);
     const tb = el('tbody');
-    filas.forEach(f => { const tr = el('tr'); [f.k, f.n, f.c['DENTRO DE TIEMPO'] || 0, f.c['FUERA DE TIEMPO'] || 0, f.c['VENCIDA'] || 0, f.c['POR NOTIFICAR'] || 0, pctTxt(f.p)].forEach((x, i) => tr.append(el('td', i ? 'n' : '', x))); tb.append(tr); });
+    filas.forEach(f => { const tr = el('tr'); [f.k, f.prog, f.ejec, f.pend, f.c['VENCIDA'] || 0, pctTxt(f.p)].forEach((x, i) => tr.append(el('td', i ? 'n' : '', x))); tb.append(tr); });
     t.append(tb); cuerpo.append(t);
   } else {
     filas.forEach(f => {
@@ -444,7 +452,7 @@ function grupo(card, lista, campo, vacio, meta) {
       const n = el('div', 'n', f.k); n.title = f.k;
       const bar = el('div', 'bar'), i = el('i'); i.style.width = Math.min(100, f.p || 0) + '%'; i.style.background = s ? `var(${SEV[s].color})` : 'transparent'; bar.append(i);
       r.append(n, bar, el('div', 'f', (s ? SEV[s].ico + ' ' : '') + pctTxt(f.p)));
-      conTip(r, () => [pctTxt(f.p) + ' de cumplimiento', f.k, `${f.n} órdenes: ${f.c['DENTRO DE TIEMPO'] || 0} dentro, ${f.c['FUERA DE TIEMPO'] || 0} fuera, ${f.c['VENCIDA'] || 0} vencidas, ${f.c['POR NOTIFICAR'] || 0} por notificar`]);
+      conTip(r, () => [pctTxt(f.p) + ' de cumplimiento', f.k, `${f.ejec} de ${f.prog} órdenes ejecutadas`, `${f.pend} pendientes (${f.c['VENCIDA'] || 0} vencidas)`]);
       cuerpo.append(r);
     });
   }
