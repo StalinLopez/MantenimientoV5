@@ -36,39 +36,6 @@ MESES = {
 }
 
 # =====================================================
-# 3. MAPA DE RESPONSABLES
-# =====================================================
-
-RESPONSABLES = {
-    "E_MEC 00": "Mecanico",
-    "E_SOP 03": "Soplado",
-    "E_MEC 01": "Soplado",
-    "E_ELE 05": "Electrico",
-    "E_MEC 03": "Mecanico",
-    "E_MEC 09": "Mecanico",
-    "E_ELE 00": "Electrico",
-    "E_ELE 02": "Electrico",
-    "E_MEC 02": "Mecanico",
-    "E_ELE 03": "Electrico",
-    "E_MEC 06": "Mecanico",
-    "E_MEC 07": "Mecanico",
-    "E_IEF 03": "Infraestructura",
-    "E_IEF 01": "Infraestructura",
-    "E_ELE 04": "Electrico",
-    "E_SOP 01": "Soplado",
-    "E_AUT 00": "Automatizacion",
-    "E_ELE 01": "Electrico",
-    "E_OPE 00": "Operativo",
-    "E_INS 01": "Instrumentacion",
-    "E_IEF 00": "Infraestructura",
-    "E_MEC 08": "Mecanico",
-    "E_MEC 04": "Mecanico",
-    "E_AUT 01": "Automatizacion",
-    "E_MEC 05": "Mecanico",
-    "E_ACM 01": "Calidad"
-}
-
-# =====================================================
 # 4. CLASIFICACION DE AVISOS
 # =====================================================
 
@@ -193,10 +160,12 @@ def consultar_iw28():
             with conexion.cursor() as cursor:
 
                 cursor.execute("""
-                    SELECT *
-                    FROM public.avisos
-                    ORDER BY fecha_aviso ASC NULLS LAST,
-                             notificacion ASC
+                    SELECT a.*, o.puesto_trabajo_responsable
+                    FROM public.avisos AS a
+                    LEFT JOIN public.ordenes AS o
+                           ON o.orden = a.orden
+                    ORDER BY a.fecha_aviso ASC NULLS LAST,
+                             a.notificacion ASC
                 """)
 
                 registros = cursor.fetchall()
@@ -233,9 +202,12 @@ def consultar_iw28():
                 else ""
             ) or None
 
-            responsable = RESPONSABLES.get(
-                puesto,
-                "Sin clasificar"
+            # Puesto de la orden (E_MEC 04, E_OPE 00...). Si el aviso no
+            # tiene orden, se usa el area que trae el propio aviso.
+            responsable = (
+                (fila["puesto_trabajo_responsable"] or "").strip()
+                or puesto
+                or "Sin clasificar"
             )
 
             clasificacion = CLASIFICACIONES.get(
