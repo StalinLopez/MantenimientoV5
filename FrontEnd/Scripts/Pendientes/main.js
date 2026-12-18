@@ -21,15 +21,21 @@ async function cargar() {
     $('origen').textContent = 'Datos en vivo';
 
   } catch (e) {
-    console.warn('Usando datos de ejemplo:', e.message);
-    $('origen').textContent = 'Datos de ejemplo';
+    console.error('No se pudieron cargar los pendientes:', e.message);
+    $('origen').textContent = 'Sin conexión con la API';
   }
 
-  const areas = [...new Set(datos.map(d => d.area))].sort();
+  const areas = [...new Set(datos.map(d => d.area_trabajo).filter(Boolean))].sort();
 
   $('f-area').innerHTML =
     '<option value="">Todas las áreas</option>' +
     areas.map(a => `<option>${esc(a)}</option>`).join('');
+
+  const solicitantes = [...new Set(datos.map(d => d.solicitante).filter(Boolean))].sort();
+
+  $('f-solicitante').innerHTML =
+    '<option value="">Todos los solicitantes</option>' +
+    solicitantes.map(s => `<option>${esc(s)}</option>`).join('');
 
   $('k-total').textContent = datos.length;
   $('k-pend').textContent = datos.filter(d => d.estado === 'PENDIENTE').length;
@@ -43,7 +49,7 @@ async function cargar() {
 async function modificarPendiente(d) {
 
   // Solicitar nuevos valores
-  const area = prompt('Área de trabajo:', d.area);
+  const area = prompt('Área de trabajo:', d.area_trabajo);
 
   if (area === null) return;
       const solicitante = prompt('Solicitante:', d.solicitante);
@@ -148,7 +154,7 @@ function filtrar() {
   vista = datos.filter(d =>
     (!q || String(d.id).includes(q.replace('#', '')) ||
       d.descripcion.toLowerCase().includes(q)) &&
-    (!area || d.area === area) &&
+    (!area || d.area_trabajo === area) &&
     (!solicitante || d.solicitante === solicitante) &&
     (!est || d.estado === est) &&
     (!pri || d.prioridad === pri) &&
@@ -218,8 +224,8 @@ function pintar(){
 }
 
 
-['f-q','f-area','f-estado','f-prio','f-fecha'].forEach(id => $(id).addEventListener('input', filtrar));
-$('limpiar').onclick = () => { ['f-q','f-area','f-estado','f-prio','f-fecha'].forEach(id => $(id).value = ''); filtrar(); };
+['f-q','f-area','f-solicitante','f-estado','f-prio','f-fecha'].forEach(id => $(id).addEventListener('input', filtrar));
+$('limpiar').onclick = () => { ['f-q','f-area','f-solicitante','f-estado','f-prio','f-fecha'].forEach(id => $(id).value = ''); filtrar(); };
 $('pager').onclick = e => { const b = e.target.closest('button'); if(b && !b.disabled){ pagina = +b.dataset.p; pintar(); } };
 document.querySelector('thead').onclick = e => {
   const th = e.target.closest('th.s'); if(!th) return;
@@ -281,7 +287,7 @@ $('tbody').onclick = async e => {
 $('cerrar').onclick = () => $('dlg').close();
 $('csv').onclick = () => {
   const cab = ['ID','Área','Solicitante','Descripción','Costo','Prioridad','Estado','Fecha de creación'];
-  const f = vista.map(d => [d.id,d.area,d.solicitante,d.descripcion,d.costo ?? '',d.prioridad,d.estado,(d.fechaCreacion||'').slice(0,10)]);
+  const f = vista.map(d => [d.id,d.area_trabajo,d.solicitante,d.descripcion,d.costo ?? '',d.prioridad,d.estado,(d.fechaCreacion||'').slice(0,10)]);
   const csv = [cab,...f].map(r => r.map(c => '"' + String(c).replace(/"/g,'""') + '"').join(',')).join('\r\n');
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], {type:'text/csv;charset=utf-8'}));

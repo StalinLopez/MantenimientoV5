@@ -7,7 +7,7 @@ from flask import Blueprint, jsonify, request, current_app
 bp = Blueprint("pendientes", __name__)
 
 SQL_BASE = '''
-SELECT id, area_trabajo, descripcion, costo, 
+SELECT id, area_trabajo, solicitante, descripcion, costo,
        prioridad, estado, fecha_creacion
 FROM public.pendientes
 '''
@@ -72,7 +72,7 @@ def crear_pendiente():
     estado = (d.get('estado') or 'PENDIENTE').upper()
 
     if not area_trabajo or not descripcion or not solicitante:
-        return jsonify(ok=False, error='El área y la descripción son obligatorias.'), 400
+        return jsonify(ok=False, error='El área, el solicitante y la descripción son obligatorios.'), 400
     if prioridad not in ('BAJA', 'MEDIA', 'ALTA', 'CRITICA'):
         return jsonify(ok=False, error='Prioridad no válida.'), 400
     if estado not in ('PENDIENTE', 'EN PROCESO', 'COMPLETADO', 'CANCELADO'):
