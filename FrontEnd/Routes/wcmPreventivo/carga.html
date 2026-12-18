@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carga de datos | WCM Preventivo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="../styles/wcmPreventivo/styles.css">
+</head>
+<body>
+<!-- MAQUETA: los datos son de ejemplo y los controles aún no tienen funcionalidad -->
+<div class="app-shell">
+
+  <aside class="sidebar">
+    <div class="brand">
+      <img class="brand-logo" src="../../assets/portada/tesalia-cbc-logo-blanco.png" alt="Tesalia CBC">
+      <div class="brand-franja"></div>
+      <span class="brand-title">CONTROL AVISOS</span>
+      <span class="brand-subtitle">SAP · Ingeniería</span>
+    </div>
+
+    <nav class="portal-module-nav" aria-label="Módulos del portal">
+      <a class="nav-item" href="../Login/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v11h14V10"/></svg>Inicio</a>
+      <a class="nav-item" href="../avisos/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2 8 2 8H4s2-2 2-8M10 21h4"/></svg>Control Avisos</a>
+      <a class="nav-item" href="../ordenes/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5a4 4 0 0 0-4 5l-7 7 3 3 7-7a4 4 0 0 0 5-5l-3 2-2-2z"/></svg>Control Órdenes</a>
+      <a class="nav-item" href="../planMantenimiento/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v16H4zM4 10h16M8 2v5M16 2v5"/></svg>Plan de Mantenimiento</a>
+      <a class="nav-item" href="../dashboardSap/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 21h20M6 21v-8M12 21V4M18 21V10"/></svg>Dashboard SAP</a>
+      <div class="nav-grupo">
+        <a class="nav-item" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a5 5 0 1 0 0 10 5 5 0 0 0 0-10M9 12l-1 9 4-2 4 2-1-9"/></svg>WCM Preventivo<span class="nav-nuevo">Nuevo</span></a>
+        <a class="nav-sub" href="index.html">Resumen</a>
+        <a class="nav-sub" href="ordenes.html">Órdenes verificadas</a>
+        <a class="nav-sub active" href="carga.html" aria-current="page">Carga de datos</a>
+      </div>
+    </nav>
+
+    <div class="sidebar-estado">
+      <span>Última actualización SAP</span>
+      <strong id="lastUpdate">17/12/2026 18:00</strong>
+    </div>
+  </aside>
+
+  <main class="contenido">
+    <header class="encabezado">
+      <div>
+        <p class="encabezado-antetitulo">Cada carga reemplaza los datos anteriores de esa transacción</p>
+        <h1>Carga de datos y parámetros</h1>
+      </div>
+      <button class="btn" id="btnRecalcular" type="button">Recalcular cumplimiento</button>
+    </header>
+
+    <div class="carga">
+      <!-- EXPORTES -->
+      <section class="tarjeta">
+        <div class="tarjeta-titulo"><h2>Exportes de SAP</h2></div>
+        <div class="tabla-scroll">
+          <table class="tabla-fondo">
+            <thead><tr><th>Transacción</th><th>Contenido</th><th>Última carga</th><th class="num">Filas</th><th>Estado</th><th>Archivo</th></tr></thead>
+            <tbody id="tablaCargas">
+              <tr><td class="fuerte">IW39</td><td>Órdenes</td><td>17/12 18:00</td><td class="num">32.830</td><td><span class="pildora ok">Cargado</span></td><td><button class="btn btn-archivo" type="button" aria-label="Reemplazar IW39: Órdenes">Reemplazar</button></td></tr>
+              <tr><td class="fuerte">IW47</td><td>Notificaciones</td><td>17/12 18:00</td><td class="num">112.034</td><td><span class="pildora ok">Cargado</span></td><td><button class="btn btn-archivo" type="button" aria-label="Reemplazar IW47: Notificaciones">Reemplazar</button></td></tr>
+              <tr><td class="fuerte">MB51</td><td>Consumo de materiales 261/262</td><td>17/12 18:00</td><td class="num">4.351</td><td><span class="pildora ok">Cargado</span></td><td><button class="btn btn-archivo" type="button" aria-label="Reemplazar MB51: Consumo de materiales 261/262">Reemplazar</button></td></tr>
+              <tr><td class="fuerte">MM60</td><td>Precios de materiales</td><td>—</td><td class="num">—</td><td><span class="pildora medio">Pendiente</span></td><td><button class="btn btn-archivo" type="button" aria-label="Subir Excel MM60: Precios de materiales">Subir Excel</button></td></tr>
+              <tr><td class="fuerte">IP24 / IP18</td><td>Planes y llamadas</td><td>—</td><td class="num">—</td><td><span class="pildora medio">Pendiente</span></td><td><button class="btn btn-archivo" type="button" aria-label="Subir Excel IP24 / IP18: Planes y llamadas">Subir Excel</button></td></tr>
+              <tr><td class="fuerte">IP16</td><td>Frecuencia de planes</td><td>—</td><td class="num">—</td><td><span class="pildora medio">Pendiente</span></td><td><button class="btn btn-archivo" type="button" aria-label="Subir Excel IP16: Frecuencia de planes">Subir Excel</button></td></tr>
+              <tr><td class="fuerte">IA09</td><td>Hojas de ruta: operaciones</td><td>—</td><td class="num">—</td><td><span class="pildora medio">Pendiente</span></td><td><button class="btn btn-archivo" type="button" aria-label="Subir Excel IA09: Hojas de ruta: operaciones">Subir Excel</button></td></tr>
+              <tr><td class="fuerte">IA09</td><td>Hojas de ruta: componentes</td><td>—</td><td class="num">—</td><td><span class="pildora medio">Pendiente</span></td><td><button class="btn btn-archivo" type="button" aria-label="Subir Excel IA09: Hojas de ruta: componentes">Subir Excel</button></td></tr>
+              <tr><td class="fuerte">MB25</td><td>Reservas por orden</td><td>—</td><td class="num">—</td><td><span class="pildora medio">Pendiente</span></td><td><button class="btn btn-archivo" type="button" aria-label="Subir Excel MB25: Reservas por orden">Subir Excel</button></td></tr>
+              <tr><td class="fuerte">IW28</td><td>Avisos y paro de equipo</td><td>—</td><td class="num">—</td><td><span class="pildora medio">Pendiente</span></td><td><button class="btn btn-archivo" type="button" aria-label="Subir Excel IW28: Avisos y paro de equipo">Subir Excel</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="nota">La app revisa que cada archivo tenga las columnas esperadas antes de reemplazar los datos.</p>
+      </section>
+
+      <div class="columna">
+        <!-- PARÁMETROS -->
+        <section class="tarjeta">
+          <div class="tarjeta-titulo"><h2>Parámetros acordados con el staff</h2></div>
+          <div class="parametros">
+            <div><label class="etiqueta" for="tolerancia">Tolerancia de fecha de ejecución (± días)</label><input class="campo" id="tolerancia" inputmode="numeric" value="3"></div>
+            <div><label class="etiqueta" for="limiteNotificar">Límite para notificar después del fin (horas)</label><input class="campo" id="limiteNotificar" inputmode="numeric" value="48"></div>
+            <div><label class="etiqueta" for="claseOrden">Clase de orden preventiva</label><input class="campo" id="claseOrden" value="Órdenes con plan de mantenimiento"></div>
+          </div>
+        </section>
+
+        <!-- INSUMOS BÁSICOS -->
+        <section class="tarjeta">
+          <h2>Insumos básicos</h2>
+          <p class="nota">Grupos de artículos que no cuentan como repuesto específico</p>
+          <div class="grupos" id="gruposInsumos">
+            <span>[GRUPO LUBRICANTES]<button type="button" aria-label="Quitar grupo lubricantes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></span>
+            <span>[GRUPO LIMPIEZA]<button type="button" aria-label="Quitar grupo limpieza"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></span>
+            <span>[GRUPO ADHESIVOS]<button type="button" aria-label="Quitar grupo adhesivos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></span>
+          </div>
+          <div class="agregar">
+            <input class="campo" id="nuevoGrupo" aria-label="Grupo de artículos" placeholder="Ej.: MGR053">
+            <button class="btn btn-linea" id="btnAgregarGrupo" type="button">Agregar</button>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+</div>
+</body>
+</html>
