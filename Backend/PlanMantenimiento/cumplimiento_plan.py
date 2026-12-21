@@ -109,8 +109,8 @@ LIMIT 1
 SQL_NOTIFICACIONES = """
 SELECT notificacion, estado_sistema, fecha_contabilizacion,
        fecha_fin_ejecucion, hora_fin_ejecucion, texto_notificacion,
-       grado_realizacion, notificacion_final, anulado,
-       confirmacion_cancelada, operacion, suboperacion, creado_por,
+       notificacion_final, anulado,
+       confirmacion_cancelada, operacion, creado_por,
        trabajo_real
 FROM public.notificaciones
 WHERE LTRIM(TRIM(orden), '0') = LTRIM(%(orden)s, '0')
@@ -430,14 +430,12 @@ def buscar_orden(numero_orden):
                     fechaFinEjec=iso(a_fecha(n["fecha_fin_ejecucion"])),
                     horaFinEjec=str(n["hora_fin_ejecucion"] or ""),
                     texto=n["texto_notificacion"] or "",
-                    grado=n["grado_realizacion"] or "",
                     final=marcado(n["notificacion_final"]),
                     anulada=(
                         marcado(n["anulado"])
                         or marcado(n["confirmacion_cancelada"])
                     ),
                     operacion=n["operacion"] or "",
-                    suboperacion=n["suboperacion"] or "",
                     creadoPor=n["creado_por"] or "",
                     trabajoReal=n["trabajo_real"] or "",
                 )

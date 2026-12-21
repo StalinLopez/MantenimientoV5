@@ -1,8 +1,9 @@
 from pathlib import Path
+import gzip
 import os
 import re
 from dotenv import load_dotenv
-from flask import Flask, jsonify
+from flask import Flask, jsonify, request
 from flask_cors import CORS
 
 # Carga el .env solo en local (en Vercel las variables vienen del panel)
@@ -13,6 +14,12 @@ from ordenes.getOrdenes import bp as ordenes_bp
 from avisos.getEstadoTiempo import bp as estado_tiempo_bp
 from pendientes.getPendientes import bp as pendientes_bp
 from PlanMantenimiento.cumplimiento_plan import bp as cumplimiento_bp
+from PlanMantenimiento.getPosiciones import bp as posiciones_bp
+from PlanMantenimiento.getLlamadas import bp as llamadas_bp
+from PlanMantenimiento.getHojasRuta import bp as hojas_ruta_bp
+from notificaciones.getNotificaciones import bp as notificaciones_bp
+from materiales.getMateriales import bp as materiales_bp
+from materiales.getMovimientos import bp as movimientos_bp
 
 
 
@@ -34,6 +41,24 @@ CORS(app, resources={r"/api/*": {
     "allow_headers": ["Content-Type", "Authorization"],
 }})
 
+# Vercel rechaza respuestas de mas de 4.5 MB (ordenes pasa de 15 MB).
+# El navegador descomprime solo: el JSON que recibe la pagina no cambia.
+@app.after_request
+def comprimir(respuesta):
+
+    if (
+        respuesta.mimetype == "application/json"
+        and not respuesta.direct_passthrough
+        and "Content-Encoding" not in respuesta.headers
+        and request.accept_encodings["gzip"] > 0
+        and len(respuesta.get_data()) > 100_000
+    ):
+        respuesta.set_data(gzip.compress(respuesta.get_data(), compresslevel=6))
+        respuesta.headers["Content-Encoding"] = "gzip"
+        respuesta.vary.add("Accept-Encoding")
+
+    return respuesta
+
 @app.get("/api/estado")
 def estado():
     return jsonify(ok=True, servicio="API Mantenimiento")
@@ -43,5 +68,12 @@ app.register_blueprint(ordenes_bp)
 app.register_blueprint(estado_tiempo_bp)
 app.register_blueprint(pendientes_bp)
 app.register_blueprint(cumplimiento_bp)
+app.register_blueprint(posiciones_bp)
+app.register_blueprint(llamadas_bp)
+app.register_blueprint(hojas_ruta_bp)
+app.register_blueprint(notificaciones_bp)
+app.register_blueprint(materiales_bp)
+app.register_blueprint(movimientos_bp)
+
 if __name__ == "__main__":
     app.run(host="127.0.0.1", port=5002)
