@@ -1,6 +1,6 @@
 /* =====================================================
    WCM PREVENTIVO
-   Resumen, órdenes verificadas, detalle y carga de datos
+   Resumen, órdenes por verificar, detalle y parámetros
 ===================================================== */
 
 :root {
@@ -151,26 +151,6 @@ textarea.campo { display: block; min-height: 70px; padding: 10px 12px; font-size
 .bajo { --tono: var(--rojo); }
 .ok, .medio, .bajo { color: var(--tono); }
 
-/* ---------- Barras ---------- */
-.barra { position: relative; height: 10px; border-radius: 5px; background: var(--gris); }
-.barra i { display: block; width: calc(var(--v) * 1%); height: 100%; border-radius: 5px; background: var(--tono); }
-.barra.con-minimo { height: 8px; margin: 14px 0 8px; }
-.barra.con-minimo::after { content: ''; position: absolute; left: 80%; top: -4px; width: 2px; height: 16px; background: var(--texto); }
-.criterio { display: grid; grid-template-columns: minmax(0, 1fr) 43% 50px; align-items: center; gap: 10px; min-height: 30.7px; }
-.criterio b { color: var(--texto); font-weight: 500; text-align: right; }
-.criterio span { color: var(--texto); }
-.leyenda { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--borde); }
-.leyenda span { color: var(--suave); font-size: 12.5px; }
-.leyenda span::before { content: ''; display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 2px; background: var(--tono); }
-
-/* ---------- Tendencia mensual (80 % = 141.6 px) ---------- */
-.tendencia { position: relative; display: grid; grid-template-columns: repeat(6, 1fr); align-items: end; height: 200px; border-bottom: 1px solid var(--borde-campo); }
-.tendencia::after { content: ''; position: absolute; inset: auto 0 141.6px; border-top: 1px dashed var(--rojo); }
-.tendencia div { text-align: center; font-size: 12.5px; font-weight: 500; }
-.tendencia div span { color: var(--texto); }
-.tendencia i { display: block; width: 64%; height: calc(var(--v) * 1.77px); margin: 4px auto 0; border-radius: 6px 6px 0 0; background: var(--tono); }
-.tendencia-meses { display: grid; grid-template-columns: repeat(6, 1fr); margin: 16px 0; color: var(--suave); font-size: 12.5px; text-align: center; }
-
 /* ---------- Tablas ---------- */
 .tabla-scroll { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; }
@@ -188,6 +168,7 @@ tfoot td { border-top: 1px solid var(--borde-campo); font-weight: 600; }
 
 .tabla-ordenes { padding: 0; overflow: hidden; }
 .tabla-ordenes table { min-width: 1060px; }
+.tabla-ordenes td:nth-child(5) small, .tabla-ordenes td:nth-child(9) { white-space: nowrap; }
 .tabla-ordenes th, .tabla-ordenes td { padding: 11px 10px; }
 .tabla-pie { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin-top: 20px; color: var(--suave); font-size: 13px; }
 
@@ -223,25 +204,12 @@ tfoot td { border-top: 1px solid var(--borde-campo); font-weight: 600; }
 dt { color: var(--suave); font-size: 12.5px; }
 dd { margin-top: 3px; font-weight: 500; }
 .detalle { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.88fr); align-items: start; gap: 20px; }
-.columna { display: grid; gap: 20px; min-width: 0; }
-
-.lista-criterios { margin: 0; padding: 0; list-style: none; }
-.lista-criterios li { display: flex; gap: 12px; padding: 10px 0 8px; border-bottom: 1px solid #eef1f5; }
-.lista-criterios strong { display: block; font-weight: 500; }
-.marca { display: grid; place-items: center; flex: none; width: 22px; height: 22px; border-radius: 50%; }
-.marca svg { width: 12px; height: 12px; }
-.marca.ok { background: var(--verde-claro); }
-.marca.bajo { background: var(--rojo-claro); }
+.columna { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; min-width: 0; }
 
 .notificacion-datos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
 .notificacion-datos div { padding: 10px 12px; border-radius: 8px; background: #f7f9fb; }
 .notificacion-datos dd { margin: 0; font-size: 16px; line-height: 1.2; }
 .cita { margin: 14px 0 0; padding: 4px 0 4px 14px; border-left: 3px solid var(--azul); }
-
-.evidencias { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
-.evidencias div { display: grid; place-content: center; height: 166px; border-radius: 8px; background: var(--gris); color: var(--suave); text-align: center; }
-.evidencias .vacia { border: 1px dashed var(--borde-campo); background: #fff; }
-.evidencias strong { color: var(--texto); font-weight: 500; }
 
 /* ---------- Carga de datos ---------- */
 .carga { display: grid; grid-template-columns: minmax(0, 2.1fr) minmax(0, 1fr); align-items: start; gap: 20px; }
@@ -254,7 +222,89 @@ dd { margin-top: 3px; font-weight: 500; }
 .grupos button { display: grid; place-items: center; width: 18px; height: 18px; padding: 0; border: 0; background: none; cursor: pointer; }
 .grupos svg { width: 12px; height: 12px; }
 .agregar { display: flex; gap: 8px; }
+.agregar .btn { flex: none; white-space: nowrap; }
 .agregar .campo { min-width: 0; font-size: 16px; }
+
+/* ---------- Mensajes ---------- */
+[hidden] { display: none !important; }
+.mensaje { margin-bottom: 16px; padding: 12px 16px; border-radius: 8px; background: var(--verde-claro); color: var(--verde); }
+.mensaje.cargando { background: #dceefb; color: #1560b5; }
+.mensaje.aviso { background: var(--naranja-claro); color: var(--naranja); }
+.mensaje.error { background: var(--rojo-claro); color: var(--rojo); }
+.btn:disabled { opacity: .5; cursor: default; }
+
+/* ---------- Resumen ---------- */
+.bloque { margin-bottom: 24px; }
+.nota-pie { margin-top: 12px; }
+.centro { text-align: center; }
+.separado { border-left: 1px solid var(--borde-campo); }
+.tabla-criterios th, .tabla-criterios td { padding: 9px 12px; }
+.tabla-criterios .fase th { background: #f7f9fb; color: var(--texto); }
+.lista-mejoras { margin: 0; padding: 0; list-style: none; }
+.lista-mejoras li { padding: 10px 0; border-bottom: 1px solid #eef1f5; overflow-wrap: anywhere; }
+.lista-mejoras p { margin-top: 4px; }
+
+/* ---------- Muestra y paginas ---------- */
+.muestra { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--borde); color: var(--suave); }
+.muestra .campo { width: 84px; }
+.paginas { display: flex; gap: 8px; }
+input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--azul); }
+
+/* ---------- Revision de la orden ---------- */
+html { scroll-padding-bottom: 90px; }   /* que la barra de guardar no tape el campo activo */
+.lista-criterios { margin: 8px 0 0; padding: 0; list-style: none; }
+.lista-criterios li { display: grid; gap: 8px; padding: 14px 0; border-bottom: 1px solid #eef1f5; }
+.lista-criterios li:last-child { padding-bottom: 0; border-bottom: 0; }
+.lista-criterios .nota { overflow-wrap: anywhere; }
+.criterio-titulo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; }
+.criterio-titulo strong { font-weight: 500; }
+.lista-criterios .segmentos label { flex: 1; text-align: center; }
+.lista-criterios .segmentos span { padding: 7px 8px; }
+.segmentos input[value="cumple"]:checked + span { background: var(--verde); color: #fff; }
+.segmentos input[value="no"]:checked + span { background: var(--rojo); color: #fff; }
+.observacion { min-height: 38px; }
+.etiqueta.separada { margin: 16px 0 5px; font-weight: 400; }
+
+.evidencias { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; margin-bottom: 14px; }
+.evidencia { margin: 0; border: 1px solid var(--borde); border-radius: 8px; overflow: hidden; }
+.evidencia a { display: grid; place-items: center; height: 150px; background: var(--gris); }
+.evidencia img { width: 100%; height: 150px; object-fit: cover; }
+.evidencia figcaption { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 8px 10px; font-size: 12.5px; overflow-wrap: anywhere; }
+.evidencia .btn-texto { padding: 0; color: var(--rojo); }
+
+.barra-guardar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px;
+  position: sticky; bottom: 0; margin-top: 20px; padding: 12px 16px;
+  border: 1px solid var(--borde); border-radius: 12px; background: #fff; box-shadow: 0 -4px 16px #14202e14;
+}
+.barra-guardar span { margin-right: auto; color: var(--suave); }
+
+/* ---------- Fuentes y parametros ---------- */
+.lista-simple { margin: 12px 0 0; padding-left: 18px; }
+.lista-simple li { margin-bottom: 8px; }
+.lista-lineas { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px 16px; margin-top: 12px; }
+.lista-lineas label { display: flex; align-items: center; gap: 8px; }
+.lista-lineas input { flex: none; }
+
+/* ---------- Reporte impreso ---------- */
+#reporte { display: none; }
+@media print {
+  body:has(#reporte section) .app-shell { display: none; }
+  body { background: #fff; font-size: 11px; }
+  #reporte { display: block; }
+  #reporte h1 { font-size: 20px; }
+  #reporte h2 { font-size: 14px; }
+  #reporte p { margin: 6px 0; }
+  #reporte th, #reporte td { padding: 4px 6px; font-size: 10px; vertical-align: top; overflow-wrap: anywhere; }
+  #reporte th:nth-child(1) { width: 24%; }
+  #reporte th:nth-child(2) { width: 12%; }
+  .reporte-orden { margin-top: 18px; padding-top: 10px; border-top: 2px solid var(--texto); }
+  .reporte-orden h2, .reporte-orden tr, .reporte-fotos figure { break-inside: avoid; }
+  .reporte-orden h2 { break-after: avoid; }
+  .reporte-fotos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .reporte-fotos figure { margin: 0; }
+  .reporte-fotos img { width: 100%; max-height: 200px; object-fit: contain; }
+}
 
 /* ---------- Adaptación a pantallas pequeñas ---------- */
 @media (max-width: 1150px) {
@@ -272,5 +322,4 @@ dd { margin-top: 3px; font-weight: 500; }
   .tarjeta.tabla-ordenes { padding: 0; }
   .cuatro, .filtros-campos { grid-template-columns: minmax(0, 1fr); }
   .notificacion-datos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .criterio { grid-template-columns: minmax(0, 1fr) 35% 46px; }
 }

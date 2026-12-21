@@ -3,13 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Orden 800584043 | WCM Preventivo</title>
+<title>Orden | WCM Preventivo</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
 <link rel="stylesheet" href="../styles/wcmPreventivo/styles.css">
 </head>
 <body>
-<!-- MAQUETA: los datos son de ejemplo y los controles aún no tienen funcionalidad -->
 <div class="app-shell">
 
   <aside class="sidebar">
@@ -29,91 +28,94 @@
       <div class="nav-grupo">
         <a class="nav-item" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a5 5 0 1 0 0 10 5 5 0 0 0 0-10M9 12l-1 9 4-2 4 2-1-9"/></svg>WCM Preventivo<span class="nav-nuevo">Nuevo</span></a>
         <a class="nav-sub" href="index.html">Resumen</a>
-        <a class="nav-sub active" href="ordenes.html" aria-current="page">Órdenes verificadas</a>
-        <a class="nav-sub" href="carga.html">Carga de datos</a>
+        <a class="nav-sub active" href="ordenes.html" aria-current="page">Órdenes por verificar</a>
+        <a class="nav-sub" href="carga.html">Fuentes y parámetros</a>
       </div>
     </nav>
 
     <div class="sidebar-estado">
-      <span>Última actualización SAP</span>
-      <strong id="lastUpdate">17/12/2026 18:00</strong>
+      <span>Última carga de IW47</span>
+      <strong id="lastUpdate">—</strong>
     </div>
   </aside>
 
   <main class="contenido">
     <a class="volver" href="ordenes.html">← Volver a órdenes</a>
 
-    <!-- DATOS DE LA ORDEN -->
-    <header class="tarjeta orden-cabecera">
-      <h1>Orden 800584043</h1>
-      <span class="pildora bajo">No cumple · 11 de 12 criterios</span>
-      <p class="descripcion">Cambio de empaque en sistema de soplado</p>
-      <p>Sopladora 01 - SIPA (7051797) · EC-01-0405 Línea 5 - Sopladora SIPA EVO 20</p>
-      <dl class="orden-datos"><div><dt>Clase</dt><dd>ZM01 · 103</dd></div><div><dt>Puesto</dt><dd>E_MEC 01</dd></div><div><dt>Status</dt><dd>CTEC NOTI</dd></div><div><dt>Costo IW39</dt><dd>43,99</dd></div><div><dt>Costo calculado</dt><dd>[TOTAL]</dd></div></dl>
-    </header>
+    <p class="mensaje aviso" id="avisoGuardado" hidden></p>
+    <p class="mensaje cargando" id="mensaje" role="status">Consultando los datos de SAP…</p>
 
-    <div class="detalle">
-      <!-- CRITERIOS -->
-      <div class="columna">
-        <section class="tarjeta">
-          <div class="tarjeta-titulo"><h2>Planificación</h2></div>
-          <ul class="lista-criterios">
-            <li><span class="marca ok" role="img" aria-label="Cumple"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 5L19 6"/></svg></span><div><strong>Repuestos por actividad</strong><span class="nota">Hoja de ruta con 2 repuestos específicos</span></div></li>
-            <li><span class="marca ok" role="img" aria-label="Cumple"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 5L19 6"/></svg></span><div><strong>Frecuencia</strong><span class="nota">Plan con ciclo definido (IP16)</span></div></li>
-            <li><span class="marca ok" role="img" aria-label="Cumple"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 5L19 6"/></svg></span><div><strong>Tipo de mano de obra</strong><span class="nota">Puesto E_MEC 01</span></div></li>
-            <li><span class="marca ok" role="img" aria-label="Cumple"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 5L19 6"/></svg></span><div><strong>Horas por mano de obra</strong><span class="nota">6,0 h · 1 persona</span></div></li>
-            <li><span class="marca ok" role="img" aria-label="Cumple"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 5L19 6"/></svg></span><div><strong>Tiempo de paro</strong><span class="nota">Equipo parado durante la operación</span></div></li>
-            <li><span class="marca ok" role="img" aria-label="Cumple"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 5L19 6"/></svg></span><div><strong>Costo por actividad</strong><span class="nota">Costo plan registrado en IW39</span></div></li>
-            <li><span class="marca bajo" role="img" aria-label="No cumple"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></span><div><strong>Instrucciones clave</strong><span class="nota">La operación 0010 no tiene texto largo</span></div></li>
-          </ul>
-        </section>
-        <section class="tarjeta">
-          <div class="tarjeta-titulo"><h2>Ejecución</h2></div>
-          <ul class="lista-criterios">
-            <li><span class="marca ok" role="img" aria-label="Cumple"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 5L19 6"/></svg></span><div><strong>Fecha en tolerancia</strong><span class="nota">Plan 14/12 · ejecutada 14/12 (0 días)</span></div></li>
-            <li><span class="marca ok" role="img" aria-label="Cumple"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 5L19 6"/></svg></span><div><strong>Notificación clara</strong><span class="nota">Texto describe el trabajo realizado</span></div></li>
-            <li><span class="marca ok" role="img" aria-label="Cumple"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 5L19 6"/></svg></span><div><strong>Notificación a tiempo</strong><span class="nota">Capturada 1 día después del fin</span></div></li>
-            <li><span class="marca ok" role="img" aria-label="Cumple"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 5L19 6"/></svg></span><div><strong>Reserva de repuestos</strong><span class="nota">Salidas 261 contra reserva de la orden</span></div></li>
-            <li><span class="marca ok" role="img" aria-label="Cumple"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 5L19 6"/></svg></span><div><strong>Evidencia de uso</strong><span class="nota">Consumo neto de 4 materiales (MB51)</span></div></li>
-          </ul>
-        </section>
+    <div id="cuerpoOrden" hidden>
+      <!-- DATOS DE LA ORDEN -->
+      <header class="tarjeta orden-cabecera">
+        <h1 id="tituloOrden">Orden</h1>
+        <span id="resultadoOrden"></span>
+        <p class="descripcion" id="descripcionOrden"></p>
+        <p id="ubicacionOrden"></p>
+        <dl class="orden-datos" id="datosOrden"></dl>
+      </header>
+
+      <div class="detalle">
+        <!-- CARACTERISTICAS: SAP SUGIERE, LA PERSONA MARCA -->
+        <div class="columna">
+          <div id="listaCriterios" class="columna"></div>
+        </div>
+
+        <div class="columna">
+          <!-- MATERIALES -->
+          <section class="tarjeta">
+            <div class="tarjeta-titulo"><h2>Materiales usados</h2><span class="nota">MB51 261/262 · precio de MM60</span></div>
+            <div class="tabla-scroll">
+              <table>
+                <thead><tr><th>Material</th><th>Descripción</th><th>Tipo</th><th class="num">Cant.</th><th class="num">Precio</th><th class="num">Costo</th></tr></thead>
+                <tbody id="tablaMateriales"></tbody>
+                <tfoot><tr><td colspan="5">Total</td><td class="num" id="totalMateriales"></td></tr></tfoot>
+              </table>
+            </div>
+            <p class="nota nota-pie" id="notaMateriales"></p>
+          </section>
+
+          <!-- NOTIFICACION -->
+          <section class="tarjeta">
+            <div class="tarjeta-titulo"><h2>Notificación (IW47)</h2></div>
+            <dl class="notificacion-datos" id="datosNotificacion"></dl>
+            <div id="textosNotificacion"></div>
+          </section>
+
+          <!-- EVIDENCIAS -->
+          <section class="tarjeta">
+            <div class="tarjeta-titulo"><h2>Evidencias</h2><span class="nota">Foto JPG o PNG, o PDF de hasta 4 MB</span></div>
+            <div class="evidencias" id="evidencias"></div>
+            <div class="agregar">
+              <select class="campo" id="tipoEvidencia" aria-label="Tipo de evidencia"><option value="ANTES">Foto antes</option><option value="DESPUES">Foto después</option><option value="PDA">PDA</option></select>
+              <button class="btn btn-linea" id="btnEvidencia" type="button">Subir archivo</button>
+              <input id="archivoEvidencia" type="file" accept="image/jpeg,image/png,application/pdf" hidden>
+            </div>
+          </section>
+
+          <!-- CIERRE DE LA REVISION -->
+          <section class="tarjeta">
+            <label class="etiqueta" for="accionMejora">Acción de mejora del plan</label>
+            <textarea class="campo" id="accionMejora" maxlength="2000" placeholder="Ej.: agregar instrucciones de torque al texto de la operación 0010"></textarea>
+            <label class="etiqueta separada" for="revisor">Revisado por</label>
+            <input class="campo" id="revisor" maxlength="80" autocomplete="name">
+          </section>
+        </div>
       </div>
 
-      <div class="columna">
-        <!-- MATERIALES -->
-        <section class="tarjeta">
-          <div class="tarjeta-titulo"><h2>Materiales usados (MB51 261/262)</h2><span class="nota">Precio desde MM60</span></div>
-          <div class="tabla-scroll">
-            <table>
-              <thead><tr><th>Material</th><th>Descripción</th><th>Tipo</th><th class="num">Cant.</th><th class="num">Precio</th><th class="num">Costo</th></tr></thead>
-              <tbody id="tablaMateriales">
-                <tr><td>366953</td><td>JUNTA 80013448 RUEDA DE SOPLADO</td><td><span class="pildora info">Repuesto</span></td><td class="num">1</td><td class="num">[PRECIO]</td><td class="num">[COSTO]</td></tr>
-                <tr><td>352029</td><td>RASCHIATORE D.12 (COD: 401069) SIAPI</td><td><span class="pildora info">Repuesto</span></td><td class="num">1</td><td class="num">[PRECIO]</td><td class="num">[COSTO]</td></tr>
-                <tr><td>269935</td><td>PENETRANTE WD-40 (11 onzas)</td><td><span class="pildora">Insumo básico</span></td><td class="num">1</td><td class="num">[PRECIO]</td><td class="num">[COSTO]</td></tr>
-                <tr><td>3313438</td><td>SUPER BONDER 5 GRS BRUJITA</td><td><span class="pildora">Insumo básico</span></td><td class="num">1</td><td class="num">[PRECIO]</td><td class="num">[COSTO]</td></tr>
-              </tbody>
-              <tfoot><tr><td>Total</td><td colspan="2">4 materiales · 2 repuestos específicos</td><td class="num">4</td><td></td><td class="num">[TOTAL]</td></tr></tfoot>
-            </table>
-          </div>
-        </section>
-
-        <!-- NOTIFICACIÓN -->
-        <section class="tarjeta">
-          <div class="tarjeta-titulo"><h2>Notificación (IW47)</h2></div>
-          <dl class="notificacion-datos"><div><dt>Fecha plan</dt><dd>14/12/2026</dd></div><div><dt>Ejecución</dt><dd>14/12 08:00 – 14:00</dd></div><div><dt>Notificada</dt><dd>15/12/2026 · +1 día</dd></div><div><dt>Trabajo real</dt><dd>6,0 h · E_MEC 01</dd></div></dl>
-          <blockquote class="cita">“cambio empaques sistemas soplado”<br><span class="nota">Notificación 0006302915 · final</span></blockquote>
-        </section>
-
-        <!-- EVIDENCIAS -->
-        <section class="tarjeta">
-          <div class="tarjeta-titulo"><h2>Evidencias</h2><button class="btn" id="btnEvidencia" type="button">Subir foto o PDA</button></div>
-          <div class="evidencias"><div>Foto antes</div><div>Foto después</div><div class="vacia"><strong>PDA</strong>Sin archivo</div></div>
-          <label class="etiqueta" for="accionMejora">Acción de mejora del plan</label>
-          <textarea class="campo" id="accionMejora" placeholder="Ej.: agregar instrucciones de torque al texto de la operación 0010"></textarea>
-        </section>
+      <div class="barra-guardar">
+        <span id="avance"></span>
+        <button class="btn btn-linea" id="btnSugerencias" type="button">Usar sugerencias de SAP</button>
+        <button class="btn" id="btnGuardar" type="button">Guardar revisión</button>
       </div>
     </div>
   </main>
 </div>
+
+<script src="../../Scripts/wcmPreventivo/calculos.js"></script>
+<script src="../../Scripts/wcmPreventivo/datos.js"></script>
+<script src="../../Scripts/wcmPreventivo/almacen.js"></script>
+<script src="../../Scripts/wcmPreventivo/comun.js"></script>
+<script src="../../Scripts/wcmPreventivo/orden.js"></script>
 </body>
 </html>

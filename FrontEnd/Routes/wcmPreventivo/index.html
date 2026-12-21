@@ -9,7 +9,6 @@
 <link rel="stylesheet" href="../styles/wcmPreventivo/styles.css">
 </head>
 <body>
-<!-- MAQUETA: los datos son de ejemplo y los controles aún no tienen funcionalidad -->
 <div class="app-shell">
 
   <aside class="sidebar">
@@ -29,14 +28,14 @@
       <div class="nav-grupo">
         <a class="nav-item" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a5 5 0 1 0 0 10 5 5 0 0 0 0-10M9 12l-1 9 4-2 4 2-1-9"/></svg>WCM Preventivo<span class="nav-nuevo">Nuevo</span></a>
         <a class="nav-sub active" href="index.html" aria-current="page">Resumen</a>
-        <a class="nav-sub" href="ordenes.html">Órdenes verificadas</a>
-        <a class="nav-sub" href="carga.html">Carga de datos</a>
+        <a class="nav-sub" href="ordenes.html">Órdenes por verificar</a>
+        <a class="nav-sub" href="carga.html">Fuentes y parámetros</a>
       </div>
     </nav>
 
     <div class="sidebar-estado">
-      <span>Última actualización SAP</span>
-      <strong id="lastUpdate">17/12/2026 18:00</strong>
+      <span>Última carga de IW47</span>
+      <strong id="lastUpdate">—</strong>
     </div>
   </aside>
 
@@ -48,92 +47,80 @@
       </div>
       <div class="encabezado-acciones">
         <label for="filtroMes">Mes</label>
-        <select class="campo" id="filtroMes"><option>Noviembre 2026</option></select>
-        <label class="solo-lector" for="filtroLinea">Línea</label>
-        <select class="campo" id="filtroLinea"><option>Todas las líneas críticas</option></select>
-        <button class="btn" id="btnReporte" type="button">Generar reporte</button>
+        <select class="campo" id="filtroMes"></select>
+        <button class="btn btn-linea" id="btnActualizar" type="button">Actualizar datos</button>
+        <button class="btn" id="btnReporte" type="button" disabled>Generar reporte</button>
       </div>
     </header>
 
-    <!-- INDICADORES -->
-    <section class="rejilla cuatro" aria-label="Indicadores del mes">
+    <p class="mensaje aviso" id="avisoGuardado" hidden></p>
+    <p class="mensaje cargando" id="mensaje" role="status">Consultando los datos de SAP…</p>
+
+    <!-- AVANCE DE LA REVISION -->
+    <section class="rejilla cuatro" aria-label="Avance del mes">
+      <article class="tarjeta kpi">
+        <p class="nombre">Órdenes preventivas del mes</p>
+        <p class="valor" id="kPreventivas">—</p>
+        <p class="nota" id="kAutonomas"></p>
+      </article>
+      <article class="tarjeta kpi">
+        <p class="nombre">Órdenes en la muestra</p>
+        <p class="valor" id="kMuestra">—</p>
+        <p class="nota" id="kPendientes"></p>
+      </article>
+      <article class="tarjeta kpi">
+        <p class="nombre">Órdenes revisadas que cumplen</p>
+        <p class="valor" id="kPorcentaje">—</p>
+        <p class="nota" id="kCumplen"></p>
+      </article>
       <article class="tarjeta kpi kpi-puntaje">
-        <p class="nombre">Puntaje del mes</p>
-        <p class="valor">1 <small>/ 3</small></p>
-        <p class="nota">Entre 80 % y 99 % de actividades cumplen</p>
-      </article>
-      <article class="tarjeta kpi">
-        <p class="nombre">Actividades que cumplen</p>
-        <p class="valor">86 %</p>
-        <div class="barra con-minimo medio" style="--v:86"><i></i></div>
-        <p class="nota">Meta 100 % · mínimo 80 %</p>
-      </article>
-      <article class="tarjeta kpi">
-        <p class="nombre">Órdenes verificadas</p>
-        <p class="valor">214</p>
-        <p><span class="ok">184 cumplen</span> · <span class="bajo">30 no cumplen</span></p>
-      </article>
-      <article class="tarjeta kpi">
-        <p class="nombre">Resultado ponderado</p>
-        <p class="valor">6,67 <small>/ 20</small></p>
-        <p class="nota">Puntaje × peso 20 ÷ 3</p>
+        <p class="nombre">Puntaje para el checklist</p>
+        <p class="valor" id="kPuntaje">—</p>
+        <p class="nota" id="kPonderado"></p>
       </article>
     </section>
 
-    <!-- CUMPLIMIENTO POR FASE -->
-    <div class="rejilla dos">
-      <section class="tarjeta">
-        <div class="tarjeta-titulo"><h2>Fase de planificación</h2><span class="nota">% de actividades que cumplen</span></div>
-        <div class="criterio medio" style="--v:81"><span>Repuestos por actividad</span><div class="barra"><i></i></div><b>81 %</b></div>
-        <div class="criterio ok" style="--v:100"><span>Frecuencia</span><div class="barra"><i></i></div><b>100 %</b></div>
-        <div class="criterio medio" style="--v:98"><span>Tipo de mano de obra</span><div class="barra"><i></i></div><b>98 %</b></div>
-        <div class="criterio medio" style="--v:95"><span>Horas por mano de obra</span><div class="barra"><i></i></div><b>95 %</b></div>
-        <div class="criterio medio" style="--v:90"><span>Tiempo de paro</span><div class="barra"><i></i></div><b>90 %</b></div>
-        <div class="criterio medio" style="--v:84"><span>Costo por actividad</span><div class="barra"><i></i></div><b>84 %</b></div>
-        <div class="criterio bajo" style="--v:77"><span>Instrucciones clave</span><div class="barra"><i></i></div><b>77 %</b></div>
-      </section>
-      <section class="tarjeta">
-        <div class="tarjeta-titulo"><h2>Fase de ejecución</h2><span class="nota">% de actividades que cumplen</span></div>
-        <div class="criterio medio" style="--v:92"><span>Fecha en tolerancia</span><div class="barra"><i></i></div><b>92 %</b></div>
-        <div class="criterio medio" style="--v:88"><span>Notificación clara</span><div class="barra"><i></i></div><b>88 %</b></div>
-        <div class="criterio bajo" style="--v:79"><span>Notificación a tiempo</span><div class="barra"><i></i></div><b>79 %</b></div>
-        <div class="criterio medio" style="--v:85"><span>Reserva de repuestos</span><div class="barra"><i></i></div><b>85 %</b></div>
-        <div class="criterio medio" style="--v:83"><span>Evidencia de uso</span><div class="barra"><i></i></div><b>83 %</b></div>
-        <div class="leyenda"><span class="ok">100 %</span><span class="medio">80–99 %</span><span class="bajo">Menos de 80 %</span></div>
-      </section>
-    </div>
+    <!-- CARACTERISTICAS DEL CHECKLIST -->
+    <section class="tarjeta bloque">
+      <div class="tarjeta-titulo"><h2>Características que pide el checklist</h2><span class="nota" id="baseCriterios"></span></div>
+      <div class="tabla-scroll">
+        <table class="tabla-criterios">
+          <thead>
+            <tr><th rowspan="2">Característica</th><th rowspan="2">Transacción</th><th class="centro" colspan="3">Lo que dice SAP</th><th class="centro separado" colspan="3">Lo que marcó la revisión</th></tr>
+            <tr><th class="num">Cumple</th><th class="num">No cumple</th><th class="num">Comprobar</th><th class="num separado">Cumple</th><th class="num">No cumple</th><th class="num">No aplica / falta</th></tr>
+          </thead>
+          <tbody id="tablaCriterios"></tbody>
+        </table>
+      </div>
+      <p class="nota nota-pie">Puntaje: 3 si cumple el 100 % de lo verificado, 1 desde el 80 %, 0 por debajo del 80 %.</p>
+    </section>
 
-    <!-- TENDENCIA Y LÍNEAS -->
+    <!-- LINEAS Y MEJORAS -->
     <div class="rejilla dos">
       <section class="tarjeta">
-        <div class="tarjeta-titulo"><h2>Tendencia mensual</h2></div>
-        <div class="tendencia">
-          <div class="bajo" style="--v:72"><span>72 %</span><i></i></div>
-          <div class="bajo" style="--v:78"><span>78 %</span><i></i></div>
-          <div class="medio" style="--v:81"><span>81 %</span><i></i></div>
-          <div class="medio" style="--v:84"><span>84 %</span><i></i></div>
-          <div class="medio" style="--v:90"><span>90 %</span><i></i></div>
-          <div class="medio" style="--v:86"><span>86 %</span><i></i></div>
-        </div>
-        <div class="tendencia-meses"><span>Jun</span><span>Jul</span><span>Ago</span><span>Sep</span><span>Oct</span><span>Nov</span></div>
-        <p class="nota">Línea roja: mínimo 80 % para obtener 1 punto</p>
-      </section>
-      <section class="tarjeta">
-        <div class="tarjeta-titulo"><h2>Líneas con más incumplimientos</h2><a href="ordenes.html">Ver órdenes</a></div>
+        <div class="tarjeta-titulo"><h2>Líneas y áreas</h2><a href="ordenes.html">Ver órdenes</a></div>
         <div class="tabla-scroll">
           <table>
-            <thead><tr><th>Línea / área</th><th class="num">Órdenes</th><th class="num">Cumplen</th><th>Falla principal</th></tr></thead>
-            <tbody id="tablaLineas">
-              <tr><td class="fuerte">Línea 5 - PET (SIPA 20)</td><td class="num">38</td><td class="num fuerte bajo">71 %</td><td>Notificación tardía</td></tr>
-              <tr><td class="fuerte">Línea 1 - PET (KHS)</td><td class="num">42</td><td class="num fuerte medio">83 %</td><td>Sin repuestos</td></tr>
-              <tr><td class="fuerte">Vapor</td><td class="num">24</td><td class="num fuerte medio">88 %</td><td>Fuera de tolerancia</td></tr>
-              <tr><td class="fuerte">Aire comprimido</td><td class="num">18</td><td class="num fuerte ok">100 %</td><td>—</td></tr>
-            </tbody>
+            <thead><tr><th>Línea / área</th><th class="num">Órdenes</th><th class="num">Muestra</th><th class="num">Revisadas</th><th class="num">Cumplen</th></tr></thead>
+            <tbody id="tablaLineas"></tbody>
           </table>
         </div>
+      </section>
+      <section class="tarjeta">
+        <div class="tarjeta-titulo"><h2>Acciones para mejorar el plan</h2><span class="nota" id="conteoEvidencias"></span></div>
+        <ul class="lista-mejoras" id="listaMejoras"></ul>
       </section>
     </div>
   </main>
 </div>
+
+<!-- Se llena al generar el reporte; solo se ve al imprimir -->
+<div id="reporte"></div>
+
+<script src="../../Scripts/wcmPreventivo/calculos.js"></script>
+<script src="../../Scripts/wcmPreventivo/datos.js"></script>
+<script src="../../Scripts/wcmPreventivo/almacen.js"></script>
+<script src="../../Scripts/wcmPreventivo/comun.js"></script>
+<script src="../../Scripts/wcmPreventivo/resumen.js"></script>
 </body>
 </html>

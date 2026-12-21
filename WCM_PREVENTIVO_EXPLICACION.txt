@@ -1,0 +1,217 @@
+﻿MÓDULO WCM PREVENTIVO
+Qué se hizo y cómo se calcula
+Fecha: 21/12/2026
+
+
+1. PARA QUÉ SIRVE
+=================
+
+El módulo ayuda a responder el criterio "Mantenimiento Preventivo" (Pilar 2,
+mensual, peso 20) del checklist de mantenimiento.
+
+SAP solo sugiere. Quien revisa marca cada característica, y el puntaje sale
+de esas marcas.
+
+Pasos de uso cada mes:
+  1. En "Órdenes por verificar", elegir la muestra: marcar órdenes en la tabla
+     o agregar varias al azar.
+  2. Abrir cada orden, ver los datos de SAP y marcar las 13 características.
+  3. Subir fotos y PDA, y anotar la acción de mejora del plan.
+  4. En "Resumen", ver el avance y pulsar "Generar reporte" para imprimirlo o
+     guardarlo en PDF.
+
+
+2. QUÉ SE HIZO EN CADA PANTALLA
+===============================
+
+RESUMEN (index.html)
+  - Órdenes del mes, tamaño de la muestra, porcentaje que cumple y puntaje.
+  - Tabla con las características del checklist: lo que dice SAP junto a lo
+    que marcó la revisión.
+  - Avance por línea, acciones de mejora y reporte del mes.
+
+ÓRDENES POR VERIFICAR (ordenes.html)
+  - Filtros por mes, tipo, línea, puesto, estado, duración y costo.
+  - Selección de la muestra y exportación a un archivo CSV que abre en Excel.
+
+DETALLE DE LA ORDEN (orden.html)
+  - Dato de SAP y sugerencia para cada característica, con las opciones
+    Cumple, No cumple y, donde corresponde, No aplica.
+  - Materiales, notificaciones, fotos, PDA y acción de mejora.
+  - El botón "Usar sugerencias de SAP" llena solo lo que falta y donde SAP
+    tiene respuesta. No cambia lo que ya está marcado.
+
+FUENTES Y PARÁMETROS (carga.html)
+  - Antes se llamaba "Carga de datos". Ya no se suben archivos Excel porque
+    los datos llegan por las APIs.
+  - Muestra el estado de cada fuente y permite cambiar las reglas acordadas
+    con el staff.
+
+
+3. DE DÓNDE SALEN LOS DATOS
+===========================
+
+Se usan las APIs que ya existían:
+
+  IW39   /api/ordenes/consultar?preventivo=1   órdenes, fechas, costos, estado
+  IW47   /api/iw47/consultar                   notificaciones
+  MB51   /api/mb51/consultar                   salidas y devoluciones de almacén
+  MM60   /api/mm60/consultar                   precios y grupo de artículos
+  IP18   /api/ip18/consultar                   plan, línea, estrategia, hoja de ruta
+  IA09   /api/ia09/consultar                   nombre de la hoja de ruta
+
+Cómo se unen:
+  - IW39 con IW47 y con MB51: por número de orden.
+  - MB51 con MM60: por código de material.
+  - IW39 con IP18: por plan y equipo. Si el equipo tiene varias posiciones en
+    el plan, se toma la que tiene el mismo texto que la orden.
+
+Las respuestas se guardan 10 minutos en el navegador para que las páginas
+abran rápido. "Actualizar datos" las vuelve a pedir.
+
+Qué órdenes entran en el mes:
+  - Las que tienen plan de mantenimiento y fecha planificada en ese mes.
+  - Las de actividad PM 100, 101 y 102 se tratan como mantenimiento autónomo,
+    igual que en el Dashboard SAP. No se cuentan como preventivas, pero se
+    pueden ver con el filtro "Tipo de mantenimiento".
+
+
+4. CÁLCULOS
+===========
+
+4.1 Fecha de ejecución en tolerancia
+    Días = fecha en que terminó el trabajo (IW47) - fecha planificada (IW39)
+    Cumple si los días están entre -3 y +3 (parámetro).
+    Si la orden no se ejecutó y ya pasó la tolerancia, no cumple.
+    Ejemplo: plan 27/11, ejecutada 11/11 = -16 días. No cumple.
+
+    OJO: "Control Órdenes" da por buena cualquier orden hecha antes de tiempo
+    y usa la fecha de contabilización. Aquí se usa la fecha real de fin del
+    trabajo y también cuenta el adelanto, porque el checklist pide un rango.
+    Por eso los dos módulos pueden dar resultados distintos.
+
+4.2 Notificación a tiempo
+    Días = fecha de creación de la notificación - fecha de fin del trabajo
+    Cumple si es menor o igual a 2 días (parámetro).
+    Si hay varias notificaciones se usa la más demorada.
+    La maqueta decía 48 horas. Se usan días porque la API entrega la fecha de
+    creación sin la hora.
+
+4.3 Notificación clara
+    Se quitan palabras generales como "se ejecuta", "ok", "realizado" o "sin
+    novedad". Si quedan al menos 2 palabras concretas, sugiere que cumple.
+      "SE EJECUTA OT"                      no cumple
+      "cambio empaques sistemas soplado"   cumple
+    Si el texto dice que el trabajo no se realizó, pide comprobarlo.
+    Es una ayuda aproximada: SAP entrega solo 40 letras del texto.
+
+4.4 Frecuencia
+    Sugiere que cumple si el plan tiene estrategia en IP18.
+    Además muestra cada cuántos días se programa: se toman las fechas
+    planificadas del mismo plan, equipo y actividad, y se calcula la mediana
+    de los días entre una fecha y la siguiente.
+
+4.5 Horas de trabajo
+    Suma del trabajo real de las notificaciones. Las que están en minutos se
+    dividen para 60.
+    En todos los cálculos se descartan las notificaciones anuladas.
+
+4.6 Costo calculado de materiales
+    Cantidad neta = salidas (261) - devoluciones (262)
+    Costo = cantidad neta x precio MM60 / cantidad base
+    Costo de la orden = suma de todos sus materiales
+    Diferencia = costo calculado - costo real IW39
+    Ejemplo, orden 800547318:
+      2 tornillos x 2,11 + 1 fresa x 28,60 = 32,82
+      Costo real IW39 = 61,94     Diferencia = -29,12
+    La diferencia negativa es normal: IW39 incluye mano de obra y servicios.
+    El precio es el actual de MM60, no el del día en que se usó el material.
+
+4.7 Evidencia de uso de repuestos
+    Cumple si se usó al menos un repuesto que no sea insumo básico.
+    Es insumo básico si su grupo de artículos está en la lista de parámetros,
+    o si su descripción EMPIEZA con una palabra de la lista. Así "ACEITE
+    15W40" es insumo, pero "FILTRO DE ACEITE" es repuesto.
+
+4.8 Costo por actividad y mano de obra
+    Costo: cumple si el costo planificado en IW39 es mayor que cero.
+    Mano de obra: cumple si la orden tiene puesto de trabajo.
+
+4.9 Resultado de una orden
+    Pendiente    falta marcar alguna de las 13 características
+    No cumple    hay al menos una marcada como "No cumple"
+    Cumple       todas están en "Cumple" o "No aplica"
+
+4.10 Porcentaje y puntaje del mes
+    Porcentaje = órdenes que cumplen / órdenes revisadas x 100
+    Las pendientes no entran; mientras existan, el resultado dice "parcial".
+    El porcentaje se corta a un decimal, sin redondear hacia arriba.
+      100 %                 3 puntos
+      de 80 % a 99,9 %      1 punto
+      menos de 80 %         0 puntos
+    Puntos ponderados = puntaje / 3 x 20
+      3 puntos = 20,00      1 punto = 6,67      0 puntos = 0
+
+
+5. LO QUE SE DEBE COMPROBAR A MANO
+==================================
+
+Las APIs no traen estos datos, así que el módulo dice "Comprobar en SAP":
+
+  IA03   repuestos, horas, tiempo de paro e instrucciones de cada operación
+         (IA09 solo trae el nombre de la hoja de ruta)
+  MB25   reservas de la orden (MB51 solo muestra lo que ya salió)
+  CAPEX  medida de inversión de los repuestos comprados por contingencia
+
+
+6. DÓNDE SE GUARDAN LAS REVISIONES
+==================================
+
+Mientras el backend nuevo no esté publicado, todo se guarda SOLO en el
+navegador de cada persona. La página lo avisa con un mensaje naranja.
+
+Para que todos compartan las revisiones:
+  1. Ejecutar una vez Backend/wcmPreventivo/tablas.sql en Neon. Crea 3 tablas
+     nuevas y no toca las existentes.
+  2. Publicar el backend y el frontend.
+  3. Al abrir el módulo, si había revisiones en ese navegador, aparece el
+     botón "Pasar a la base de datos".
+
+Las APIs nuevas no piden usuario ni contraseña, igual que las demás del
+portal: quien conozca la dirección puede ver o cambiar las revisiones.
+
+
+7. ARCHIVOS
+===========
+
+Nuevos:
+  Backend/wcmPreventivo/getRevisiones.py    guarda revisiones, fotos y parámetros
+  Backend/wcmPreventivo/tablas.sql          crea las tablas en Neon
+  FrontEnd/Scripts/wcmPreventivo/
+    calculos.js     todas las fórmulas de la sección 4
+    datos.js        consultas a las APIs y unión de las tablas
+    almacen.js      guardado en Neon o en el navegador
+    comun.js        funciones que comparten las páginas
+    resumen.js, ordenes.js, orden.js, carga.js    una por pantalla
+
+Modificados:
+  Backend/app.py                                  registra las APIs nuevas
+  FrontEnd/Routes/wcmPreventivo/                  las 4 páginas
+  FrontEnd/Routes/styles/wcmPreventivo/styles.css
+
+
+8. CÓMO SE PROBÓ
+================
+
+  - Fórmulas: con casos conocidos y con los datos reales de noviembre 2026.
+  - APIs nuevas: con una base de datos temporal. No se escribió nada en Neon.
+  - Páginas: en Chrome, con las APIs publicadas, guardando en el navegador y
+    guardando en la base temporal.
+
+Noviembre 2026: 1.456 órdenes con plan, 460 preventivas y 996 autónomas.
+De las 460 preventivas, comparadas con la tolerancia de 3 días:
+    106 dentro de la tolerancia
+     80 ejecutadas tarde
+     75 ejecutadas antes
+    199 sin ejecutar
+Solo 14 de las 460 tienen salidas de almacén en MB51.

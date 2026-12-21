@@ -3,13 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Órdenes verificadas | WCM Preventivo</title>
+<title>Órdenes por verificar | WCM Preventivo</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
 <link rel="stylesheet" href="../styles/wcmPreventivo/styles.css">
 </head>
 <body>
-<!-- MAQUETA: los datos son de ejemplo y los controles aún no tienen funcionalidad -->
 <div class="app-shell">
 
   <aside class="sidebar">
@@ -29,34 +28,42 @@
       <div class="nav-grupo">
         <a class="nav-item" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a5 5 0 1 0 0 10 5 5 0 0 0 0-10M9 12l-1 9 4-2 4 2-1-9"/></svg>WCM Preventivo<span class="nav-nuevo">Nuevo</span></a>
         <a class="nav-sub" href="index.html">Resumen</a>
-        <a class="nav-sub active" href="ordenes.html" aria-current="page">Órdenes verificadas</a>
-        <a class="nav-sub" href="carga.html">Carga de datos</a>
+        <a class="nav-sub active" href="ordenes.html" aria-current="page">Órdenes por verificar</a>
+        <a class="nav-sub" href="carga.html">Fuentes y parámetros</a>
       </div>
     </nav>
 
     <div class="sidebar-estado">
-      <span>Última actualización SAP</span>
-      <strong id="lastUpdate">17/12/2026 18:00</strong>
+      <span>Última carga de IW47</span>
+      <strong id="lastUpdate">—</strong>
     </div>
   </aside>
 
   <main class="contenido">
     <header class="encabezado">
       <div>
-        <p class="encabezado-antetitulo">Noviembre 2026 · 214 órdenes preventivas</p>
-        <h1>Órdenes verificadas</h1>
+        <p class="encabezado-antetitulo" id="subtitulo">&nbsp;</p>
+        <h1>Órdenes por verificar</h1>
       </div>
-      <button class="btn btn-linea" id="btnExportar" type="button">Exportar a Excel</button>
+      <div class="encabezado-acciones">
+        <button class="btn btn-linea" id="btnActualizar" type="button">Actualizar datos</button>
+        <button class="btn btn-linea" id="btnExportar" type="button">Exportar a Excel</button>
+      </div>
     </header>
+
+    <p class="mensaje aviso" id="avisoGuardado" hidden></p>
+    <p class="mensaje cargando" id="mensaje" role="status">Consultando los datos de SAP…</p>
 
     <!-- FILTROS -->
     <section class="tarjeta filtros" aria-label="Filtros">
       <div class="filtros-campos">
-        <div><label class="etiqueta" for="filtroMes">Mes</label><select class="campo" id="filtroMes"><option>Noviembre 2026</option></select></div>
-        <div><label class="etiqueta" for="filtroLinea">Línea</label><select class="campo" id="filtroLinea"><option>Todas las líneas</option></select></div>
-        <div><label class="etiqueta" for="filtroEstado">Estado de la orden</label><select class="campo" id="filtroEstado"><option>Todos</option></select></div>
-        <div><label class="etiqueta" for="filtroTiempo">Tiempo del trabajo</label><select class="campo" id="filtroTiempo"><option>Cualquier duración</option></select></div>
-        <div><label class="etiqueta" for="filtroCosto">Diferencia de costo</label><select class="campo" id="filtroCosto"><option>Todas</option></select></div>
+        <div><label class="etiqueta" for="filtroMes">Mes</label><select class="campo" id="filtroMes"></select></div>
+        <div><label class="etiqueta" for="filtroTipo">Tipo de mantenimiento</label><select class="campo" id="filtroTipo"><option value="preventivo">Preventivo</option><option value="autonomo">Autónomo</option><option value="">Todos</option></select></div>
+        <div><label class="etiqueta" for="filtroLinea">Línea o área</label><select class="campo" id="filtroLinea"></select></div>
+        <div><label class="etiqueta" for="filtroPuesto">Puesto de trabajo</label><select class="campo" id="filtroPuesto"></select></div>
+        <div><label class="etiqueta" for="filtroEstado">Estado de la orden</label><select class="campo" id="filtroEstado"></select></div>
+        <div><label class="etiqueta" for="filtroTiempo">Tiempo del trabajo</label><select class="campo" id="filtroTiempo"><option value="">Cualquier duración</option><option value="sin">Sin horas notificadas</option><option value="corta">Menos de 2 h</option><option value="media">De 2 a 8 h</option><option value="larga">Más de 8 h</option></select></div>
+        <div><label class="etiqueta" for="filtroCosto">Diferencia de costo</label><select class="campo" id="filtroCosto"><option value="">Todas</option><option value="igual">Sin diferencia</option><option value="registrado">IW39 mayor que el calculado</option><option value="calculado">Calculado mayor que IW39</option></select></div>
       </div>
       <div class="filtros-busqueda">
         <div class="buscador">
@@ -64,126 +71,50 @@
           <input class="campo" id="buscarOrden" type="search" aria-label="Buscar orden" placeholder="Buscar orden, equipo o ubicación técnica">
         </div>
         <fieldset class="segmentos">
-          <legend class="solo-lector">Resultado</legend>
-          <label><input type="radio" name="resultado" value="" checked><span>Todas</span></label>
-          <label><input type="radio" name="resultado" value="cumple"><span>Cumplen</span></label>
-          <label><input type="radio" name="resultado" value="no-cumple"><span>No cumplen</span></label>
+          <legend class="solo-lector">Revisión</legend>
+          <label><input type="radio" name="revision" value="" checked><span>Todas</span></label>
+          <label><input type="radio" name="revision" value="muestra"><span>En la muestra</span></label>
+          <label><input type="radio" name="revision" value="pendiente"><span>Pendientes</span></label>
+          <label><input type="radio" name="revision" value="revisada"><span>Revisadas</span></label>
         </fieldset>
         <button class="btn-texto" id="btnLimpiar" type="button">Limpiar filtros</button>
       </div>
+      <div class="muestra">
+        <label for="cantidadAzar">Marque órdenes en la tabla o elija al azar entre las filtradas:</label>
+        <input class="campo" id="cantidadAzar" type="number" min="1" max="500" value="10">
+        <button class="btn btn-linea" id="btnAzar" type="button" disabled>Agregar al azar</button>
+      </div>
     </section>
 
-    <!-- TOTALES -->
+    <!-- TOTALES DE LO FILTRADO -->
     <section class="rejilla rejilla-compacta cuatro" aria-label="Totales">
-      <article class="tarjeta kpi kpi-compacto"><p class="nombre">Horas de trabajo</p><p class="valor">1.284 h</p></article>
-      <article class="tarjeta kpi kpi-compacto"><p class="nombre">Costo registrado IW39</p><p class="valor">$ 9.842,10</p></article>
-      <article class="tarjeta kpi kpi-compacto"><p class="nombre">Costo calculado materiales</p><p class="valor">$ 8.915,40</p></article>
-      <article class="tarjeta kpi kpi-compacto"><p class="nombre">Diferencia</p><p class="valor">$ 926,70</p><p class="nota">IW39 incluye mano de obra y servicios</p></article>
+      <article class="tarjeta kpi kpi-compacto"><p class="nombre">Horas de trabajo</p><p class="valor" id="tHoras">—</p></article>
+      <article class="tarjeta kpi kpi-compacto"><p class="nombre">Costo real IW39</p><p class="valor" id="tRegistrado">—</p></article>
+      <article class="tarjeta kpi kpi-compacto"><p class="nombre">Costo calculado de materiales</p><p class="valor" id="tCalculado">—</p></article>
+      <article class="tarjeta kpi kpi-compacto"><p class="nombre">Diferencia</p><p class="valor" id="tDiferencia">—</p><p class="nota">IW39 incluye mano de obra y servicios</p></article>
     </section>
 
     <!-- TABLA -->
     <section class="tarjeta tabla-ordenes">
       <div class="tabla-scroll">
         <table class="tabla-fondo">
-          <thead><tr><th>Orden</th><th>Equipo · línea</th><th>Estado</th><th>Fecha plan</th><th>Ejecución</th><th class="num">Horas</th><th class="num">Costo IW39</th><th class="num">Costo<br>calculado</th><th>Planif.</th><th>Ejec.</th><th>Resultado</th></tr></thead>
-          <tbody id="tablaOrdenes">
-            <tr>
-              <td><a href="orden.html">800584043</a></td>
-              <td>Sopladora 01 - SIPA<small>SIPA 20 · E_MEC 01</small></td>
-              <td><span class="pildora estado">CTEC</span></td>
-              <td>14/12/2026</td>
-              <td>14/12/2026</td>
-              <td class="num">6,0</td>
-              <td class="num">43,99</td>
-              <td class="num">41,20<small>−2,79</small></td>
-              <td><span class="pildora medio">6 / 7</span></td>
-              <td><span class="pildora ok">5 / 5</span></td>
-              <td><span class="pildora bajo">No cumple</span><small>Sin instrucciones clave</small></td>
-            </tr>
-            <tr>
-              <td><a href="orden.html">800114951</a></td>
-              <td>Llenadora 01<small>KHS · E_MEC 04</small></td>
-              <td><span class="pildora estado">CTEC</span></td>
-              <td>30/11/2026</td>
-              <td>30/11/2026</td>
-              <td class="num">4,5</td>
-              <td class="num">391,36</td>
-              <td class="num">372,10<small>−19,26</small></td>
-              <td><span class="pildora ok">7 / 7</span></td>
-              <td><span class="pildora ok">5 / 5</span></td>
-              <td><span class="pildora ok">Cumple</span></td>
-            </tr>
-            <tr>
-              <td><a href="orden.html">800201377</a></td>
-              <td>Etiquetadora 02<small>Carballo · E_MEC 02</small></td>
-              <td><span class="pildora estado">NOTI</span></td>
-              <td>05/11/2026</td>
-              <td>06/11/2026</td>
-              <td class="num">3,0</td>
-              <td class="num">128,40</td>
-              <td class="num">128,40<small>0,00</small></td>
-              <td><span class="pildora ok">7 / 7</span></td>
-              <td><span class="pildora ok">5 / 5</span></td>
-              <td><span class="pildora ok">Cumple</span></td>
-            </tr>
-            <tr>
-              <td><a href="orden.html">800134453</a></td>
-              <td>Sistema de Instrumentación<small>Vapor · E_INS 01</small></td>
-              <td><span class="pildora estado">CTEC</span></td>
-              <td>03/11/2026</td>
-              <td>10/11/2026</td>
-              <td class="num">2,0</td>
-              <td class="num">28,19</td>
-              <td class="num">25,31<small>−2,88</small></td>
-              <td><span class="pildora ok">7 / 7</span></td>
-              <td><span class="pildora medio">4 / 5</span></td>
-              <td><span class="pildora bajo">No cumple</span><small>Fuera de tolerancia (+7 días)</small></td>
-            </tr>
-            <tr>
-              <td><a href="orden.html">800143032</a></td>
-              <td>Tapadora SIPA 01<small>SIPA 20 · E_MEC 03</small></td>
-              <td><span class="pildora estado">NOTI</span></td>
-              <td>12/11/2026</td>
-              <td>12/11/2026</td>
-              <td class="num">11,0</td>
-              <td class="num">0,00</td>
-              <td class="num">86,75<small class="bajo">+86,75</small></td>
-              <td><span class="pildora ok">7 / 7</span></td>
-              <td><span class="pildora medio">4 / 5</span></td>
-              <td><span class="pildora bajo">No cumple</span><small>Notificada 4 días después</small></td>
-            </tr>
-            <tr>
-              <td><a href="orden.html">800209554</a></td>
-              <td>Lavadora de botellas<small>Carballo · E_MEC 05</small></td>
-              <td><span class="pildora estado">LIB.</span></td>
-              <td>27/11/2026</td>
-              <td>—</td>
-              <td class="num">—</td>
-              <td class="num">0,00</td>
-              <td class="num">0,00<small>0,00</small></td>
-              <td><span class="pildora ok">7 / 7</span></td>
-              <td><span class="pildora bajo">0 / 5</span></td>
-              <td><span class="pildora bajo">No cumple</span><small>Sin ejecutar</small></td>
-            </tr>
-            <tr>
-              <td><a href="orden.html">800190217</a></td>
-              <td>Llenadora 01<small>KHS · E_MEC 04</small></td>
-              <td><span class="pildora estado">CTEC</span></td>
-              <td>25/11/2026</td>
-              <td>25/11/2026</td>
-              <td class="num">5,5</td>
-              <td class="num">12,60</td>
-              <td class="num">12,60<small>0,00</small></td>
-              <td><span class="pildora medio">6 / 7</span></td>
-              <td><span class="pildora medio">4 / 5</span></td>
-              <td><span class="pildora bajo">No cumple</span><small>Solo insumos básicos</small></td>
-            </tr>
-          </tbody>
+          <thead><tr><th>Muestra</th><th>Orden</th><th>Equipo · línea</th><th>Estado</th><th>Fecha plan</th><th class="num">Horas</th><th class="num">Costo IW39</th><th class="num">Costo<br>calculado</th><th>SAP sugiere</th><th>Revisión</th></tr></thead>
+          <tbody id="tablaOrdenes"></tbody>
         </table>
       </div>
     </section>
-    <div class="tabla-pie"><span>Mostrando 7 de 214 órdenes</span><span>Costo calculado = cantidad neta MB51 (261 − 262) × precio MM60 ÷ cantidad base.</span></div>
+    <div class="tabla-pie">
+      <span id="conteo"></span>
+      <div class="paginas"><button class="btn btn-archivo" id="btnAnterior" type="button" disabled>Anterior</button><button class="btn btn-archivo" id="btnSiguiente" type="button" disabled>Siguiente</button></div>
+      <span>Costo calculado = cantidad neta MB51 (261 − 262) × precio MM60 ÷ cantidad base.</span>
+    </div>
   </main>
 </div>
+
+<script src="../../Scripts/wcmPreventivo/calculos.js"></script>
+<script src="../../Scripts/wcmPreventivo/datos.js"></script>
+<script src="../../Scripts/wcmPreventivo/almacen.js"></script>
+<script src="../../Scripts/wcmPreventivo/comun.js"></script>
+<script src="../../Scripts/wcmPreventivo/ordenes.js"></script>
 </body>
 </html>

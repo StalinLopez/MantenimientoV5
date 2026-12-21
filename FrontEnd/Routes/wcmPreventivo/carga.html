@@ -3,13 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Carga de datos | WCM Preventivo</title>
+<title>Fuentes y parámetros | WCM Preventivo</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
 <link rel="stylesheet" href="../styles/wcmPreventivo/styles.css">
 </head>
 <body>
-<!-- MAQUETA: los datos son de ejemplo y los controles aún no tienen funcionalidad -->
 <div class="app-shell">
 
   <aside class="sidebar">
@@ -29,78 +28,100 @@
       <div class="nav-grupo">
         <a class="nav-item" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a5 5 0 1 0 0 10 5 5 0 0 0 0-10M9 12l-1 9 4-2 4 2-1-9"/></svg>WCM Preventivo<span class="nav-nuevo">Nuevo</span></a>
         <a class="nav-sub" href="index.html">Resumen</a>
-        <a class="nav-sub" href="ordenes.html">Órdenes verificadas</a>
-        <a class="nav-sub active" href="carga.html" aria-current="page">Carga de datos</a>
+        <a class="nav-sub" href="ordenes.html">Órdenes por verificar</a>
+        <a class="nav-sub active" href="carga.html" aria-current="page">Fuentes y parámetros</a>
       </div>
     </nav>
 
     <div class="sidebar-estado">
-      <span>Última actualización SAP</span>
-      <strong id="lastUpdate">17/12/2026 18:00</strong>
+      <span>Última carga de IW47</span>
+      <strong id="lastUpdate">—</strong>
     </div>
   </aside>
 
   <main class="contenido">
     <header class="encabezado">
       <div>
-        <p class="encabezado-antetitulo">Cada carga reemplaza los datos anteriores de esa transacción</p>
-        <h1>Carga de datos y parámetros</h1>
+        <p class="encabezado-antetitulo">De dónde salen los datos y con qué reglas se revisan</p>
+        <h1>Fuentes y parámetros</h1>
       </div>
-      <button class="btn" id="btnRecalcular" type="button">Recalcular cumplimiento</button>
+      <div class="encabezado-acciones">
+        <button class="btn btn-linea" id="btnActualizar" type="button">Actualizar datos</button>
+        <button class="btn" id="btnGuardar" type="button" disabled>Guardar parámetros</button>
+      </div>
     </header>
 
+    <p class="mensaje aviso" id="avisoGuardado" hidden></p>
+    <p class="mensaje cargando" id="mensaje" role="status">Consultando los datos de SAP…</p>
+
     <div class="carga">
-      <!-- EXPORTES -->
-      <section class="tarjeta">
-        <div class="tarjeta-titulo"><h2>Exportes de SAP</h2></div>
-        <div class="tabla-scroll">
-          <table class="tabla-fondo">
-            <thead><tr><th>Transacción</th><th>Contenido</th><th>Última carga</th><th class="num">Filas</th><th>Estado</th><th>Archivo</th></tr></thead>
-            <tbody id="tablaCargas">
-              <tr><td class="fuerte">IW39</td><td>Órdenes</td><td>17/12 18:00</td><td class="num">32.830</td><td><span class="pildora ok">Cargado</span></td><td><button class="btn btn-archivo" type="button" aria-label="Reemplazar IW39: Órdenes">Reemplazar</button></td></tr>
-              <tr><td class="fuerte">IW47</td><td>Notificaciones</td><td>17/12 18:00</td><td class="num">112.034</td><td><span class="pildora ok">Cargado</span></td><td><button class="btn btn-archivo" type="button" aria-label="Reemplazar IW47: Notificaciones">Reemplazar</button></td></tr>
-              <tr><td class="fuerte">MB51</td><td>Consumo de materiales 261/262</td><td>17/12 18:00</td><td class="num">4.351</td><td><span class="pildora ok">Cargado</span></td><td><button class="btn btn-archivo" type="button" aria-label="Reemplazar MB51: Consumo de materiales 261/262">Reemplazar</button></td></tr>
-              <tr><td class="fuerte">MM60</td><td>Precios de materiales</td><td>—</td><td class="num">—</td><td><span class="pildora medio">Pendiente</span></td><td><button class="btn btn-archivo" type="button" aria-label="Subir Excel MM60: Precios de materiales">Subir Excel</button></td></tr>
-              <tr><td class="fuerte">IP24 / IP18</td><td>Planes y llamadas</td><td>—</td><td class="num">—</td><td><span class="pildora medio">Pendiente</span></td><td><button class="btn btn-archivo" type="button" aria-label="Subir Excel IP24 / IP18: Planes y llamadas">Subir Excel</button></td></tr>
-              <tr><td class="fuerte">IP16</td><td>Frecuencia de planes</td><td>—</td><td class="num">—</td><td><span class="pildora medio">Pendiente</span></td><td><button class="btn btn-archivo" type="button" aria-label="Subir Excel IP16: Frecuencia de planes">Subir Excel</button></td></tr>
-              <tr><td class="fuerte">IA09</td><td>Hojas de ruta: operaciones</td><td>—</td><td class="num">—</td><td><span class="pildora medio">Pendiente</span></td><td><button class="btn btn-archivo" type="button" aria-label="Subir Excel IA09: Hojas de ruta: operaciones">Subir Excel</button></td></tr>
-              <tr><td class="fuerte">IA09</td><td>Hojas de ruta: componentes</td><td>—</td><td class="num">—</td><td><span class="pildora medio">Pendiente</span></td><td><button class="btn btn-archivo" type="button" aria-label="Subir Excel IA09: Hojas de ruta: componentes">Subir Excel</button></td></tr>
-              <tr><td class="fuerte">MB25</td><td>Reservas por orden</td><td>—</td><td class="num">—</td><td><span class="pildora medio">Pendiente</span></td><td><button class="btn btn-archivo" type="button" aria-label="Subir Excel MB25: Reservas por orden">Subir Excel</button></td></tr>
-              <tr><td class="fuerte">IW28</td><td>Avisos y paro de equipo</td><td>—</td><td class="num">—</td><td><span class="pildora medio">Pendiente</span></td><td><button class="btn btn-archivo" type="button" aria-label="Subir Excel IW28: Avisos y paro de equipo">Subir Excel</button></td></tr>
-            </tbody>
-          </table>
-        </div>
-        <p class="nota">La app revisa que cada archivo tenga las columnas esperadas antes de reemplazar los datos.</p>
-      </section>
+      <div class="columna">
+        <!-- FUENTES -->
+        <section class="tarjeta">
+          <div class="tarjeta-titulo"><h2>Datos de SAP</h2></div>
+          <div class="tabla-scroll">
+            <table class="tabla-fondo">
+              <thead><tr><th>Transacción</th><th>Contenido</th><th>Última carga</th><th class="num">Filas</th><th>Estado</th></tr></thead>
+              <tbody id="tablaFuentes"></tbody>
+            </table>
+          </div>
+          <p class="nota">Los datos se cargan con los procesos de actualización de SAP. En esta página no se suben archivos.</p>
+        </section>
+
+        <!-- LO QUE NO LLEGA DE SAP -->
+        <section class="tarjeta">
+          <h2>Lo que se debe comprobar a mano</h2>
+          <ul class="lista-simple">
+            <li><strong>IA03:</strong> repuestos, horas, paro e instrucciones de cada operación. IA09 solo trae el nombre de la hoja de ruta.</li>
+            <li><strong>MB25:</strong> reservas de la orden. MB51 solo muestra lo que ya salió del almacén.</li>
+            <li><strong>CAPEX:</strong> medida de inversión de los repuestos comprados por contingencia.</li>
+          </ul>
+        </section>
+
+        <!-- LINEAS CRITICAS -->
+        <section class="tarjeta">
+          <h2>Líneas y áreas críticas</h2>
+          <p class="nota">Si no marca ninguna, se muestran todas.</p>
+          <div class="lista-lineas" id="listaLineas"></div>
+        </section>
+      </div>
 
       <div class="columna">
-        <!-- PARÁMETROS -->
+        <!-- PARAMETROS -->
         <section class="tarjeta">
-          <div class="tarjeta-titulo"><h2>Parámetros acordados con el staff</h2></div>
+          <div class="tarjeta-titulo"><h2>Acordado con el staff</h2></div>
           <div class="parametros">
-            <div><label class="etiqueta" for="tolerancia">Tolerancia de fecha de ejecución (± días)</label><input class="campo" id="tolerancia" inputmode="numeric" value="3"></div>
-            <div><label class="etiqueta" for="limiteNotificar">Límite para notificar después del fin (horas)</label><input class="campo" id="limiteNotificar" inputmode="numeric" value="48"></div>
-            <div><label class="etiqueta" for="claseOrden">Clase de orden preventiva</label><input class="campo" id="claseOrden" value="Órdenes con plan de mantenimiento"></div>
+            <div><label class="etiqueta" for="tolerancia">Tolerancia de la fecha de ejecución (± días)</label><input class="campo" id="tolerancia" inputmode="numeric" maxlength="2"></div>
+            <div><label class="etiqueta" for="limiteNotificar">Límite para notificar después de terminar (días)</label><input class="campo" id="limiteNotificar" inputmode="numeric" maxlength="2"></div>
           </div>
         </section>
 
-        <!-- INSUMOS BÁSICOS -->
+        <!-- INSUMOS BASICOS -->
         <section class="tarjeta">
           <h2>Insumos básicos</h2>
-          <p class="nota">Grupos de artículos que no cuentan como repuesto específico</p>
-          <div class="grupos" id="gruposInsumos">
-            <span>[GRUPO LUBRICANTES]<button type="button" aria-label="Quitar grupo lubricantes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></span>
-            <span>[GRUPO LIMPIEZA]<button type="button" aria-label="Quitar grupo limpieza"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></span>
-            <span>[GRUPO ADHESIVOS]<button type="button" aria-label="Quitar grupo adhesivos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></span>
-          </div>
+          <p class="nota">No cuentan como repuesto: trapos, lubricantes y limpieza.</p>
+          <h3 class="etiqueta separada">Por grupo de artículos de MM60</h3>
+          <div class="grupos" id="listaGrupos"></div>
           <div class="agregar">
-            <input class="campo" id="nuevoGrupo" aria-label="Grupo de artículos" placeholder="Ej.: MGR053">
+            <input class="campo" id="nuevoGrupo" aria-label="Grupo de artículos" maxlength="100" placeholder="Ej.: MGR053">
             <button class="btn btn-linea" id="btnAgregarGrupo" type="button">Agregar</button>
+          </div>
+          <h3 class="etiqueta separada">Por la palabra con que empieza el material</h3>
+          <div class="grupos" id="listaPalabras"></div>
+          <div class="agregar">
+            <input class="campo" id="nuevaPalabra" aria-label="Palabra" maxlength="100" placeholder="Ej.: LIJA">
+            <button class="btn btn-linea" id="btnAgregarPalabra" type="button">Agregar</button>
           </div>
         </section>
       </div>
     </div>
   </main>
 </div>
+
+<script src="../../Scripts/wcmPreventivo/calculos.js"></script>
+<script src="../../Scripts/wcmPreventivo/datos.js"></script>
+<script src="../../Scripts/wcmPreventivo/almacen.js"></script>
+<script src="../../Scripts/wcmPreventivo/comun.js"></script>
+<script src="../../Scripts/wcmPreventivo/carga.js"></script>
 </body>
 </html>
