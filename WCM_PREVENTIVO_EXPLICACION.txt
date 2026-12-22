@@ -71,8 +71,8 @@ abran rápido. "Actualizar datos" las vuelve a pedir.
 
 Qué órdenes entran en el mes:
   - Las que tienen plan de mantenimiento y fecha planificada en ese mes.
-  - Las de actividad PM 100, 101 y 102 se tratan como mantenimiento autónomo,
-    igual que en el Dashboard SAP. No se cuentan como preventivas, pero se
+  - Las de actividad PM 100, 101 y 102 se tratan como mantenimiento autónomo.
+    No se cuentan como preventivas, pero se
     pueden ver con el filtro "Tipo de mantenimiento".
 
 

@@ -24,12 +24,6 @@
       icono: 'M6 9a6 6 0 0 1 12 0c0 6 2 8 2 8H4s2-2 2-8M10 21h4' },
     { id: 'ordenes', texto: 'Control Órdenes', ruta: 'Routes/ordenes/index.html',
       icono: 'M15 5a4 4 0 0 0-4 5l-7 7 3 3 7-7a4 4 0 0 0 5-5l-3 2-2-2z' },
-    { id: 'plan', texto: 'Plan de Mantenimiento', ruta: 'Routes/planMantenimiento/index.html',
-      icono: 'M4 5h16v16H4zM4 10h16M8 2v5M16 2v5' },
-    { id: 'cumplimiento', texto: 'Cumplimiento del Plan', ruta: 'Routes/dashboardCumplimiento/cumplimiento.html',
-      icono: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M8 12l3 3 5-6' },
-    { id: 'dashboard', texto: 'Dashboard SAP', ruta: 'Routes/dashboardSap/index.html',
-      icono: 'M2 21h20M6 21v-8M12 21V4M18 21V10' },
     { id: 'wcm', texto: 'WCM Preventivo', ruta: 'Routes/wcmPreventivo/index.html',
       icono: 'M12 3a5 5 0 1 0 0 10 5 5 0 0 0 0-10M9 12l-1 9 4-2 4 2-1-9',
       paginas: [

@@ -35,7 +35,7 @@ const PESO_CRITERIO = 20;
 const PUNTAJE_MAXIMO = 3;
 const MINIMO_CUMPLIMIENTO = 0.8;
 
-// Clases de actividad PM autonomas (igual que en Dashboard SAP)
+// Clases de actividad PM autonomas
 const ACTIVIDADES_AUTONOMAS = ['100', '101', '102'];
 
 // Palabras que por si solas no describen el trabajo realizado
