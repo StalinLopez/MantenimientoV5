@@ -7,37 +7,18 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
 <link rel="stylesheet" href="../styles/wcmPreventivo/styles.css">
+<link rel="stylesheet" href="../styles/comun/menu.css">
 </head>
 <body>
-<div class="app-shell">
-
-  <aside class="sidebar">
-    <div class="brand">
-      <img class="brand-logo" src="../../assets/portada/tesalia-cbc-logo-blanco.png" alt="Tesalia CBC">
-      <div class="brand-franja"></div>
-      <span class="brand-title">CONTROL AVISOS</span>
-      <span class="brand-subtitle">SAP · Ingeniería</span>
-    </div>
-
-    <nav class="portal-module-nav" aria-label="Módulos del portal">
-      <a class="nav-item" href="../Login/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v11h14V10"/></svg>Inicio</a>
-      <a class="nav-item" href="../avisos/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2 8 2 8H4s2-2 2-8M10 21h4"/></svg>Control Avisos</a>
-      <a class="nav-item" href="../ordenes/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5a4 4 0 0 0-4 5l-7 7 3 3 7-7a4 4 0 0 0 5-5l-3 2-2-2z"/></svg>Control Órdenes</a>
-      <a class="nav-item" href="../planMantenimiento/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v16H4zM4 10h16M8 2v5M16 2v5"/></svg>Plan de Mantenimiento</a>
-      <a class="nav-item" href="../dashboardSap/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 21h20M6 21v-8M12 21V4M18 21V10"/></svg>Dashboard SAP</a>
-      <div class="nav-grupo">
-        <a class="nav-item" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a5 5 0 1 0 0 10 5 5 0 0 0 0-10M9 12l-1 9 4-2 4 2-1-9"/></svg>WCM Preventivo<span class="nav-nuevo">Nuevo</span></a>
-        <a class="nav-sub" href="index.html">Resumen</a>
-        <a class="nav-sub active" href="ordenes.html" aria-current="page">Órdenes por verificar</a>
-        <a class="nav-sub" href="carga.html">Fuentes y parámetros</a>
-      </div>
-    </nav>
-
-    <div class="sidebar-estado">
+<aside class="menu-portal" id="menuPortal" data-activo="wcm-ordenes">
+  <div class="sidebar-estado">
       <span>Última carga de IW47</span>
       <strong id="lastUpdate">—</strong>
-    </div>
-  </aside>
+  </div>
+</aside>
+<script src="../../Scripts/comun/menu.js"></script>
+
+<div class="app-shell">
 
   <main class="contenido">
     <a class="volver" href="ordenes.html">← Volver a órdenes</a>

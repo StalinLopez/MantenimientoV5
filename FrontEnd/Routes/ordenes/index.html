@@ -9,33 +9,14 @@
 
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.9"></script>
     <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+    <link rel="stylesheet" href="../styles/comun/menu.css">
 </head>
 <body>
 
     <!-- =========================
          SIDEBAR
     ========================== -->
-    <aside class="sidebar">
-
-        <div class="brand">
-            <div class="brand-mark">
-                <div class="brand-mini">tesalia</div>
-                <div class="brand-cbc">cbc</div>
-            </div>
-
-            <div class="brand-copy">
-                <div class="brand-title">CONTROL ÓRDENES</div>
-                <div class="brand-subtitle">SAP · Ingeniería</div>
-            </div>
-        </div>
-
-        <nav class="side-nav">
-                <a href="../Login/"><span class="nav-icon">♟</span>Inicio</a>
-      <a href="../avisos/"><span class="nav-icon">♟</span>Control Avisos</a>
-    <a href="../ordenes/"><span class="nav-icon">⚒</span>Control Órdenes</a>
-    <a href="../planMantenimiento/"><span class="nav-icon">▤</span>Plan de Mantenimiento</a>
-    <a href="../dashboardSap/"><span class="nav-icon">▥</span>Dashboard SAP</a>
-        </nav>
+    <aside class="menu-portal" id="menuPortal" data-activo="ordenes">
 
         <div class="side-separator"></div>
 
@@ -100,6 +81,7 @@
         <div id="statusMapa" class="source-status">Cruce: verificando...</div>
 
     </aside>
+    <script src="../../Scripts/comun/menu.js"></script>
 
 
     <!-- =========================
