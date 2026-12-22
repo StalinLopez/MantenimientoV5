@@ -50,45 +50,8 @@ svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; 
 .app-shell { display: flex; min-height: 100vh; }
 .contenido { flex: 1; min-width: 0; padding: 28px 32px 40px; }
 
-/* ---------- Menú lateral ---------- */
-.sidebar {
-  display: flex; flex-direction: column;
-  flex: 0 0 240px; position: sticky; top: 0; height: 100vh;
-  padding: 28px 14px 22px; overflow-y: auto;
-  background: #435867; color: #fff;
-}
-.brand { padding: 0 6px 18px; border-bottom: 1px solid #647785; }
-.brand-logo { display: block; width: 172px; height: auto; }
-.brand-franja {
-  height: 4px; margin: 14px 0 20px; border-radius: 2px;
-  background: linear-gradient(90deg, #7d3f98 0 20%, #f58220 0 40%, #6fb143 0 60%, #1c9ad6 0 80%, #f6c40e 0);
-}
-.brand-title { display: block; font: 700 17px/1.2 var(--titulos); }
-.brand-subtitle { font-size: 12.5px; color: #d5dde3; }
-
-.portal-module-nav { display: flex; flex-direction: column; gap: 8px; margin: 18px 0; }
-.portal-module-nav a { color: #fff; text-decoration: none; }
-.nav-item {
-  display: flex; align-items: center; gap: 10px;
-  min-height: 40px; padding: 2px 14px; border-radius: 8px;
-  background: #566a77; font-weight: 600; line-height: 1.2;
-}
-.nav-item svg { flex: none; width: 16px; height: 16px; }
-.nav-item:hover { background: #627684; }
-.nav-grupo { display: flex; flex-direction: column; gap: 4px; padding: 6px; border-radius: 8px; background: #374a56; }
-.nav-grupo .nav-item, .nav-grupo .nav-item:hover { background: var(--azul); }
-.nav-nuevo {
-  margin-left: auto; padding: 2px 6px; border-radius: 4px;
-  background: var(--amarillo); color: #2c2500; font-size: 11.5px;
-}
-.nav-sub { display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 12px; border-radius: 6px; }
-.portal-module-nav .nav-sub { color: #d5dde3; }
-.nav-sub::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: #8b99a3; }
-.nav-sub:hover { background: #465a67; }
-.portal-module-nav .nav-sub.active { background: #566772; color: #fff; font-weight: 600; }
-.nav-sub.active::before { background: var(--amarillo); }
-
-.sidebar-estado { margin-top: auto; padding: 10px 12px; border-radius: 8px; background: #374a56; font-size: 13px; }
+/* ---------- Última carga, debajo del menú ---------- */
+.sidebar-estado { margin-top: auto; padding: 10px 12px; border-radius: 8px; background: #ffffff12; font-size: 13px; }
 .sidebar-estado span::before {
   content: ''; display: inline-block; width: 8px; height: 8px;
   margin-right: 6px; border-radius: 50%; background: #6fb143;
@@ -314,7 +277,6 @@ html { scroll-padding-bottom: 90px; }   /* que la barra de guardar no tape el ca
 }
 @media (max-width: 800px) {
   .app-shell { flex-direction: column; }
-  .sidebar { position: static; flex: none; height: auto; }
   .contenido { width: 100%; padding: 20px 16px; }
 }
 @media (max-width: 560px) {

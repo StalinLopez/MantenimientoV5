@@ -10,12 +10,7 @@
 <style>
 :root{--nav:#061d38;--nav2:#092d53;--blue:#0675e8;--text:#102945;--muted:#64748b;--bg:#f1f6fb;--border:#e0e9f2}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--text);font-family:'Segoe UI',Arial,sans-serif}a{color:inherit}
-.sidebar{width:244px;position:fixed;inset:0 auto 0 0;background:linear-gradient(170deg,var(--nav),var(--nav2) 66%,#03182f);color:#fff;padding:24px 12px;display:flex;flex-direction:column;z-index:10;box-shadow:3px 0 24px #06254712}
-.sidebar-logo{background:#fff;border-radius:12px;padding:8px 12px;margin:0 8px 24px;display:flex;justify-content:center}.sidebar-logo img{width:100%;height:50px;object-fit:contain}
-.brand{padding:0 14px 22px;border-bottom:1px solid #ffffff25}.brand strong{display:block;font-size:17px;line-height:1.3;letter-spacing:.4px}.brand span{display:block;color:#b4c9df;font-size:12px;margin-top:8px}
-.nav{display:grid;gap:6px;margin-top:22px}.nav a{display:flex;align-items:center;gap:12px;padding:13px 14px;border-radius:9px;text-decoration:none;font-size:13px;font-weight:600;color:#e3effb;transition:background .15s,transform .15s}.nav a:hover{background:#ffffff1b;transform:translateX(2px)}.nav a.active{background:linear-gradient(90deg,#006ce2,#198cff);color:#fff;box-shadow:0 4px 15px #0002}.nav-icon{width:22px;text-align:center;font-size:18px}
-.future{margin:24px 12px 9px;border-top:1px solid #ffffff35;padding-top:20px;font-size:11px;font-weight:800;letter-spacing:1.5px;color:#a4bad2}.soon{padding:10px 15px;color:#a9bfd5;font-size:12px}.slogan{margin-top:auto;padding:28px 14px 6px;font-size:11px;letter-spacing:1.4px;line-height:1.65;font-weight:700;color:#a9c5e0}
-.main{margin-left:244px;min-width:0}.hero{position:relative;overflow:hidden;min-height:300px;display:flex;align-items:center;background:#fff}
+.main{min-width:0}.hero{position:relative;overflow:hidden;min-height:300px;display:flex;align-items:center;background:#fff}
 .hero::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#fff 0%,#fff 30%,#ffffffed 41%,#ffffff45 66%,#ffffff00 100%);z-index:1}.hero-photo{position:absolute;right:0;top:0;height:100%;width:66%;object-fit:cover;object-position:center 43%}.hero-content{position:relative;z-index:2;padding:34px 38px 47px;width:min(72%,780px)}.hero-logo{width:245px;max-width:70%;height:63px;object-fit:contain;object-position:left center;mix-blend-mode:multiply}.tagline{font-size:10px;font-weight:800;letter-spacing:2.4px;margin:8px 0 13px;color:#1c4b7a}.hero h1{font-size:clamp(27px,3.1vw,42px);line-height:1.12;margin:0 0 12px;font-weight:800;letter-spacing:-.7px}.hero h1 em{font-style:normal;color:#0075eb}.hero p{max-width:540px;margin:0;font-size:15px;line-height:1.6;color:#3b536d}.hero-tags{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px;font-size:11px;font-weight:700;color:#174f7d}.hero-tags span:not(:last-child){border-right:1px solid #a9c3d9;padding-right:12px}
 .hero::after{content:"";position:absolute;z-index:3;bottom:-1px;left:0;right:0;height:30px;background:var(--bg);clip-path:polygon(0 75%,16% 98%,38% 75%,62% 96%,80% 67%,100% 85%,100% 100%,0 100%)}
 .content{padding:16px 30px 30px;max-width:1700px;margin:auto}.section-heading{display:flex;align-items:center;gap:15px;margin:0 0 17px}.heading-icon{display:grid;place-items:center;width:43px;height:43px;background:#e2efff;color:#0876e9;border-radius:12px;font-size:23px;font-weight:900}.section-heading h2{margin:0 0 4px;font-size:23px}.section-heading p{margin:0;font-size:13px;color:var(--muted)}
@@ -23,8 +18,8 @@
 .card::after{content:"";position:absolute;right:-5%;top:0;width:44%;height:100%;background:linear-gradient(90deg,#fff,rgba(255,255,255,.56)),var(--decor);opacity:.42;pointer-events:none}.card--avisos{--decor:radial-gradient(circle at 70% 65%,#0c86ed 0%,transparent 62%)}.card--seguimiento{--decor:radial-gradient(circle at 65% 45%,#b8eaf2 0%,transparent 65%)}.card--ot{--decor:repeating-linear-gradient(140deg,#d0dfe9 0 7px,#fff 7px 20px)}.card--planilla{--decor:repeating-linear-gradient(0deg,#e6dcfb 0 2px,#fff 2px 26px)}.card--plan{--decor:linear-gradient(140deg,#ffe7bd,#fff)}.card--sap{--decor:repeating-linear-gradient(90deg,#c2dafa 0 22px,#fff 22px 37px)}
 .next{margin-top:16px;background:#fff;border:1px solid #d8e6f5;border-radius:11px;padding:13px 17px;color:#5b7188;font-size:12px}.next strong{color:#183b5d}
 @media(min-width:1550px){.card{min-height:225px}.card-inner{padding:22px 26px}.content{padding:22px 36px 34px}}
-@media(max-width:1120px){.sidebar{width:205px}.main{margin-left:205px}.hero-content{width:85%}.content{padding:16px}.card p,.features,.open{margin-left:0}.card-header{align-items:flex-start}.card h3{padding-top:8px}}
-@media(max-width:780px){.sidebar{position:relative;width:100%;padding:13px}.sidebar-logo{width:190px;margin:0 0 10px}.brand{padding:4px 10px 10px}.nav{display:flex;overflow-x:auto;margin-top:10px;padding-bottom:6px}.nav a{white-space:nowrap;padding:10px}.future,.soon,.slogan{display:none}.main{margin:0}.hero{min-height:280px}.hero-content{padding:24px 20px 45px;width:100%}.hero::before{background:linear-gradient(90deg,#fffffff5,#ffffffc9 70%,#ffffff80)}.hero-photo{width:100%}.hero h1{font-size:30px}.hero-logo{width:185px;height:48px}.hero p{font-size:13px}.cards{grid-template-columns:1fr}.card--sap{grid-column:auto}.card--sap .features{display:block}.section-heading h2{font-size:20px}}
+@media(max-width:1120px){.hero-content{width:85%}.content{padding:16px}.card p,.features,.open{margin-left:0}.card-header{align-items:flex-start}.card h3{padding-top:8px}}
+@media(max-width:780px){.hero{min-height:280px}.hero-content{padding:24px 20px 45px;width:100%}.hero::before{background:linear-gradient(90deg,#fffffff5,#ffffffc9 70%,#ffffff80)}.hero-photo{width:100%}.hero h1{font-size:30px}.hero-logo{width:185px;height:48px}.hero p{font-size:13px}.cards{grid-template-columns:1fr}.card--sap{grid-column:auto}.card--sap .features{display:block}.section-heading h2{font-size:20px}}
 @media(max-width:420px){.hero-tags{gap:6px;font-size:10px}.hero-tags span:not(:last-child){padding-right:6px}.card-inner{padding:16px}.card p{font-size:12px}.features{font-size:11px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 
@@ -61,13 +56,14 @@
 @media(max-width:1120px){.card--informance .card-inner{max-width:100%}.card--informance .features{margin-left:0}}
 @media(max-width:780px){.card--informance{grid-column:auto}.card--informance .features{grid-template-columns:1fr}.card--informance .card-inner{max-width:100%}}
 </style>
+<link rel="stylesheet" href="../styles/comun/menu.css">
 </head>
 <body>
 
 <!-- Introducción animada: aparece una vez por pestaña/sesión -->
 <div id="introPortal" class="intro-overlay is-hidden" role="dialog" aria-modal="true" aria-label="Bienvenida al Portal de Mantenimiento 4.0" hidden>
   <div class="intro-inner">
-    <img class="intro-logo" src="./assets/portada/tesalia-cbc-logo.png" alt="Tesalia CBC">
+    <img class="intro-logo" src="../../assets/portada/tesalia-cbc-logo.png" alt="Tesalia CBC">
     <div class="intro-eyebrow">INGENIERÍA · MACHACHI</div>
     <h2 class="intro-title">PORTAL DE<br><span>MANTENIMIENTO 4.0</span></h2>
     <p class="intro-subtitle">Ingeniería · Tecnología · Confiabilidad</p>
@@ -106,18 +102,8 @@
 </script>
 
 <div class="shell">
-<aside class="sidebar" aria-label="Navegación principal">
-  <div class="sidebar-logo"><img src="./assets/portada/tesalia-cbc-logo.png" alt="Tesalia CBC"></div>
-  <div class="brand"><strong>PORTAL DE<br>MANTENIMIENTO</strong><span>SAP · Ingeniería</span></div>
-  <nav class="nav" aria-label="Módulos del portal">
-    <a href="../Login/"><span class="nav-icon">♟</span>Inicio</a>
-    <a href="../avisos/"><span class="nav-icon">♟</span>Control Avisos</a>
-    <a href="../ordenes/"><span class="nav-icon">⚒</span>Control Órdenes</a>
-            <a href="../planMantenimiento/"><span class="nav-icon">⚒</span>Plan Mantenimiento</a>
-    <a href="../pendientes/"><span class="nav-icon">⚒</span>Pendientes</a>
-
-  </nav>
-</aside>
+<aside class="menu-portal" id="menuPortal" data-activo="inicio"></aside>
+<script src="../../Scripts/comun/menu.js"></script>
 <main class="main">
   <header class="hero">
     <img class="hero-photo" src="../../assets/portada/planta-machachi.jpg">
