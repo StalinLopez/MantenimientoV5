@@ -23,6 +23,11 @@
 @media(max-width:420px){.hero-tags{gap:6px;font-size:10px}.hero-tags span:not(:last-child){padding-right:6px}.card-inner{padding:16px}.card p{font-size:12px}.features{font-size:11px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 
+/* Tarjetas de WCM Preventivo y Pendientes */
+.card--wcm{--accent:#6b3fa0;--tint:#efe6fa;--decor:radial-gradient(circle at 70% 60%,#cdb3ee 0%,transparent 62%)}
+.card--wcm .icon{font-size:17px}
+.card--pendientes{--accent:#c2560a;--tint:#fff0d9;--decor:linear-gradient(140deg,#ffe7bd,#fff)}
+
 /* Introducción Portal de Mantenimiento 4.0 */
 .intro-overlay{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;overflow:hidden;background:radial-gradient(ellipse at 78% 20%,#13599a 0%,#092b51 38%,#031427 82%);color:#fff;transition:opacity .65s ease,visibility .65s ease}
 .intro-overlay.is-hidden{opacity:0;visibility:hidden;pointer-events:none}
@@ -289,6 +294,90 @@
 
 =========================================== -->
 
+
+
+<!-- ==========================================
+     5. WCM PREVENTIVO
+=========================================== -->
+
+<article class="card card--wcm">
+
+    <div class="card-inner">
+
+        <div class="card-header">
+
+            <div class="icon">WCM</div>
+
+            <h3>WCM Preventivo</h3>
+
+        </div>
+
+        <p>
+            Revisión mensual del checklist de mantenimiento
+            preventivo a partir de una muestra de órdenes.
+        </p>
+
+        <ul class="features">
+
+            <li>Muestra de órdenes del mes</li>
+
+            <li>Datos de SAP por característica</li>
+
+            <li>Fotos, PDA y acciones de mejora</li>
+
+            <li>Puntaje y reporte del mes</li>
+
+        </ul>
+
+        <a class="open" href="../wcmPreventivo/">
+            Abrir WCM Preventivo →
+        </a>
+
+    </div>
+
+</article>
+
+
+<!-- ==========================================
+     6. PENDIENTES
+=========================================== -->
+
+<article class="card card--pendientes">
+
+    <div class="card-inner">
+
+        <div class="card-header">
+
+            <div class="icon">P</div>
+
+            <h3>Gestión de Pendientes</h3>
+
+        </div>
+
+        <p>
+            Registro y seguimiento de los trabajos pendientes
+            de cada área, con su prioridad y costo.
+        </p>
+
+        <ul class="features">
+
+            <li>Registro de nuevos pendientes</li>
+
+            <li>Estado y prioridad</li>
+
+            <li>Costo aproximado</li>
+
+            <li>Exportación a CSV</li>
+
+        </ul>
+
+        <a class="open" href="../pendientes/">
+            Abrir Pendientes →
+        </a>
+
+    </div>
+
+</article>
 
 
 <!-- ==========================================
