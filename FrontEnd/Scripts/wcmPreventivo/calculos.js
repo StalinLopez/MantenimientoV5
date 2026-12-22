@@ -7,7 +7,7 @@
 // Mismas claves que CRITERIOS en Backend/wcmPreventivo/getRevisiones.py
 // na: true = la persona puede marcar "No aplica"
 const CRITERIOS = [
-  { id: 'repuestos',     fase: 'Planificación', nombre: 'Repuestos y materiales por actividad', fuente: 'IA03', na: true },
+  { id: 'repuestos',     fase: 'Planificación', nombre: 'Repuestos y materiales por actividad', fuente: 'IA03 · MB51', na: true },
   { id: 'frecuencia',    fase: 'Planificación', nombre: 'Frecuencia por actividad',             fuente: 'IP18 · IW39' },
   { id: 'manoObra',      fase: 'Planificación', nombre: 'Tipo de mano de obra',                 fuente: 'IW39' },
   { id: 'horas',         fase: 'Planificación', nombre: 'Tiempo por mano de obra',              fuente: 'IA03 · IW47' },
@@ -165,9 +165,29 @@ function frecuenciaObservada(fechas) {
 
 // ---------- Evidencia y sugerencia por caracteristica ----------
 
+// Dice por que una orden no tiene materiales netos en MB51:
+//   'conSalidas'    si uso materiales
+//   'devueltas'     retiro materiales, pero los devolvio todos
+//   'sinEjecutar'   el trabajo aun no se hace
+//   'sinCobertura'  MB51 no tiene datos cargados para las fechas del trabajo
+//   'sinSalidas'    el trabajo se hizo sin sacar nada del almacen
+function estadoSalidas({ materiales, ejecutada, inicio, fin, cubreMB51 }) {
+  if (materiales.usados) return 'conSalidas';
+  if (materiales.lista.length) return 'devueltas';
+  if (!ejecutada) return 'sinEjecutar';
+  return fin && cubreMB51(inicio, fin) ? 'sinSalidas' : 'sinCobertura';
+}
+
+const TEXTO_SALIDAS = {
+  devueltas: 'Todo lo que se retiró del almacén con esta orden se devolvió.',
+  sinEjecutar: 'La orden aún no se ejecuta y no tiene salidas de almacén en MB51.',
+  sinCobertura: 'No se puede saber si hubo salidas de almacén: MB51 no tiene datos cargados para las fechas de este trabajo.',
+  sinSalidas: 'No se realizó ninguna salida de repuestos del almacén para este trabajo.'
+};
+
 // Devuelve { criterio: { sugerencia: 'cumple' | 'no' | 'revisar', texto } }
 // 'revisar' = las APIs no traen el dato completo; lo comprueba la persona
-function evaluarEvidencia({ orden, posicion, notif, materiales, frecuencia, hoy }, parametros) {
+function evaluarEvidencia({ orden, posicion, notif, materiales, frecuencia, hoy, cubreMB51 }, parametros) {
   const r = {};
   const poner = (id, sugerencia, texto) => { r[id] = { sugerencia, texto }; };
 
@@ -176,8 +196,14 @@ function evaluarEvidencia({ orden, posicion, notif, materiales, frecuencia, hoy 
   const hoja = posicion?.grupo_hojas_ruta
     ? `${posicion.tipo_hoja_ruta}/${posicion.grupo_hojas_ruta}/${posicion.contador_grupo_hoja_ruta}` : '';
 
+  const fin = notif.fin || (ejecutada ? orden.fechaFin : '');
+  const salidas = estadoSalidas({
+    materiales, ejecutada, inicio: notif.inicio || fin, fin, cubreMB51
+  });
+
   // PLANIFICACION
-  poner('repuestos', 'revisar', hoja
+  if (salidas === 'sinSalidas') poner('repuestos', 'cumple', TEXTO_SALIDAS.sinSalidas);
+  else poner('repuestos', 'revisar', hoja
     ? `Revise los componentes de la hoja de ruta ${hoja} en IA03.`
     : 'La posición del plan no tiene hoja de ruta donde listar repuestos.');
 
@@ -200,7 +226,6 @@ function evaluarEvidencia({ orden, posicion, notif, materiales, frecuencia, hoy 
   else poner('instrucciones', 'revisar', `Hoja de ruta ${hoja}. Revise el texto de sus operaciones en IA03.`);
 
   // EJECUCION
-  const fin = notif.fin || (ejecutada ? orden.fechaFin : '');
   const dias = plan && fin ? diasEntre(plan, fin) : null;
 
   if (dias != null) {
@@ -236,10 +261,10 @@ function evaluarEvidencia({ orden, posicion, notif, materiales, frecuencia, hoy 
       ` Límite ${plural(parametros.limiteNotificarDias, 'día', 'días')}.`);
   }
 
-  if (!materiales.usados) {
-    const texto = 'Sin salidas de almacén en MB51. Si el trabajo no usó repuestos, marque No aplica.';
-    poner('reserva', 'revisar', texto);
-    poner('evidenciaUso', 'revisar', texto);
+  if (salidas !== 'conSalidas') {
+    const texto = TEXTO_SALIDAS[salidas];
+    poner('reserva', 'revisar', `${texto} Si el trabajo no necesitó reserva, marque No aplica.`);
+    poner('evidenciaUso', salidas === 'sinSalidas' ? 'cumple' : 'revisar', texto);
   } else {
     poner('reserva', 'revisar',
       `${plural(materiales.usados, 'material retirado', 'materiales retirados')} con esta orden. Confirme la reserva en MB25.`);
@@ -251,7 +276,7 @@ function evaluarEvidencia({ orden, posicion, notif, materiales, frecuencia, hoy 
   poner('capex', 'revisar',
     'Si los repuestos se pagaron con CAPEX por contingencia, anote la medida de inversión. Si no, marque No aplica.');
 
-  return { criterios: r, fin, dias };
+  return { criterios: r, fin, dias, salidas };
 }
 
 

@@ -37,6 +37,8 @@ function pintarCabecera() {
 
 function pintarMateriales() {
   const m = fila.materiales;
+  $('avisoSalidas').textContent = TEXTO_SALIDAS[fila.salidas] || '';
+  $('avisoSalidas').hidden = !TEXTO_SALIDAS[fila.salidas];
   $('tablaMateriales').innerHTML = m.lista.map(x => `<tr>
     <td>${esc(x.material)}</td><td>${esc(x.descripcion)}</td>
     <td>${x.insumo ? '<span class="pildora">Insumo básico</span>' : '<span class="pildora info">Repuesto</span>'}</td>
