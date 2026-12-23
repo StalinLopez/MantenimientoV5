@@ -112,6 +112,18 @@ function buscarPosicion(orden, posicionesPorPlan) {
   return candidatas.find(p => p.texto_posicion_mantenimiento === orden.descripcion) || candidatas[0] || null;
 }
 
+// Hay movimientos hasta el inicio y desde el fin del trabajo: MB51 cubre esas fechas
+function coberturaMB51(movimientos) {
+  let primera = '', ultima = '';
+  for (const m of movimientos) {
+    const fecha = (m.fecha_contabilizacion || '').slice(0, 10);
+    if (!fecha) continue;
+    if (!primera || fecha < primera) primera = fecha;
+    if (fecha > ultima) ultima = fecha;
+  }
+  return (inicio, fin) => primera !== '' && primera <= inicio.slice(0, 10) && ultima >= fin.slice(0, 10);
+}
+
 function armarFila(orden, contexto) {
   const { parametros } = contexto;
   const posicion = buscarPosicion(orden, contexto.posiciones);
@@ -124,7 +136,7 @@ function armarFila(orden, contexto) {
     orden, posicion, notif, materiales,
     linea: posicion?.descripcion || 'Sin línea',
     autonoma: ACTIVIDADES_AUTONOMAS.includes(posicion?.clase_actividad_pm),
-    ...evaluarEvidencia({ orden, posicion, notif, materiales, frecuencia, hoy: hoyLocal() }, parametros)
+    ...evaluarEvidencia({ orden, posicion, notif, materiales, frecuencia, hoy: hoyLocal(), cubreMB51: contexto.cubreMB51 }, parametros)
   };
 }
 
@@ -154,6 +166,7 @@ async function cargarMes(mes, parametros) {
     notificaciones,
     posiciones: agrupar(ip18.data, p => p.plan_mantenimiento_preventivo),
     movimientos: agrupar(mb51.data, m => m.orden),
+    cubreMB51: coberturaMB51(mb51.data),
     precios: new Map(mm60.data.map(m => [m.material, m])),
     fechas: agrupar(ordenes, claveActividad)
   };
@@ -176,11 +189,22 @@ async function cargarOrden(numero, parametros) {
   const codigos = [...new Set(mb51.data.map(m => m.material))];
   const precios = (await enTandas(codigos, async material => (await traerTabla('mm60', { material })).data)).flat();
 
+  // Sin salidas: se piden el primer y el ultimo movimiento alrededor del trabajo
+  let extremos = [];
+  if (!mb51.data.length) {
+    const { inicio, fin } = resumirNotificaciones(iw47.data);
+    const hasta = (inicio || fin || orden.fechaFin).slice(0, 10);
+    const desde = (fin || orden.fechaFin).slice(0, 10);
+    if (hasta && desde) extremos = (await Promise.all([{ hasta }, { desde }].map(async filtro =>
+      (await pedirConCache('/api/mb51/consultar?' + new URLSearchParams({ ...filtro, limite: 1 }))).data))).flat();
+  }
+
   const fila = armarFila(orden, {
     parametros,
     notificaciones: new Map([[numero, iw47.data]]),
     posiciones: agrupar(ip18.data, p => p.plan_mantenimiento_preventivo),
     movimientos: new Map([[numero, mb51.data]]),
+    cubreMB51: coberturaMB51(extremos),
     precios: new Map(precios.map(m => [m.material, m])),
     fechas: agrupar(ordenes, claveActividad)
   });

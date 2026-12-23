@@ -133,6 +133,12 @@ Qué órdenes entran en el mes:
     o si su descripción EMPIEZA con una palabra de la lista. Así "ACEITE
     15W40" es insumo, pero "FILTRO DE ACEITE" es repuesto.
 
+    Si la orden se ejecutó y no tiene ninguna salida en MB51, "Repuestos y
+    materiales" y "Evidencia de uso" sugieren que cumple, con el mensaje "No se
+    realizó ninguna salida de repuestos del almacén para este trabajo".
+    Sigue en "Comprobar en SAP" si la orden aún no se ejecuta, si todo lo
+    retirado se devolvió, o si MB51 no tiene datos cargados para esas fechas.
+
 4.8 Costo por actividad y mano de obra
     Costo: cumple si el costo planificado en IW39 es mayor que cero.
     Mano de obra: cumple si la orden tiene puesto de trabajo.
@@ -158,7 +164,7 @@ Qué órdenes entran en el mes:
 
 Las APIs no traen estos datos, así que el módulo dice "Comprobar en SAP":
 
-  IA03   repuestos, horas, tiempo de paro e instrucciones de cada operación
+  IA03   repuestos (si hubo salidas de almacén), horas, tiempo de paro e instrucciones de cada operación
          (IA09 solo trae el nombre de la hoja de ruta)
   MB25   reservas de la orden (MB51 solo muestra lo que ya salió)
   CAPEX  medida de inversión de los repuestos comprados por contingencia
