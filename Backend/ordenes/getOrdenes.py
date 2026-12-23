@@ -27,7 +27,9 @@ SQL = '''
 WITH o AS (
     SELECT orden, status_sistema, puesto_trabajo_responsable, equipo,
            descripcion_equipo, texto_breve, fecha_planificada, fecha_fin_real,
-           coste_total_plan, coste_total_real, plan_mant_prev, clase_orden
+           coste_total_plan, coste_total_real, plan_mant_prev, clase_orden,
+           -- La carga de IW39 crea esta columna: si falta, queda en NULL
+           to_jsonb(ordenes) ->> 'estado_instalacion' AS estado_instalacion
     FROM public.ordenes
     WHERE TRIM(orden) NOT IN ('', '0', '0.0', '-')
       AND (%s = FALSE OR plan_mant_prev IS NOT NULL)
@@ -50,6 +52,7 @@ WITH o AS (
 SELECT o.orden, o.status_sistema, o.puesto_trabajo_responsable, o.equipo,
        o.descripcion_equipo, o.texto_breve, o.fecha_planificada, o.fecha_fin_real,
        o.coste_total_plan, o.coste_total_real, o.plan_mant_prev, o.clase_orden,
+       o.estado_instalacion,
        n.orden AS orden_iw47, n.contab_ultima, n.contab_final, n.texto_notificacion
 FROM o LEFT JOIN n ON n.orden = o.orden
 ORDER BY o.fecha_planificada DESC NULLS LAST, o.orden
@@ -116,6 +119,7 @@ def procesar(r, hoy, tolerancia):
         orden=r['orden'],
         planMantPrev=r['plan_mant_prev'] or '',
         claseOrden=r['clase_orden'] or '',
+        estadoInstalacion=r['estado_instalacion'] or '',
         estadoOrden=estado,
         estadoTiempo=tiempo,
         statusSAP=r['status_sistema'] or '',

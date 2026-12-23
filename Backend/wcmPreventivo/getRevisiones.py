@@ -376,6 +376,18 @@ def guardar_parametros():
             raise ValueError(f"'{clave}' debe ser una lista de hasta 100 valores.")
         valor[clave] = [validar_texto(x, clave, 100) for x in lista]
 
+    # Estado de la instalacion (IW39) -> "si" o "no" requiere paro
+    estados = datos.get("estadosParo", {})
+    if (
+        not isinstance(estados, dict)
+        or len(estados) > 50
+        or not all(e in ("si", "no") for e in estados.values())
+    ):
+        raise ValueError("'estadosParo' debe indicar si o no para cada estado.")
+    valor["estadosParo"] = {
+        validar_texto(codigo, "estadosParo", 20): e for codigo, e in estados.items()
+    }
+
     with conectar() as conexion, conexion.cursor() as cursor:
         cursor.execute(
             """

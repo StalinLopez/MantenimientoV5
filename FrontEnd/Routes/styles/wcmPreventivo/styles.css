@@ -180,6 +180,7 @@ dd { margin-top: 3px; font-weight: 500; }
 .carga th:nth-child(3), .carga td:nth-child(3) { white-space: nowrap; }
 .carga .nota { margin-top: 12px; }
 .parametros { display: grid; gap: 14px; }
+.nota + .parametros { margin-top: 12px; }
 .grupos { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin: 12px 0; }
 .grupos span { display: flex; align-items: center; gap: 4px; padding: 5px 10px; border-radius: 15px; background: var(--gris); }
 .grupos button { display: grid; place-items: center; width: 18px; height: 18px; padding: 0; border: 0; background: none; cursor: pointer; }

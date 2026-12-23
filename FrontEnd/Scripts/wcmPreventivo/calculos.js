@@ -11,7 +11,7 @@ const CRITERIOS = [
   { id: 'frecuencia',    fase: 'Planificación', nombre: 'Frecuencia por actividad',             fuente: 'IP18 · IW39' },
   { id: 'manoObra',      fase: 'Planificación', nombre: 'Tipo de mano de obra',                 fuente: 'IW39' },
   { id: 'horas',         fase: 'Planificación', nombre: 'Tiempo por mano de obra',              fuente: 'IA03 · IW47' },
-  { id: 'paro',          fase: 'Planificación', nombre: 'Tiempo de paro necesario',             fuente: 'IA03', na: true },
+  { id: 'paro',          fase: 'Planificación', nombre: 'Tiempo de paro necesario',             fuente: 'IW39 · IA03', na: true },
   { id: 'costo',         fase: 'Planificación', nombre: 'Costo por actividad',                  fuente: 'IW39' },
   { id: 'instrucciones', fase: 'Planificación', nombre: 'Instrucciones clave',                  fuente: 'IP18 · IA03' },
   { id: 'fecha',         fase: 'Ejecución',     nombre: 'Fecha de ejecución en tolerancia',     fuente: 'IW39 · IW47' },
@@ -27,7 +27,10 @@ const PARAMETROS_DEFECTO = {
   limiteNotificarDias: 2,
   gruposInsumos: ['MGR002', 'MGR055'],
   palabrasInsumos: ['TRAPO', 'PAÑO', 'WAIPE', 'LUBRICANTE', 'GRASA', 'ACEITE', 'PENETRANTE', 'LIMPIADOR', 'DESENGRASANTE', 'THINER'],
-  lineasCriticas: []
+  lineasCriticas: [],
+  // Estado de la instalacion en IW39 -> 'si' o 'no' requiere paro.
+  // Los codigos los define cada empresa: se indican en Fuentes y parametros
+  estadosParo: {}
 };
 
 // Reglas de puntaje y peso escritas en el checklist
@@ -185,7 +188,17 @@ const TEXTO_SALIDAS = {
   sinSalidas: 'No se realizó ninguna salida de repuestos del almacén para este trabajo.'
 };
 
-// Devuelve { criterio: { sugerencia: 'cumple' | 'no' | 'revisar', texto } }
+// 'na' solo cuando ya se definio que ese estado no requiere paro.
+// Si lo requiere, falta el tiempo de paro: IW39 no lo trae
+function evaluarParo(estado, estadosParo) {
+  if (!estado) return ['revisar', 'La orden no tiene estado de la instalación en IW39. Compruebe en IA03 si necesita paro.'];
+  const dato = `Estado de la instalación en IW39: ${estado}`;
+  if (estadosParo[estado] === 'no') return ['na', `${dato}, no requiere paro.`];
+  if (estadosParo[estado] === 'si') return ['revisar', `${dato}, requiere paro. Compruebe en IA03 que el tiempo de paro esté definido.`];
+  return ['revisar', `${dato}. Indique en Fuentes y parámetros si ese estado requiere paro.`];
+}
+
+// Devuelve { criterio: { sugerencia: 'cumple' | 'no' | 'na' | 'revisar', texto } }
 // 'revisar' = las APIs no traen el dato completo; lo comprueba la persona
 function evaluarEvidencia({ orden, posicion, notif, materiales, frecuencia, hoy, cubreMB51 }, parametros) {
   const r = {};
@@ -217,7 +230,7 @@ function evaluarEvidencia({ orden, posicion, notif, materiales, frecuencia, hoy,
   poner('horas', 'revisar', (notif.horas > 0 ? `Horas reales notificadas: ${conComa(notif.horas)}. ` : 'Sin horas reales notificadas. ') +
     'Compruebe las horas planificadas en IA03.');
 
-  poner('paro', 'revisar', 'Compruebe en IA03 si la actividad necesita paro. Si no, marque No aplica.');
+  poner('paro', ...evaluarParo(orden.estadoInstalacion, parametros.estadosParo));
 
   if (orden.costoPlan > 0) poner('costo', 'cumple', `Costo planificado en IW39: $ ${conComa(orden.costoPlan.toFixed(2))}.`);
   else poner('costo', 'no', 'El costo planificado en IW39 está en cero.');

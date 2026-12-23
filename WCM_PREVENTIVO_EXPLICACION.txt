@@ -143,6 +143,12 @@ Qué órdenes entran en el mes:
     Costo: cumple si el costo planificado en IW39 es mayor que cero.
     Mano de obra: cumple si la orden tiene puesto de trabajo.
 
+    Tiempo de paro: se usa el estado de la instalación de la orden (IW39). En
+    "Fuentes y parámetros" se indica si cada estado requiere paro o no.
+      No requiere paro     sugiere "No aplica"
+      Requiere paro        pide comprobar el tiempo, que IW39 no trae
+      Sin definir          pide comprobarlo
+
 4.9 Resultado de una orden
     Pendiente    falta marcar alguna de las 13 características
     No cumple    hay al menos una marcada como "No cumple"
@@ -164,7 +170,7 @@ Qué órdenes entran en el mes:
 
 Las APIs no traen estos datos, así que el módulo dice "Comprobar en SAP":
 
-  IA03   repuestos (si hubo salidas de almacén), horas, tiempo de paro e instrucciones de cada operación
+  IA03   repuestos (si hubo salidas de almacén), horas, tiempo de paro (si el estado lo requiere) e instrucciones de cada operación
          (IA09 solo trae el nombre de la hoja de ruta)
   MB25   reservas de la orden (MB51 solo muestra lo que ya salió)
   CAPEX  medida de inversión de los repuestos comprados por contingencia
