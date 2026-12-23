@@ -310,6 +310,37 @@
 
     </main>
 
+
+    <!-- ACTIVIDADES DE UNA ORDEN -->
+    <dialog id="dialogoActividades" class="actividades" aria-labelledby="tituloActividades">
+        <div class="modal-head">
+            <h2 id="tituloActividades"></h2>
+            <button id="btnCerrarActividades" class="modal-x" type="button" aria-label="Cerrar">×</button>
+        </div>
+
+        <p id="mensajeActividades" class="actividades-nota" role="status"></p>
+
+        <div id="cuerpoActividades" class="actividades-tabla">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Operación</th>
+                        <th>Actividad</th>
+                        <th>Puesto de trabajo</th>
+                        <th class="num">Duración normal</th>
+                    </tr>
+                </thead>
+                <tbody id="tablaActividades"></tbody>
+                <tfoot>
+                    <tr>
+                        <td colspan="3">Total planificado</td>
+                        <td id="totalActividades" class="num"></td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </dialog>
+
     <script src="../../Scripts/ordenes/app.js"></script>
 </body>
 </html>

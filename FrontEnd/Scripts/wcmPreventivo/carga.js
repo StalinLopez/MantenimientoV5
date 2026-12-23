@@ -5,6 +5,7 @@
 const FUENTES = [
   { codigo: 'IW39', contenido: 'Órdenes preventivas', ruta: '/api/ordenes/consultar?preventivo=1' },
   { codigo: 'IW47', contenido: 'Notificaciones', ruta: '/api/iw47/consultar?limite=1' },
+  { codigo: 'IW49N', contenido: 'Actividades y horas planificadas', ruta: '/api/iw49n/resumen' },
   { codigo: 'MB51', contenido: 'Consumo de materiales 261/262', ruta: '/api/mb51/consultar?limite=1' },
   { codigo: 'MM60', contenido: 'Precios de materiales', ruta: '/api/mm60/consultar?limite=1' },
   { codigo: 'IP18', contenido: 'Posiciones y frecuencia del plan', ruta: '/api/ip18/consultar?limite=1' },
@@ -46,6 +47,7 @@ async function pintarFuentes() {
 function pintarParametros() {
   $('tolerancia').value = editados.toleranciaDias;
   $('limiteNotificar').value = editados.limiteNotificarDias;
+  $('toleranciaHoras').value = editados.toleranciaHoras;
 
   for (const [clave, id] of Object.entries(LISTAS)) {
     $(id).innerHTML = editados[clave].map((v, i) => `<span>${esc(v)}
@@ -63,6 +65,20 @@ async function pintarLineas() {
     `<label><input type="checkbox" value="${esc(l)}" ${editados.lineasCriticas.includes(l) ? 'checked' : ''}> ${esc(l)}</label>`).join('');
 }
 
+// Estados que traen las ordenes, mas los guardados que SAP ya no trae
+async function pintarEstados() {
+  const porEstado = agrupar((await traerOrdenes()).filter(o => o.estadoInstalacion), o => o.estadoInstalacion);
+  const estados = [...new Set([...porEstado.keys(), ...Object.keys(editados.estadosParo)])]
+    .sort((a, b) => a.localeCompare(b, 'es', { numeric: true }));
+
+  $('listaEstados').innerHTML = estados.map((estado, i) => `<div>
+    <label class="etiqueta" for="estado${i}">Estado ${esc(estado)} · ${plural(porEstado.get(estado)?.length || 0, 'orden', 'órdenes')}</label>
+    <select class="campo" id="estado${i}" data-estado="${esc(estado)}">
+      ${[['', 'Sin definir'], ['si', 'Requiere paro'], ['no', 'No requiere paro']].map(([valor, texto]) =>
+        `<option value="${valor}" ${valor === (editados.estadosParo[estado] || '') ? 'selected' : ''}>${texto}</option>`).join('')}
+    </select></div>`).join('') || '<p class="nota">Las órdenes aún no traen el estado de la instalación.</p>';
+}
+
 function agregarValor(clave, campo) {
   const valor = $(campo).value.trim().toUpperCase();
   if (valor && !editados[clave].includes(valor)) editados[clave].push(valor);
@@ -75,20 +91,24 @@ function agregarValor(clave, campo) {
 function leerNumeros() {
   editados.toleranciaDias = $('tolerancia').value;
   editados.limiteNotificarDias = $('limiteNotificar').value;
+  editados.toleranciaHoras = $('toleranciaHoras').value;
 }
 
 async function guardarParametros() {
-  const entero = (id, nombre) => {
+  const entero = (id, nombre, maximo = 90) => {
     const texto = $(id).value.trim();
-    if (!/^\d{1,2}$/.test(texto) || Number(texto) > 90) throw new Error(`${nombre} debe ser un número entero entre 0 y 90.`);
+    if (!/^\d{1,3}$/.test(texto) || Number(texto) > maximo) throw new Error(`${nombre} debe ser un número entero entre 0 y ${maximo}.`);
     return Number(texto);
   };
   const valor = {
     toleranciaDias: entero('tolerancia', 'La tolerancia'),
     limiteNotificarDias: entero('limiteNotificar', 'El límite para notificar'),
+    toleranciaHoras: entero('toleranciaHoras', 'La diferencia de horas', 100),
     gruposInsumos: editados.gruposInsumos,
     palabrasInsumos: editados.palabrasInsumos,
-    lineasCriticas: [...document.querySelectorAll('#listaLineas input:checked')].map(c => c.value)
+    lineasCriticas: [...document.querySelectorAll('#listaLineas input:checked')].map(c => c.value),
+    estadosParo: Object.fromEntries([...document.querySelectorAll('#listaEstados select')]
+      .filter(s => s.value).map(s => [s.dataset.estado, s.value]))
   };
   await Almacen.guardarParametros(valor);
   editados = structuredClone(valor);
@@ -114,7 +134,7 @@ document.querySelector('main').addEventListener('click', e => {
 iniciarPagina(async () => {
   editados = structuredClone(Almacen.parametros());
   pintarParametros();
-  await Promise.all([pintarFuentes(), pintarLineas()]);
+  await Promise.all([pintarFuentes(), pintarLineas(), pintarEstados()]);
   $('btnGuardar').addEventListener('click', () => conBoton($('btnGuardar'), guardarParametros));
   $('btnGuardar').disabled = false;
   mostrarMensaje('');

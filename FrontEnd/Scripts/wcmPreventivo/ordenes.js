@@ -125,7 +125,7 @@ function filaHtml(f) {
     <td class="num">${f.notif.horas ? numero(f.notif.horas, 1) : '—'}</td>
     <td class="num">${numero(o.costoReal, 2)}</td>
     <td class="num">${numero(f.materiales.costo, 2)}<small class="${dif > 0 ? 'bajo' : ''}">${dif > 0 ? '+' : ''}${numero(dif, 2)}</small>${f.salidas === 'sinSalidas' ? '<small>Sin salidas de almacén</small>' : ''}</td>
-    <td><span class="ok">${cuantas('cumple')} cumplen</span><small class="bajo">${cuantas('no')} no cumplen</small><small>${cuantas('revisar')} por comprobar</small></td>
+    <td><span class="ok">${cuantas('cumple')} cumplen</span><small class="bajo">${cuantas('no')} no cumplen</small>${cuantas('na') ? `<small>${cuantas('na')} no aplican</small>` : ''}<small>${cuantas('revisar')} por comprobar</small></td>
     <td>${pildora(RESULTADOS[r.estado])}${r.estado === 'pendiente' ? `<small>${r.marcadas} de ${CRITERIOS.length} marcadas</small>` : ''}</td>
   </tr>`;
 }

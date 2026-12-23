@@ -63,13 +63,13 @@ function pintarCriterios() {
 
   let fase = '';
   $('tablaCriterios').innerHTML = CRITERIOS.map(c => {
-    const sap = { cumple: 0, no: 0, revisar: 0 };
+    const sap = { cumple: 0, no: 0, na: 0, revisar: 0 };
     for (const f of base) sap[f.criterios[c.id].sugerencia]++;
     const m = contarMarcas(c.id);
-    const titulo = c.fase === fase ? '' : `<tr class="fase"><th colspan="8" scope="rowgroup">${fase = c.fase}</th></tr>`;
+    const titulo = c.fase === fase ? '' : `<tr class="fase"><th colspan="9" scope="rowgroup">${fase = c.fase}</th></tr>`;
     return `${titulo}<tr>
       <td class="fuerte">${c.nombre}</td><td class="nota">${c.fuente}</td>
-      <td class="num ok">${numero(sap.cumple)}</td><td class="num bajo">${numero(sap.no)}</td><td class="num medio">${numero(sap.revisar)}</td>
+      <td class="num ok">${numero(sap.cumple)}</td><td class="num bajo">${numero(sap.no)}</td><td class="num">${numero(sap.na)}</td><td class="num medio">${numero(sap.revisar)}</td>
       <td class="num separado ok">${m.cumple}</td><td class="num bajo">${m.no}</td><td class="num">${m.na} / ${m.falta}</td>
     </tr>`;
   }).join('');

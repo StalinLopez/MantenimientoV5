@@ -55,6 +55,7 @@ Se usan las APIs que ya existían:
 
   IW39   /api/ordenes/consultar?preventivo=1   órdenes, fechas, costos, estado
   IW47   /api/iw47/consultar                   notificaciones
+  IW49N  /api/iw49n/resumen y /consultar       actividades y horas planificadas
   MB51   /api/mb51/consultar                   salidas y devoluciones de almacén
   MM60   /api/mm60/consultar                   precios y grupo de artículos
   IP18   /api/ip18/consultar                   plan, línea, estrategia, hoja de ruta
@@ -116,6 +117,18 @@ Qué órdenes entran en el mes:
     dividen para 60.
     En todos los cálculos se descartan las notificaciones anuladas.
 
+    Horas planificadas = suma de "Duración normal" de todas las actividades de
+    la orden en IW49N, pasadas a horas según su unidad (horas, minutos o
+    segundos). Una operación repetida se suma: son actividades distintas.
+    Diferencia % = |notificadas - planificadas| / planificadas x 100
+    Cumple si la diferencia no pasa del 20 % (parámetro). Cuenta tanto si
+    sobran horas como si faltan.
+      2 h planificadas     cumple entre 1,6 y 2,4 h notificadas
+    Si las actividades suman 0 horas, no cumple: la orden no tiene tiempo
+    planificado.
+    Pide comprobarlo si la orden no tiene actividades en IW49N, si aún no hay
+    horas notificadas o si la unidad no se puede convertir.
+
 4.6 Costo calculado de materiales
     Cantidad neta = salidas (261) - devoluciones (262)
     Costo = cantidad neta x precio MM60 / cantidad base
@@ -143,6 +156,12 @@ Qué órdenes entran en el mes:
     Costo: cumple si el costo planificado en IW39 es mayor que cero.
     Mano de obra: cumple si la orden tiene puesto de trabajo.
 
+    Tiempo de paro: se usa el estado de la instalación de la orden (IW39). En
+    "Fuentes y parámetros" se indica si cada estado requiere paro o no.
+      No requiere paro     sugiere "No aplica"
+      Requiere paro        pide comprobar el tiempo, que IW39 no trae
+      Sin definir          pide comprobarlo
+
 4.9 Resultado de una orden
     Pendiente    falta marcar alguna de las 13 características
     No cumple    hay al menos una marcada como "No cumple"
@@ -164,8 +183,9 @@ Qué órdenes entran en el mes:
 
 Las APIs no traen estos datos, así que el módulo dice "Comprobar en SAP":
 
-  IA03   repuestos (si hubo salidas de almacén), horas, tiempo de paro e instrucciones de cada operación
+  IA03   repuestos (si hubo salidas de almacén), tiempo de paro (si el estado lo requiere) e instrucciones de cada operación
          (IA09 solo trae el nombre de la hoja de ruta)
+  IW49N  horas, solo en los casos indicados en 4.5
   MB25   reservas de la orden (MB51 solo muestra lo que ya salió)
   CAPEX  medida de inversión de los repuestos comprados por contingencia
 

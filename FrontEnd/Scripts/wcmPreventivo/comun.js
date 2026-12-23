@@ -24,6 +24,7 @@ const fechaHora = f => f ? new Date(f).toLocaleString('es-EC', {
 const SUGERENCIAS = {
   cumple:  { clase: 'ok',    texto: 'SAP sugiere: cumple' },
   no:      { clase: 'bajo',  texto: 'SAP sugiere: no cumple' },
+  na:      { clase: 'info',  texto: 'SAP sugiere: no aplica' },
   revisar: { clase: 'medio', texto: 'Comprobar en SAP' }
 };
 

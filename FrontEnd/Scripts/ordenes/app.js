@@ -8,6 +8,8 @@
 
     const API = 'https://mantenimiento-v5-five.vercel.app/api/ordenes/consultar';
 
+    const API_ACTIVIDADES = 'https://mantenimiento-v5-five.vercel.app/api/iw49n/consultar';
+
     
     const $ = id => document.getElementById(id);
 
@@ -716,6 +718,140 @@
     }
 
 
+    // POSICIÓN DEL NÚMERO DE ORDEN EN cells()
+
+    const COLUMNA_ORDEN = 3;
+
+
+    // =====================================================
+    // 13.1 ACTIVIDADES DE UNA ORDEN (IW49N)
+    // =====================================================
+
+    const horas = v => nf.format(v) + ' h';
+
+
+    // ORDEN QUE SE MUESTRA: DESCARTA RESPUESTAS ATRASADAS
+
+    let ordenAbierta = null;
+
+
+    async function verActividades(x) {
+
+        ordenAbierta = x.orden;
+
+        $('tituloActividades').textContent =
+            `Orden ${x.orden} · ${x.descripcion}`;
+
+        $('mensajeActividades').textContent = 'Consultando actividades…';
+
+        $('cuerpoActividades').hidden = true;
+
+        $('dialogoActividades').showModal();
+
+
+        let mensaje = '';
+
+
+        try {
+
+            const res = await fetch(
+                `${API_ACTIVIDADES}?orden=${encodeURIComponent(x.orden)}`,
+                { cache: 'no-store' }
+            );
+
+            const json = await res.json();
+
+            if (!res.ok || !json.ok) {
+
+                throw Error(json.error || 'Respuesta inválida');
+
+            }
+
+            if (ordenAbierta !== x.orden) {
+
+                return;
+
+            }
+
+
+            $('tablaActividades').replaceChildren(
+
+                ...json.data.map(a => {
+
+                    const tr = document.createElement('tr');
+
+                    [
+
+                        a.operacion || '—',
+
+                        a.descripcion || '—',
+
+                        a.puesto || '—',
+
+                        a.horas == null
+                            ? `${nf.format(a.duracion)} ${a.unidad || '(sin unidad)'}`
+                            : horas(a.horas)
+
+                    ].forEach(v => {
+
+                        tr.insertCell().textContent = v;
+
+                    });
+
+                    tr.lastChild.className = 'num';
+
+                    return tr;
+
+                })
+
+            );
+
+            $('totalActividades').textContent = horas(json.resumen.horas);
+
+            $('cuerpoActividades').hidden = !json.data.length;
+
+
+            if (!json.data.length) {
+
+                mensaje = 'Esta orden no tiene actividades cargadas de IW49N.';
+
+            } else if (json.resumen.sinConvertir) {
+
+                mensaje = 'El total no incluye las actividades cuya unidad no se puede pasar a horas.';
+
+            } else if (!json.resumen.horas) {
+
+                mensaje = 'Las actividades de esta orden no tienen duración definida en SAP.';
+
+            }
+
+        } catch (e) {
+
+            console.error(e);
+
+            mensaje = 'No se pudieron consultar las actividades: ' + e.message;
+
+        }
+
+
+        if (ordenAbierta === x.orden) {
+
+            $('mensajeActividades').textContent = mensaje;
+
+        }
+
+    }
+
+
+    $('btnCerrarActividades').addEventListener(
+
+        'click',
+
+        () => $('dialogoActividades').close()
+
+    );
+
+
     // =====================================================
     // 14. GENERAR TABLA Y PAGINACIÓN
     // =====================================================
@@ -756,11 +892,35 @@
                 const tr = document.createElement('tr');
 
 
-                cells(x).forEach(v => {
+                cells(x).forEach((v, i) => {
 
                     const td = document.createElement('td');
 
-                    td.textContent = v;
+
+                    // EL NÚMERO DE ORDEN ABRE SUS ACTIVIDADES
+
+                    if (i === COLUMNA_ORDEN) {
+
+                        const boton = document.createElement('button');
+
+                        boton.type = 'button';
+
+                        boton.className = 'ver-actividades';
+
+                        boton.title = 'Ver las actividades de la orden';
+
+                        boton.textContent = v;
+
+                        boton.addEventListener('click', () => verActividades(x));
+
+                        td.append(boton);
+
+                    } else {
+
+                        td.textContent = v;
+
+                    }
+
 
                     tr.append(td);
 
