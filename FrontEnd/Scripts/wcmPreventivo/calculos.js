@@ -10,7 +10,7 @@ const CRITERIOS = [
   { id: 'repuestos',     fase: 'Planificación', nombre: 'Repuestos y materiales por actividad', fuente: 'IA03 · MB51', na: true },
   { id: 'frecuencia',    fase: 'Planificación', nombre: 'Frecuencia por actividad',             fuente: 'IP18 · IW39' },
   { id: 'manoObra',      fase: 'Planificación', nombre: 'Tipo de mano de obra',                 fuente: 'IW39' },
-  { id: 'horas',         fase: 'Planificación', nombre: 'Tiempo por mano de obra',              fuente: 'IA03 · IW47' },
+  { id: 'horas',         fase: 'Planificación', nombre: 'Tiempo por mano de obra',              fuente: 'IW49N · IW47' },
   { id: 'paro',          fase: 'Planificación', nombre: 'Tiempo de paro necesario',             fuente: 'IW39 · IA03', na: true },
   { id: 'costo',         fase: 'Planificación', nombre: 'Costo por actividad',                  fuente: 'IW39' },
   { id: 'instrucciones', fase: 'Planificación', nombre: 'Instrucciones clave',                  fuente: 'IP18 · IA03' },
@@ -25,6 +25,7 @@ const CRITERIOS = [
 const PARAMETROS_DEFECTO = {
   toleranciaDias: 3,
   limiteNotificarDias: 2,
+  toleranciaHoras: 20,   // ± % entre horas planificadas y notificadas
   gruposInsumos: ['MGR002', 'MGR055'],
   palabrasInsumos: ['TRAPO', 'PAÑO', 'WAIPE', 'LUBRICANTE', 'GRASA', 'ACEITE', 'PENETRANTE', 'LIMPIADOR', 'DESENGRASANTE', 'THINER'],
   lineasCriticas: [],
@@ -198,9 +199,31 @@ function evaluarParo(estado, estadosParo) {
   return ['revisar', `${dato}. Indique en Fuentes y parámetros si ese estado requiere paro.`];
 }
 
+const REVISAR_HORAS = 'Se recomienda revisar las horas de trabajo.';
+
+// plan = total de horas de las actividades de la orden en IW49N:
+//   { actividades, horas, sinConvertir }, o null si no se pudo consultar
+// El texto siempre muestra las horas planificadas y las notificadas
+function evaluarHoras(plan, notificadas, tolerancia) {
+  const actividades = plan?.actividades ? plural(plan.actividades, 'actividad', 'actividades') : '';
+  const planificadas = actividades && !plan.sinConvertir ? `${conComa(plan.horas)} h (${actividades} en IW49N)` : 'sin dato';
+  const texto = `Horas planificadas: ${planificadas}. Horas notificadas: ${conComa(notificadas)} h.`;
+
+  if (!plan) return ['revisar', `${texto} No se pudo consultar IW49N.`];
+  if (!actividades) return ['revisar', `${texto} La orden no tiene actividades cargadas de IW49N.`];
+  if (plan.sinConvertir) return ['revisar', `${texto} La unidad de duración de ${plural(plan.sinConvertir, 'actividad', 'actividades')} no se puede pasar a horas.`];
+  if (!plan.horas) return ['no', `${texto} La orden no tiene tiempo planificado. ${REVISAR_HORAS}`];
+  if (!(notificadas > 0)) return ['revisar', `${texto} Aún no hay horas para comparar.`];
+
+  const diferencia = redondear(notificadas - plan.horas);
+  const detalle = `${texto} Diferencia: ${diferencia > 0 ? '+' : ''}${conComa(diferencia)} h (${Math.round(Math.abs(diferencia) / plan.horas * 100)} %), tolerancia ± ${tolerancia} %.`;
+  return Math.abs(diferencia) <= redondear(plan.horas * tolerancia / 100)
+    ? ['cumple', detalle] : ['no', `${detalle} ${REVISAR_HORAS}`];
+}
+
 // Devuelve { criterio: { sugerencia: 'cumple' | 'no' | 'na' | 'revisar', texto } }
 // 'revisar' = las APIs no traen el dato completo; lo comprueba la persona
-function evaluarEvidencia({ orden, posicion, notif, materiales, frecuencia, hoy, cubreMB51 }, parametros) {
+function evaluarEvidencia({ orden, posicion, notif, materiales, frecuencia, hoy, cubreMB51, horasPlan }, parametros) {
   const r = {};
   const poner = (id, sugerencia, texto) => { r[id] = { sugerencia, texto }; };
 
@@ -227,8 +250,7 @@ function evaluarEvidencia({ orden, posicion, notif, materiales, frecuencia, hoy,
   if (!orden.responsable || orden.responsable === 'SIN RESPONSABLE') poner('manoObra', 'no', 'La orden no tiene puesto de trabajo.');
   else poner('manoObra', 'cumple', `Puesto de trabajo ${orden.responsable}.`);
 
-  poner('horas', 'revisar', (notif.horas > 0 ? `Horas reales notificadas: ${conComa(notif.horas)}. ` : 'Sin horas reales notificadas. ') +
-    'Compruebe las horas planificadas en IA03.');
+  poner('horas', ...evaluarHoras(horasPlan, notif.horas, parametros.toleranciaHoras));
 
   poner('paro', ...evaluarParo(orden.estadoInstalacion, parametros.estadosParo));
 

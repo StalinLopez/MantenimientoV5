@@ -370,6 +370,12 @@ def guardar_parametros():
             raise ValueError(f"'{clave}' debe ser un número entero entre 0 y 90.")
         valor[clave] = numero
 
+    # Porcentaje entre horas planificadas (IW49N) y notificadas (IW47)
+    tolerancia = datos.get("toleranciaHoras", 20)
+    if type(tolerancia) is not int or not 0 <= tolerancia <= 100:
+        raise ValueError("'toleranciaHoras' debe ser un número entero entre 0 y 100.")
+    valor["toleranciaHoras"] = tolerancia
+
     for clave in ("gruposInsumos", "palabrasInsumos", "lineasCriticas"):
         lista = datos.get(clave)
         if not isinstance(lista, list) or len(lista) > 100:

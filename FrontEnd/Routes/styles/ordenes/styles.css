@@ -127,3 +127,16 @@ tbody tr:hover{background:#f9fbfd}
 }
 
 .estado-compartido{margin:0 0 12px;padding:9px 12px;border-radius:7px;background:#eaf4ff;color:#075bbb;font-size:11px;font-weight:700}
+
+/* Actividades de una orden (IW49N) */
+.ver-actividades{padding:0;border:0;background:none;color:#075bbb;font:inherit;font-weight:800;text-decoration:underline;cursor:pointer}
+.actividades{width:min(820px,95vw);max-height:85vh;padding:0;border:0;border-radius:12px;color:var(--text);box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.actividades::backdrop{background:rgba(15,23,42,.55)}
+.actividades .modal-head h2{font-size:15px}
+.actividades-nota{margin:12px 17px;color:#64748b;font-size:12px}
+.actividades-nota:empty{display:none}
+.actividades-tabla{padding:0 17px 17px;overflow-x:auto}
+.actividades table{min-width:0;font-size:12px}
+.actividades td{white-space:normal}
+.actividades .num{text-align:right;white-space:nowrap}
+.actividades tfoot td{font-weight:800}

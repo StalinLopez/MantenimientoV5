@@ -73,6 +73,20 @@ async function traerTabla(transaccion, filtros = {}) {
   return { data: primera.data.concat(...resto), actualizado: primera.lastUpdate };
 }
 
+// Horas planificadas de IW49N. Si fallan no se detiene la pagina: queda null
+// y la caracteristica "Tiempo por mano de obra" lo avisa
+async function traerHorasPlan(orden) {
+  try {
+    if (orden) return (await pedirConCache('/api/iw49n/consultar?' + new URLSearchParams({ orden }))).resumen;
+    return (await pedirConCache('/api/iw49n/resumen')).data;
+  } catch (error) {
+    console.error(error);
+    return null;
+  }
+}
+
+const SIN_ACTIVIDADES = { actividades: 0, horas: 0, sinConvertir: 0 };
+
 const traerOrdenes = async () => (await pedirConCache('/api/ordenes/consultar?preventivo=1')).data;
 
 
@@ -136,7 +150,9 @@ function armarFila(orden, contexto) {
     orden, posicion, notif, materiales,
     linea: posicion?.descripcion || 'Sin línea',
     autonoma: ACTIVIDADES_AUTONOMAS.includes(posicion?.clase_actividad_pm),
-    ...evaluarEvidencia({ orden, posicion, notif, materiales, frecuencia, hoy: hoyLocal(), cubreMB51: contexto.cubreMB51 }, parametros)
+    ...evaluarEvidencia({ orden, posicion, notif, materiales, frecuencia, hoy: hoyLocal(), cubreMB51: contexto.cubreMB51,
+      horasPlan: contexto.horasPlan && (contexto.horasPlan[orden.orden] || SIN_ACTIVIDADES)
+    }, parametros)
   };
 }
 
@@ -145,12 +161,13 @@ async function cargarMes(mes, parametros) {
   const [ano, numero] = mes.split('-').map(Number);
   const ultimoDia = new Date(Date.UTC(ano, numero, 0)).toISOString().slice(0, 10);
 
-  const [ordenes, ip18, iw47, mb51, mm60] = await Promise.all([
+  const [ordenes, ip18, iw47, mb51, mm60, horasPlan] = await Promise.all([
     traerOrdenes(),
     traerTabla('ip18'),
     traerTabla('iw47', { desde: sumarDias(`${mes}-01`, -DIAS_ANTES), hasta: sumarDias(ultimoDia, DIAS_DESPUES) }),
     traerTabla('mb51'),
-    traerTabla('mm60')
+    traerTabla('mm60'),
+    traerHorasPlan()
   ]);
 
   const delMes = ordenes.filter(o => o.fechaPlanilla.startsWith(mes));
@@ -163,6 +180,7 @@ async function cargarMes(mes, parametros) {
 
   const contexto = {
     parametros,
+    horasPlan,
     notificaciones,
     posiciones: agrupar(ip18.data, p => p.plan_mantenimiento_preventivo),
     movimientos: agrupar(mb51.data, m => m.orden),
@@ -180,10 +198,11 @@ async function cargarOrden(numero, parametros) {
   const orden = ordenes.find(o => o.orden === numero);
   if (!orden) return null;
 
-  const [ip18, iw47, mb51] = await Promise.all([
+  const [ip18, iw47, mb51, horas] = await Promise.all([
     traerTabla('ip18', { plan_mantenimiento_preventivo: orden.planMantPrev }),
     traerTabla('iw47', { orden: numero }),
-    traerTabla('mb51', { orden: numero })
+    traerTabla('mb51', { orden: numero }),
+    traerHorasPlan(numero)
   ]);
 
   const codigos = [...new Set(mb51.data.map(m => m.material))];
@@ -201,6 +220,7 @@ async function cargarOrden(numero, parametros) {
 
   const fila = armarFila(orden, {
     parametros,
+    horasPlan: horas && { [numero]: horas },
     notificaciones: new Map([[numero, iw47.data]]),
     posiciones: agrupar(ip18.data, p => p.plan_mantenimiento_preventivo),
     movimientos: new Map([[numero, mb51.data]]),
