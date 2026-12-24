@@ -99,16 +99,10 @@ def validar_entrevistas(valor):
 
 
 def validar_evidencia(valor):
-    """Documento del metodo, anomalias reportadas y reunion de la semana."""
+    """Documento del metodo y reunion de la semana."""
 
     if not isinstance(valor, dict):
         raise ValueError("Falta la evidencia de la semana.")
-
-    anomalias = valor.get("anomalias")
-    if anomalias is not None and (
-        type(anomalias) is not int or not 0 <= anomalias <= 100000
-    ):
-        raise ValueError("Las anomalías reportadas deben ser un número entero.")
 
     reunion = validar_texto(valor.get("fechaReunion"), "fecha de la reunión", 10)
     if reunion:
@@ -119,7 +113,6 @@ def validar_evidencia(valor):
 
     return dict(
         documento=validar_texto(valor.get("documento"), "documento", 300),
-        anomalias=anomalias,
         fechaReunion=reunion,
     )
 

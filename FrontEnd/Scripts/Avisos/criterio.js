@@ -8,9 +8,8 @@ const SEMANAS_EN_LISTA = 26;
 // Mismas claves que MARCAS en Backend/avisos/getCriterioSemanal.py
 const MARCAS = [
   { id: 'metodo', nombre: '1. Las anomalías se reportan con un método aprobado por el staff',
-    campo: { id: 'documento', texto: 'Documento del método: código, nombre o enlace', atributos: 'maxlength="300"' } },
-  { id: 'registro', nombre: '2. Las anomalías se transforman en avisos de SAP',
-    campo: { id: 'anomalias', texto: 'Anomalías reportadas en la semana', atributos: 'type="number" min="0" max="100000" step="1"' } },
+    campo: { id: 'documento', texto: 'Documento aprobado: código, nombre o enlace', atributos: 'maxlength="300"' } },
+  { id: 'registro', nombre: '2. Las anomalías se transforman en avisos de SAP' },
   { id: 'informacion', nombre: '3. Los avisos tienen la información necesaria' },
   { id: 'atencion', nombre: '4. Los avisos se atienden según su prioridad',
     campo: { id: 'fechaReunion', texto: 'Fecha de la reunión semanal de programación', atributos: 'type="date"' } }
@@ -127,18 +126,13 @@ function pintarAreas() {
 
 // ---------- Revision ----------
 
+const desdeMinimo = ` Se sugiere "Cumple" desde el ${MINIMO_CUMPLIMIENTO * 100} %.`;
+
 const textoSap = {
-  metodo: () => 'No sale de SAP: compruébelo con el documento vigente. No cambia el puntaje.',
-  registro: () => {
-    const reportadas = leerAnomalias();
-    if (!reportadas) return `En SAP se crearon ${plural(resumen.total, 'aviso', 'avisos')} esta semana. Escriba cuántas anomalías se reportaron para comparar. No cambia el puntaje.`;
-    const faltan = reportadas - resumen.total;
-    return `${plural(reportadas, 'anomalía reportada', 'anomalías reportadas')} y ${plural(resumen.total, 'aviso creado', 'avisos creados')} en SAP. `
-      + (faltan > 0 ? `Hay al menos ${plural(faltan, 'anomalía', 'anomalías')} sin aviso.` : 'La cantidad de avisos alcanza; confirme que correspondan a esas anomalías.')
-      + ' No cambia el puntaje.';
-  },
-  informacion: () => `${numero(resumen.completos)} de ${numero(resumen.total)} avisos tienen todos los datos (${porciento(resumen.completos, resumen.total)}).`,
-  atencion: () => `${numero(resumen.dentro)} de ${numero(resumen.evaluables)} avisos se atendieron dentro del plazo (${porciento(resumen.dentro, resumen.evaluables)}).`
+  metodo: () => 'Método: aviso en SAP PM. Compruébelo con el documento vigente que lo aprueba. No cambia el puntaje.',
+  registro: () => `Cada anomalía se reporta creando el aviso: ${plural(resumen.total, 'aviso', 'avisos')} de ${plural(resumen.autores, 'autor', 'autores')} en la semana. No cambia el puntaje.`,
+  informacion: () => `${numero(resumen.completos)} de ${numero(resumen.total)} avisos tienen todos los datos (${porciento(resumen.completos, resumen.total)}).` + desdeMinimo,
+  atencion: () => `${numero(resumen.dentro)} de ${numero(resumen.evaluables)} avisos se atendieron dentro del plazo (${porciento(resumen.dentro, resumen.evaluables)}).` + desdeMinimo
 };
 
 function opciones(nombre, elegido, etiqueta) {
@@ -151,12 +145,12 @@ function pintarRevision(revision) {
   const evidencia = revision?.evidencia || {};
   $('puntos').innerHTML = MARCAS.map(m => {
     const sugerencia = resumen.sugerencias[m.id];
+    const nota = m.id in resumen.sugerencias && !sugerencia ? 'No hay avisos para calcularlo.' : textoSap[m.id]();
     return `<li><div class="criterio-titulo"><strong>${m.nombre}</strong>${sugerencia ? pildora(SUGERENCIAS[sugerencia]) : ''}</div>
-      <p class="nota" id="nota-${m.id}"></p>
+      <p class="nota">${nota}</p>
       <div class="punto-campos">${opciones(m.id, marcas[m.id], m.nombre)}${m.campo ? `<div><label class="etiqueta" for="${m.campo.id}">${m.campo.texto}</label>
         <input class="campo" id="${m.campo.id}" ${m.campo.atributos} value="${esc(evidencia[m.campo.id])}"></div>` : ''}</div></li>`;
   }).join('');
-  pintarNotas();
 
   entrevistas = (revision?.entrevistas || []).map(e => ({ ...e }));
   pintarEntrevistas();
@@ -167,14 +161,6 @@ function pintarRevision(revision) {
   pintarPuntaje();
 }
 
-function pintarNotas() {
-  for (const { id } of MARCAS) {
-    const conSugerencia = id in resumen.sugerencias;
-    $(`nota-${id}`).textContent = conSugerencia && !resumen.sugerencias[id] ? 'No hay avisos para calcularlo.'
-      : textoSap[id]() + (conSugerencia ? ` Se sugiere "Cumple" desde el ${MINIMO_CUMPLIMIENTO * 100} %.` : '');
-  }
-}
-
 function pintarEntrevistas() {
   $('entrevistas').innerHTML = entrevistas.map((e, i) => `<div class="entrevista" data-i="${i}">
     <div><label class="etiqueta" for="eArea${i}">Área productiva</label><input class="campo" id="eArea${i}" data-campo="area" maxlength="80" required value="${esc(e.area)}"></div>
@@ -183,8 +169,6 @@ function pintarEntrevistas() {
       <option value="cumple"${e.resultado === 'cumple' ? ' selected' : ''}>Sí</option><option value="no"${e.resultado === 'no' ? ' selected' : ''}>No</option></select></div>
     <button class="btn btn-archivo" type="button" data-quitar="${i}">Quitar</button></div>`).join('');
 }
-
-const leerAnomalias = () => $('anomalias').value === '' ? null : Number($('anomalias').value);
 
 const leerMarcas = () => Object.fromEntries(MARCAS
   .map(m => [m.id, $('puntos').querySelector(`input[name="${m.id}"]:checked`)?.value]).filter(([, v]) => v));
@@ -209,7 +193,7 @@ async function guardar() {
     method: 'PUT', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       marcas: leerMarcas(), entrevistas,
-      evidencia: { documento: $('documento').value, anomalias: leerAnomalias(), fechaReunion: $('fechaReunion').value },
+      evidencia: { documento: $('documento').value, fechaReunion: $('fechaReunion').value },
       observaciones: $('observaciones').value, accionMejora: $('accionMejora').value, revisor: $('revisor').value
     })
   });
@@ -281,7 +265,6 @@ $('filtroDia').addEventListener('change', e => {
 $('formulario').addEventListener('input', e => {
   const campo = e.target.dataset.campo;
   if (campo) entrevistas[e.target.closest('.entrevista').dataset.i][campo] = e.target.value;
-  if (e.target.id === 'anomalias') pintarNotas();
   cambioRevision();
 });
 $('formulario').addEventListener('submit', e => { e.preventDefault(); conBoton($('btnGuardar'), guardar); });

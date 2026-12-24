@@ -64,9 +64,11 @@ function resumirSemana(avisos) {
   const evaluables = dentro + contar('FUERA DE TIEMPO') + contar('VENCIDO');
   return {
     total: avisos.length,
+    autores: new Set(avisos.map(a => a.autor).filter(Boolean)).size,
     atendidos: avisos.filter(a => a.atendido).length,
     completos, dentro, evaluables,
-    sugerencias: { informacion: sugerir(completos, avisos.length), atencion: sugerir(dentro, evaluables) }
+    // En la planta la anomalia se reporta creando el aviso: cada aviso es una anomalia
+    sugerencias: { registro: avisos.length ? 'cumple' : '', informacion: sugerir(completos, avisos.length), atencion: sugerir(dentro, evaluables) }
   };
 }
 

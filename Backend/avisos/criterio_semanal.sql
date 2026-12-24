@@ -15,7 +15,7 @@ CREATE TABLE IF NOT EXISTS public.avisos_criterio_semanal (
     actualizado    timestamptz NOT NULL DEFAULT now()
 );
 
--- {"documento": "...", "anomalias": 60, "fechaReunion": "AAAA-MM-DD"}
+-- {"documento": "...", "fechaReunion": "AAAA-MM-DD"}
 -- Aparte, para que tambien la reciba quien ya habia creado la tabla
 ALTER TABLE public.avisos_criterio_semanal
     ADD COLUMN IF NOT EXISTS evidencia jsonb NOT NULL DEFAULT '{}';
