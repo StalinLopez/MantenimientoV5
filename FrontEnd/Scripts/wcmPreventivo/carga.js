@@ -65,20 +65,6 @@ async function pintarLineas() {
     `<label><input type="checkbox" value="${esc(l)}" ${editados.lineasCriticas.includes(l) ? 'checked' : ''}> ${esc(l)}</label>`).join('');
 }
 
-// Estados que traen las ordenes, mas los guardados que SAP ya no trae
-async function pintarEstados() {
-  const porEstado = agrupar((await traerOrdenes()).filter(o => o.estadoInstalacion), o => o.estadoInstalacion);
-  const estados = [...new Set([...porEstado.keys(), ...Object.keys(editados.estadosParo)])]
-    .sort((a, b) => a.localeCompare(b, 'es', { numeric: true }));
-
-  $('listaEstados').innerHTML = estados.map((estado, i) => `<div>
-    <label class="etiqueta" for="estado${i}">Estado ${esc(estado)} · ${plural(porEstado.get(estado)?.length || 0, 'orden', 'órdenes')}</label>
-    <select class="campo" id="estado${i}" data-estado="${esc(estado)}">
-      ${[['', 'Sin definir'], ['si', 'Requiere paro'], ['no', 'No requiere paro']].map(([valor, texto]) =>
-        `<option value="${valor}" ${valor === (editados.estadosParo[estado] || '') ? 'selected' : ''}>${texto}</option>`).join('')}
-    </select></div>`).join('') || '<p class="nota">Las órdenes aún no traen el estado de la instalación.</p>';
-}
-
 function agregarValor(clave, campo) {
   const valor = $(campo).value.trim().toUpperCase();
   if (valor && !editados[clave].includes(valor)) editados[clave].push(valor);
@@ -106,9 +92,7 @@ async function guardarParametros() {
     toleranciaHoras: entero('toleranciaHoras', 'La diferencia de horas', 100),
     gruposInsumos: editados.gruposInsumos,
     palabrasInsumos: editados.palabrasInsumos,
-    lineasCriticas: [...document.querySelectorAll('#listaLineas input:checked')].map(c => c.value),
-    estadosParo: Object.fromEntries([...document.querySelectorAll('#listaEstados select')]
-      .filter(s => s.value).map(s => [s.dataset.estado, s.value]))
+    lineasCriticas: [...document.querySelectorAll('#listaLineas input:checked')].map(c => c.value)
   };
   await Almacen.guardarParametros(valor);
   editados = structuredClone(valor);
@@ -134,7 +118,7 @@ document.querySelector('main').addEventListener('click', e => {
 iniciarPagina(async () => {
   editados = structuredClone(Almacen.parametros());
   pintarParametros();
-  await Promise.all([pintarFuentes(), pintarLineas(), pintarEstados()]);
+  await Promise.all([pintarFuentes(), pintarLineas()]);
   $('btnGuardar').addEventListener('click', () => conBoton($('btnGuardar'), guardarParametros));
   $('btnGuardar').disabled = false;
   mostrarMensaje('');
