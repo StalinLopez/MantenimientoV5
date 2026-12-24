@@ -5,10 +5,14 @@
 // Usa MINIMO_CUMPLIMIENTO, PUNTAJE_MAXIMO y sumarDias de WCM Preventivo.
 // SAP solo SUGIERE. La marca final la pone la persona que revisa.
 
+// Clases de aviso de la planta: ZS = avería, ZA = solicitud de mantenimiento.
+// La API de la IW28 las entrega como clasificación.
+const CLASES_AVISO = { Emergente: 'Avería', Correctivo: 'Solicitud de mantenimiento' };
+
 // Datos que necesita un aviso para poder gestionarlo.
 // La IW28 no trae el equipo: se revisa la ubicación técnica.
 const DATOS_AVISO = [
-  { nombre: 'Clase ZS o ZA', falta: a => !['Emergente', 'Correctivo'].includes(a.clasificacion) },
+  { nombre: 'Clase: avería o solicitud', falta: a => !a.clase },
   { nombre: 'Descripción', falta: a => !a.descripcion.trim() },
   { nombre: 'Descripción 1', falta: a => !a.descripcion1.trim() },
   { nombre: 'Descripción 2', falta: a => !a.descripcion2.trim() },
@@ -26,7 +30,8 @@ const lunesDe = fecha => sumarDias(fecha, -((new Date(fecha).getUTCDay() + 6) % 
 // Une la IW28 con su estado de atencion (IW39 e IW47)
 function unirAvisos(avisos, tiempos) {
   const porAviso = new Map(tiempos.map(t => [t.notificacion, t]));
-  return avisos.map(a => {
+  return avisos.map(aviso => {
+    const a = { ...aviso, clase: CLASES_AVISO[aviso.clasificacion] || '' };
     const t = porAviso.get(String(a.notificacion).trim());
     if (typeof t?.atendido !== 'boolean') throw new Error('La API de estado de tiempo no está actualizada. Intente otra vez en unos minutos.');
     const fecha = a.fecha_Aviso.split('/').reverse().join('-');

@@ -85,7 +85,7 @@ function pintarSap() {
   $('nInformacion').textContent = `${numero(r.completos)} de ${plural(r.total, 'aviso', 'avisos')}`;
   $('kAtencion').textContent = porciento(r.dentro, r.evaluables);
   const sinEvaluar = r.total - r.evaluables;
-  $('nAtencion').textContent = `${numero(r.dentro)} de ${plural(r.evaluables, 'aviso', 'avisos')} · ZS 24 h, ZA 72 h`
+  $('nAtencion').textContent = `${numero(r.dentro)} de ${plural(r.evaluables, 'aviso', 'avisos')} · Averías 24 h, solicitudes 72 h`
     + (sinEvaluar ? ` · ${numero(sinEvaluar)} sin evaluar` : '');
 
   $('tablaFaltantes').innerHTML = DATOS_AVISO.map(d => {
@@ -218,7 +218,7 @@ function pintarAvisos() {
   const filas = vista.slice(inicio, inicio + POR_PAGINA);
   $('conteo').textContent = plural(vista.length, 'aviso', 'avisos');
   $('tablaAvisos').innerHTML = filas.map(a => `<tr>
-    <td class="fuerte">${esc(a.notificacion)}</td>
+    <td class="fuerte">${esc(a.notificacion)}<small>${a.clase || 'Otra clase'}</small></td>
     <td>${esc(a.descripcion) || '—'}<small>${esc([a.descripcion1, a.descripcion2].filter(Boolean).join(' · '))}</small></td>
     <td>${esc(a.ubicacion_tecnica) || '—'}<small>${esc(a.puesto_trabajo_resp)}</small></td>
     <td>${esc(a.fecha_Aviso) || '—'} ${esc(a.hora_creacion)}<small>${esc(a.autor)}</small></td>
@@ -233,8 +233,8 @@ function pintarAvisos() {
 }
 
 function exportar() {
-  const filas = [['Aviso', 'Descripción', 'Descripción 1', 'Descripción 2', 'Ubicación técnica', 'Puesto', 'Fecha', 'Hora', 'Autor', 'Prioridad', 'Orden', 'Atención', 'Días abierto', 'Datos faltantes'],
-    ...vista.map(a => [a.notificacion, a.descripcion, a.descripcion1, a.descripcion2, a.ubicacion_tecnica, a.puesto_trabajo_resp, a.fecha_Aviso, a.hora_creacion,
+  const filas = [['Aviso', 'Clase', 'Descripción', 'Descripción 1', 'Descripción 2', 'Ubicación técnica', 'Puesto', 'Fecha', 'Hora', 'Autor', 'Prioridad', 'Orden', 'Atención', 'Días abierto', 'Datos faltantes'],
+    ...vista.map(a => [a.notificacion, a.clase || 'Otra clase', a.descripcion, a.descripcion1, a.descripcion2, a.ubicacion_tecnica, a.puesto_trabajo_resp, a.fecha_Aviso, a.hora_creacion,
       a.autor, a.prioridad, a.orden, atencionDe(a).texto, a.horasAbierto == null ? '' : Math.floor(a.horasAbierto / 24), a.faltantes.join(', ')])];
   const csv = filas.map(f => f.map(c => `"${String(c ?? '').replace(/"/g, '""')}"`).join(';')).join('\r\n');
   const enlace = document.createElement('a');
