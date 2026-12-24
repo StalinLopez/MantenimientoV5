@@ -8,7 +8,7 @@ const API_BASE = 'https://mantenimiento-v5-five.vercel.app';
 const LIMITE_PAGINA = 2000;      // maximo que acepta el backend
 const CONSULTAS_A_LA_VEZ = 6;
 const MINUTOS_CACHE = 10;
-const NOMBRE_CACHE = 'wcm-sap';
+const NOMBRE_CACHE = 'wcm-sap-2';   // cambiar si cambia lo que devuelven las APIs
 
 // Dias alrededor del mes en que se buscan sus notificaciones
 const DIAS_ANTES = 31;
@@ -73,19 +73,20 @@ async function traerTabla(transaccion, filtros = {}) {
   return { data: primera.data.concat(...resto), actualizado: primera.lastUpdate };
 }
 
-// Horas planificadas de IW49N. Si fallan no se detiene la pagina: queda null
-// y la caracteristica "Tiempo por mano de obra" lo avisa
-async function traerHorasPlan(orden) {
+// Actividades de IW49N: de una orden, o el resumen de todas.
+// Si falla no se detiene la pagina: queda null y cada caracteristica lo avisa
+async function traerActividades(orden) {
   try {
-    if (orden) return (await pedirConCache('/api/iw49n/consultar?' + new URLSearchParams({ orden }))).resumen;
-    return (await pedirConCache('/api/iw49n/resumen')).data;
+    return await pedirConCache(orden
+      ? '/api/iw49n/consultar?' + new URLSearchParams({ orden })
+      : '/api/iw49n/resumen');
   } catch (error) {
     console.error(error);
     return null;
   }
 }
 
-const SIN_ACTIVIDADES = { actividades: 0, horas: 0, sinConvertir: 0 };
+const SIN_ACTIVIDADES = { actividades: 0, horas: 0, sinConvertir: 0, conTexto: 0 };
 
 const traerOrdenes = async () => (await pedirConCache('/api/ordenes/consultar?preventivo=1')).data;
 
@@ -161,13 +162,13 @@ async function cargarMes(mes, parametros) {
   const [ano, numero] = mes.split('-').map(Number);
   const ultimoDia = new Date(Date.UTC(ano, numero, 0)).toISOString().slice(0, 10);
 
-  const [ordenes, ip18, iw47, mb51, mm60, horasPlan] = await Promise.all([
+  const [ordenes, ip18, iw47, mb51, mm60, actividades] = await Promise.all([
     traerOrdenes(),
     traerTabla('ip18'),
     traerTabla('iw47', { desde: sumarDias(`${mes}-01`, -DIAS_ANTES), hasta: sumarDias(ultimoDia, DIAS_DESPUES) }),
     traerTabla('mb51'),
     traerTabla('mm60'),
-    traerHorasPlan()
+    traerActividades()
   ]);
 
   const delMes = ordenes.filter(o => o.fechaPlanilla.startsWith(mes));
@@ -180,7 +181,7 @@ async function cargarMes(mes, parametros) {
 
   const contexto = {
     parametros,
-    horasPlan,
+    horasPlan: actividades && actividades.data,
     notificaciones,
     posiciones: agrupar(ip18.data, p => p.plan_mantenimiento_preventivo),
     movimientos: agrupar(mb51.data, m => m.orden),
@@ -198,11 +199,11 @@ async function cargarOrden(numero, parametros) {
   const orden = ordenes.find(o => o.orden === numero);
   if (!orden) return null;
 
-  const [ip18, iw47, mb51, horas] = await Promise.all([
+  const [ip18, iw47, mb51, actividades] = await Promise.all([
     traerTabla('ip18', { plan_mantenimiento_preventivo: orden.planMantPrev }),
     traerTabla('iw47', { orden: numero }),
     traerTabla('mb51', { orden: numero }),
-    traerHorasPlan(numero)
+    traerActividades(numero)
   ]);
 
   const codigos = [...new Set(mb51.data.map(m => m.material))];
@@ -220,7 +221,7 @@ async function cargarOrden(numero, parametros) {
 
   const fila = armarFila(orden, {
     parametros,
-    horasPlan: horas && { [numero]: horas },
+    horasPlan: actividades && { [numero]: actividades.resumen },
     notificaciones: new Map([[numero, iw47.data]]),
     posiciones: agrupar(ip18.data, p => p.plan_mantenimiento_preventivo),
     movimientos: new Map([[numero, mb51.data]]),
@@ -228,6 +229,8 @@ async function cargarOrden(numero, parametros) {
     precios: new Map(precios.map(m => [m.material, m])),
     fechas: agrupar(ordenes, claveActividad)
   });
+
+  fila.actividades = actividades && actividades.data;
 
   const p = fila.posicion;
   if (p?.grupo_hojas_ruta) {

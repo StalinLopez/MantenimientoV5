@@ -113,13 +113,15 @@ def leer_actividades(orden=None):
 
 
 def resumir(actividades):
-    """Total de horas planificadas de una orden."""
+    """Horas planificadas y procedimientos de una orden."""
 
     return dict(
         actividades=len(actividades),
         horas=round(sum(a["horas"] or 0 for a in actividades), 2),
         # Tienen duracion, pero en una unidad que no se puede sumar
         sinConvertir=sum(a["horas"] is None for a in actividades),
+        # Procedimientos: actividades con texto breve
+        conTexto=sum(bool((a["descripcion"] or "").strip()) for a in actividades),
     )
 
 
@@ -166,7 +168,7 @@ def consultar_iw49n():
 
 @bp.get("/api/iw49n/resumen")
 def resumen_iw49n():
-    """Total de horas planificadas de cada orden: { orden: resumen }"""
+    """Horas y procedimientos de cada orden: { orden: resumen }"""
 
     def consulta():
         actividades, ultima = leer_actividades()
