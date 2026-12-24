@@ -31,6 +31,8 @@
         { id: 'wcm-ordenes', texto: 'Órdenes por verificar', ruta: 'Routes/wcmPreventivo/ordenes.html' },
         { id: 'wcm-carga', texto: 'Fuentes y parámetros', ruta: 'Routes/wcmPreventivo/carga.html' },
       ] },
+    { id: 'metrologia', texto: 'Metrología', ruta: 'Routes/metrologia/index.html',
+      icono: 'M4 17a8 8 0 1 1 16 0M12 17l4-6M3 21h18' },
     { id: 'pendientes', texto: 'Pendientes', ruta: 'Routes/pendientes/index.html',
       icono: 'M9 4h6v3H9zM9 5H5v16h14V5h-4M9 12h6M9 16h6' },
   ];

@@ -23,7 +23,8 @@
 @media(max-width:420px){.hero-tags{gap:6px;font-size:10px}.hero-tags span:not(:last-child){padding-right:6px}.card-inner{padding:16px}.card p{font-size:12px}.features{font-size:11px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 
-/* Tarjetas de WCM Preventivo y Pendientes */
+/* Tarjetas de WCM Preventivo, Metrología y Pendientes */
+.card--metrologia{--accent:#0b7a75;--tint:#dcf3f1;--decor:radial-gradient(circle at 70% 60%,#a9dcd8 0%,transparent 62%)}
 .card--wcm{--accent:#6b3fa0;--tint:#efe6fa;--decor:radial-gradient(circle at 70% 60%,#cdb3ee 0%,transparent 62%)}
 .card--wcm .icon{font-size:17px}
 .card--pendientes{--accent:#c2560a;--tint:#fff0d9;--decor:linear-gradient(140deg,#ffe7bd,#fff)}
@@ -331,6 +332,48 @@
 
         <a class="open" href="../wcmPreventivo/">
             Abrir WCM Preventivo →
+        </a>
+
+    </div>
+
+</article>
+
+
+<!-- ==========================================
+     METROLOGIA
+=========================================== -->
+
+<article class="card card--metrologia">
+
+    <div class="card-inner">
+
+        <div class="card-header">
+
+            <div class="icon">M</div>
+
+            <h3>Metrología</h3>
+
+        </div>
+
+        <p>
+            Cumplimiento mensual del plan de calibración de
+            instrumentos de aire, vapor, frío, electricidad y agua.
+        </p>
+
+        <ul class="features">
+
+            <li>Calibraciones en fecha según SAP</li>
+
+            <li>Certificados y etiquetas</li>
+
+            <li>Validación de Calidad o metrólogo</li>
+
+            <li>Puntaje WCM del mes</li>
+
+        </ul>
+
+        <a class="open" href="../metrologia/">
+            Abrir Metrología →
         </a>
 
     </div>
