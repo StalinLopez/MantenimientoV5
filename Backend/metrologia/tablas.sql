@@ -7,7 +7,7 @@
 -- Datos fijos del instrumento: sirven para todas sus ordenes
 CREATE TABLE IF NOT EXISTS public.metrologia_instrumentos (
     clave        text PRIMARY KEY,                 -- plan|equipo de SAP
-    servicio     text        NOT NULL DEFAULT '',  -- AIRE, VAPOR, FRIO, ELECTRICIDAD, AGUA, OTRO
+    servicio     text        NOT NULL DEFAULT '',  -- elegido a mano; vacio = sale del texto de SAP
     calibracion  text        NOT NULL DEFAULT '',  -- INTERNA, EXTERNA
     patron       boolean     NOT NULL DEFAULT false,
     proveedor    text        NOT NULL DEFAULT '',

@@ -1,5 +1,7 @@
 from datetime import date, datetime
 from functools import wraps
+import re
+import unicodedata
 
 import psycopg
 from flask import Blueprint, Response, jsonify, request
@@ -21,6 +23,21 @@ bp = Blueprint("metrologia", __name__)
 # en las tablas de tablas.sql
 
 SERVICIOS = {"", "AIRE", "VAPOR", "FRIO", "ELECTRICIDAD", "AGUA", "OTRO"}
+# El servicio sale de la Descripción que sigue a Ubicac.técnica en IW39, como
+# "Estación tratamiento de agua, ETA" o "Vapor". Palabras sin tildes; las que
+# terminan en * aceptan cualquier final. Para reconocer otra, basta agregarla.
+PALABRAS_SERVICIO = {
+    "AGUA": ["AGUA", "AGUAS", "ETA"],
+    "VAPOR": ["VAPOR", "CALDER*"],
+    "AIRE": ["AIRE", "COMPRESOR*"],
+    "FRIO": ["FRIO", "AMONIACO", "REFRIGERA*", "CHILLER*", "GLICOL"],
+    "ELECTRICIDAD": ["ELECTRIC*", "ENERGIA", "SUBESTACION*", "TRANSFORMADOR*"],
+}
+PATRON_SERVICIO = {
+    servicio: re.compile(r"\b(" + "|".join(p.replace("*", r"\w*") for p in palabras) + r")\b")
+    for servicio, palabras in PALABRAS_SERVICIO.items()
+}
+
 CALIBRACIONES = {"", "INTERNA", "EXTERNA"}
 ROLES = {"CALIDAD", "METROLOGO"}
 
@@ -57,7 +74,10 @@ WITH posiciones AS MATERIALIZED (
           AND equipo IN ('', COALESCE(t.equipo::text, ''))
     ) p ON TRUE
 )
-SELECT t.* FROM candidatas t
+-- to_jsonb: si la tabla no tuviera la columna, queda en NULL
+SELECT t.*, to_jsonb(u) ->> 'desc_ubicacion_tecnica' AS desc_ubicacion
+FROM candidatas t
+JOIN public.ordenes u ON u.orden = t.orden
 WHERE t.dice_metrologia OR t.dice_plan_01
 ORDER BY t.fecha_planificada, t.orden
 """
@@ -96,6 +116,13 @@ def validar_fecha(valor, nombre):
         return date.fromisoformat(valor)
     except (TypeError, ValueError):
         raise ValueError(f"'{nombre}' debe ser una fecha válida.") from None
+
+
+def servicio_por_texto(texto):
+    """Servicio segun la descripcion. Vacio si no se reconoce o si nombra varios."""
+    limpio = unicodedata.normalize("NFD", texto).encode("ascii", "ignore").decode().upper()
+    encontrados = [s for s, patron in PATRON_SERVICIO.items() if patron.search(limpio)]
+    return encontrados[0] if len(encontrados) == 1 else ""
 
 
 def clave_instrumento(orden):
@@ -155,6 +182,8 @@ def armar_orden(orden, fila, instrumentos, revisiones, certificados):
     clave = clave_instrumento(orden)
     i = instrumentos.get(clave, {})
     r = revisiones.get(orden["orden"], {})
+    ubicacion = (fila["desc_ubicacion"] or "").strip()
+    automatico = servicio_por_texto(ubicacion)
     texto_fecha = lambda campo: r[campo].isoformat() if r.get(campo) else ""
 
     return dict(
@@ -172,7 +201,10 @@ def armar_orden(orden, fila, instrumentos, revisiones, certificados):
         estadoTiempo=orden["estadoTiempo"],
         exigida=fila["dice_plan_01"],   # PLAN 01xx
         instrumento=clave,
-        servicio=i.get("servicio", ""),
+        ubicacion=ubicacion,
+        servicio=i.get("servicio") or automatico,   # lo elegido a mano manda
+        servicioManual=i.get("servicio", ""),
+        servicioAutomatico=automatico,
         calibracion=i.get("calibracion", ""),
         patron=i.get("patron", False),
         proveedor=i.get("proveedor", ""),
