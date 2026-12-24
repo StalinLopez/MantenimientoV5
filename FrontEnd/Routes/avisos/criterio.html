@@ -89,10 +89,10 @@
       </section>
       <section class="tarjeta">
         <div class="tarjeta-titulo"><h2><label for="fAgrupar">Pendientes por</label></h2>
-          <select class="campo agrupar" id="fAgrupar"><option value="ubicacion_tecnica">Ubicación técnica</option><option value="puesto_trabajo_resp">Puesto de trabajo</option></select></div>
+          <select class="campo agrupar" id="fAgrupar"><option value="puesto_trabajo_resp">Área</option><option value="ubicacion_tecnica">Ubicación técnica</option></select></div>
         <p class="nota" id="notaAreas"></p>
         <div class="tabla-scroll tabla-alta"><table>
-          <thead><tr><th>Área</th><th class="num">Pendientes</th><th class="num">Vencidos</th><th class="num">El más antiguo</th></tr></thead>
+          <thead><tr><th id="tituloAreas">Área</th><th class="num">Pendientes</th><th class="num">Vencidos</th><th class="num">El más antiguo</th></tr></thead>
           <tbody id="tablaAreas"></tbody>
         </table></div>
       </section>
@@ -108,12 +108,12 @@
             <option value="semana">Todos los de la semana</option>
             <option value="incompletos">De la semana, con datos faltantes</option>
           </select></div>
-        <div><label class="etiqueta" for="fPuesto">Puesto de trabajo</label><select class="campo" id="fPuesto"></select></div>
+        <div><label class="etiqueta" for="fPuesto">Área</label><select class="campo" id="fPuesto"></select></div>
         <div><label class="etiqueta" for="fBuscar">Buscar</label><input class="campo" id="fBuscar" type="search" placeholder="Aviso, orden, ubicación o autor"></div>
         <button class="btn btn-linea" id="btnCsv" type="button">Exportar CSV</button>
       </div>
       <div class="tabla-scroll"><table class="tabla-avisos">
-        <thead><tr><th>Aviso</th><th>Descripción</th><th>Ubicación y puesto</th><th>Creado</th><th>Prioridad</th><th>Orden</th><th>Atención</th><th>Datos faltantes</th></tr></thead>
+        <thead><tr><th>Aviso</th><th>Descripción</th><th>Ubicación y área</th><th>Creado</th><th>Prioridad</th><th>Orden</th><th>Atención</th><th>Datos faltantes</th></tr></thead>
         <tbody id="tablaAvisos"></tbody>
       </table></div>
       <div class="tabla-pie"><span id="rango"></span><div class="paginas">

@@ -110,22 +110,29 @@ function pintarSap() {
   }).join('');
 }
 
-// Pendientes por ubicación técnica (área productiva) o por puesto de trabajo
+// Pendientes por área (Mecánico, Eléctrico, Soplado...: la categoría que la carga
+// de la IW28 guarda en puesto_trabajo_resp) o por ubicación técnica.
+// Las áreas salen todas, también las que no tienen pendientes.
 function pintarAreas() {
   const campo = $('fAgrupar').value;
   const todos = avisos.filter(a => !a.atendido);
   const pendientes = todos.filter(a => a.clase !== MAL_LEVANTADO);
   $('notaAreas').textContent = `De todas las semanas, a hoy. Aparte hay ${plural(todos.length - pendientes.length, 'aviso mal levantado', 'avisos mal levantados')} sin atender.`;
-  const areas = [...agrupar(pendientes, a => a[campo] || 'Sin dato')].map(([area, lista]) => ({
+  $('tituloAreas').textContent = $('fAgrupar').selectedOptions[0].textContent;
+  const grupos = agrupar(pendientes, a => a[campo] || 'Sin dato');
+  if (campo === 'puesto_trabajo_resp') {
+    for (const a of avisos) if (a[campo] && !grupos.has(a[campo])) grupos.set(a[campo], []);
+  }
+  const areas = [...grupos].map(([area, lista]) => ({
     area, total: lista.length,
     vencidos: lista.filter(a => a.estadoTiempo === 'VENCIDO').length,
     antiguo: Math.max(...lista.map(a => a.horasAbierto ?? -1))
-  })).sort((a, b) => b.vencidos - a.vencidos || b.total - a.total);
+  })).sort((a, b) => b.vencidos - a.vencidos || b.total - a.total || a.area.localeCompare(b.area));
 
   $('tablaAreas').innerHTML = areas.map(p => `<tr>
     <td class="fuerte">${esc(p.area)}</td><td class="num">${numero(p.total)}</td>
     <td class="num${p.vencidos ? ' bajo' : ''}">${numero(p.vencidos)}</td>
-    <td class="num">${dias(p.antiguo < 0 ? null : p.antiguo)}</td></tr>`).join('')
+    <td class="num">${p.total ? dias(p.antiguo < 0 ? null : p.antiguo) : '—'}</td></tr>`).join('')
     || '<tr><td colspan="4">No hay avisos pendientes.</td></tr>';
 }
 
@@ -261,7 +268,7 @@ function pintarAvisos() {
 }
 
 function exportar() {
-  const filas = [['Aviso', 'Clase', 'Descripción', 'Descripción 1', 'Descripción 2', 'Ubicación técnica', 'Puesto', 'Fecha', 'Hora', 'Autor', 'Prioridad SAP', 'Plazo (horas)', 'Orden', 'Atención', 'Días abierto', 'Datos faltantes'],
+  const filas = [['Aviso', 'Clase', 'Descripción', 'Descripción 1', 'Descripción 2', 'Ubicación técnica', 'Área', 'Fecha', 'Hora', 'Autor', 'Prioridad SAP', 'Plazo (horas)', 'Orden', 'Atención', 'Días abierto', 'Datos faltantes'],
     ...vista.map(a => [a.notificacion, a.clase.nombre, a.descripcion, a.descripcion1, a.descripcion2, a.ubicacion_tecnica, a.puesto_trabajo_resp, a.fecha_Aviso, a.hora_creacion,
       a.autor, a.prioridad, a.clase.plazo, a.orden, atencionDe(a).texto, a.horasAbierto == null ? '' : Math.floor(a.horasAbierto / 24), a.faltantes.join(', ')])];
   const csv = filas.map(f => f.map(c => `"${String(c ?? '').replace(/"/g, '""')}"`).join(';')).join('\r\n');
@@ -318,7 +325,7 @@ $('btnCsv').addEventListener('click', exportar);
     $('filtroDia').max = hoyLocal();
     $('filtroSemana').innerHTML = Array.from({ length: SEMANAS_EN_LISTA }, (_, i) => sumarDias(actual, -7 * i))
       .map(l => `<option value="${l}">${nombreSemana(l)}</option>`).join('');
-    $('fPuesto').innerHTML = '<option value="">Todos los puestos</option>'
+    $('fPuesto').innerHTML = '<option value="">Todas las áreas</option>'
       + [...new Set(avisos.map(a => a.puesto_trabajo_resp).filter(Boolean))].sort().map(p => `<option>${esc(p)}</option>`).join('');
     pintarAreas();
     // Por defecto la semana anterior: es la que ya se puede evaluar completa
