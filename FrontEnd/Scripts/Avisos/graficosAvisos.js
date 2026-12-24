@@ -642,7 +642,7 @@ function renderCharts(
     const promedioResponsable =
         averageBy(
             data,
-            "responsable",
+            "area",
             "dias"
         )
         .sort(
@@ -791,7 +791,7 @@ function drawResponsablesEstado(canvas, data) {
     const grupos = new Map();
     for (const a of data) {
         if (a.estadoFinal === "Revisar") continue;
-        const k = a.responsable;
+        const k = a.area;
         if (!grupos.has(k)) grupos.set(k, [0,0]);
         grupos.get(k)[a.estadoFinal === "Aviso cerrado" ? 1 : 0]++;
     }
@@ -801,15 +801,16 @@ function drawResponsablesEstado(canvas, data) {
     const left=Math.min(115,width*.34), right=30, top=32;
     const max=Math.max(...rows.map(([,v])=>v[0]+v[1]),1);
     const step=Math.max(1,(height-top-8)/rows.length), area=Math.max(1,width-left-right);
+    const alto=Math.max(1,Math.min(20,step-4));
     ctx.font="10px Segoe UI"; ctx.textAlign="left";
     ctx.fillStyle=COLORS.red; ctx.fillText("■ Abiertos",left,12);
     ctx.fillStyle=COLORS.green; ctx.fillText("■ Cerrados",left+75,12);
     rows.forEach(([label,[a,c]],i)=>{
-        const y=top+i*step, wa=area*a/max, wc=area*c/max;
+        const y=top+i*step, wa=area*a/max, wc=area*c/max, base=y+alto/2+4;
         ctx.font="10px Segoe UI"; ctx.fillStyle=COLORS.dark; ctx.textAlign="right";
-        ctx.fillText(label.slice(0,19),left-5,y+Math.min(11,step));
-        ctx.fillStyle=COLORS.red; ctx.fillRect(left,y,wa,Math.max(1,step-4));
-        ctx.fillStyle=COLORS.green; ctx.fillRect(left+wa,y,wc,Math.max(1,step-4));
-        ctx.fillStyle=COLORS.dark; ctx.textAlign="left"; ctx.fillText(String(a+c),left+wa+wc+4,y+Math.min(11,step));
+        ctx.fillText(label.slice(0,19),left-5,base);
+        ctx.fillStyle=COLORS.red; ctx.fillRect(left,y,wa,alto);
+        ctx.fillStyle=COLORS.green; ctx.fillRect(left+wa,y,wc,alto);
+        ctx.fillStyle=COLORS.dark; ctx.textAlign="left"; ctx.fillText(String(a+c),left+wa+wc+4,base);
     });
 }

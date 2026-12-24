@@ -40,6 +40,7 @@ function unirAvisos(avisos, tiempos) {
     const fecha = a.fecha_Aviso.split('/').reverse().join('-');
     return {
       ...a, fecha,
+      area: areaDe(a.responsable),
       semana: fecha && lunesDe(fecha),
       atendido: t.atendido,
       estadoTiempo: t.estadoTiempo,

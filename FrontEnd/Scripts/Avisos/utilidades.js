@@ -200,11 +200,9 @@ function estadoFinalAviso(aviso) {
     return aviso.atendido ? "Aviso cerrado" : "Aviso abierto";
 }
 function normalizarAviso(aviso) {
-    const puesto = String(aviso.ptoTrabajo ?? "").trim();
-    const categorias = {E_MEC:"Mecánico", E_ELE:"Eléctrico", E_SOP:"Soplado", E_ACM:"Calidad", E_INS:"Infraestructura", E_AUT:"Automatización", E_IEF:"Instrumentación", E_OPE:"Operativo"};
-    const categoria = Object.entries(categorias).find(([codigo, nombre]) => puesto.toUpperCase().includes(codigo) || puesto.toLowerCase() === nombre.toLowerCase());
+    const responsable = aviso.responsable || "Sin clasificar";
     // La API envia la fecha de aviso como "fecha_Aviso" (DD/MM/AAAA)
     const fechaAviso = aviso.fechaAviso || aviso.fecha_Aviso || "";
     const fechaISO = fechaAviso.split("/").reverse().join("-");
-    return {...aviso, fechaAviso, fechaISO, responsable: categoria?.[1] || aviso.responsable || puesto || "Sin clasificar", estadoFinal: estadoFinalAviso(aviso), estadoTiempo: aviso.estadoTiempo || "Sin dato", clasificacion: aviso.clasificacion || "Sin dato"};
+    return {...aviso, fechaAviso, fechaISO, responsable, area: areaDe(responsable), estadoFinal: estadoFinalAviso(aviso), estadoTiempo: aviso.estadoTiempo || "Sin dato", clasificacion: aviso.clasificacion || "Sin dato"};
 }
