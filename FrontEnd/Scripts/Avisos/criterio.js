@@ -160,6 +160,7 @@ function pintarRevision(revision) {
 
   entrevistas = (revision?.entrevistas || []).map(e => ({ ...e }));
   pintarEntrevistas();
+  $('puntoEntrevistas').open = entrevistas.length > 0;
   $('observaciones').value = revision?.observaciones || '';
   $('accionMejora').value = revision?.accionMejora || '';
   $('revisor').value = revision?.revisor || '';
@@ -180,10 +181,11 @@ const leerMarcas = () => Object.fromEntries(MARCAS
   .map(m => [m.id, $('puntos').querySelector(`input[name="${m.id}"]:checked`)?.value]).filter(([, v]) => v));
 
 function pintarPuntaje() {
+  $('estadoEntrevistas').textContent = entrevistas.length ? plural(entrevistas.length, 'entrevista', 'entrevistas') : 'Pendiente';
   const puntaje = puntajeSemana(leerMarcas(), entrevistas);
   $('kPuntaje').innerHTML = puntaje == null ? '—' : `${puntaje} <small>/ 3</small>`;
   $('nPuntaje').textContent = puntaje == null ? 'Marque la información y la atención'
-    : puntaje === 1 && !entrevistas.length ? 'Faltan las entrevistas'
+    : puntaje === 1 && !entrevistas.length ? `${numero(puntaje / PUNTAJE_MAXIMO * PESO_SEMANAL)} de ${PESO_SEMANAL} puntos · 1 es el máximo sin entrevistas`
     : `${numero(puntaje / PUNTAJE_MAXIMO * PESO_SEMANAL)} de ${PESO_SEMANAL} puntos del checklist`;
 }
 
@@ -284,6 +286,8 @@ $('formulario').addEventListener('input', e => {
   cambioRevision();
 });
 $('formulario').addEventListener('submit', e => { e.preventDefault(); conBoton($('btnGuardar'), guardar); });
+// Si falta el área de una entrevista, se abre la sección para verla
+$('entrevistas').addEventListener('invalid', () => { $('puntoEntrevistas').open = true; }, true);
 $('btnEntrevista').addEventListener('click', () => {
   entrevistas.push({ area: '', coordinador: '', resultado: 'cumple' });
   pintarEntrevistas();
