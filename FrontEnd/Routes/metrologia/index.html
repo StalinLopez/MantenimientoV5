@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Metrología | Portal de Mantenimiento</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="../styles/wcmPreventivo/styles.css">
+<link rel="stylesheet" href="../styles/comun/menu.css">
+<link rel="stylesheet" href="../styles/metrologia/styles.css">
+</head>
+<body>
+<aside class="menu-portal" id="menuPortal" data-activo="metrologia"></aside>
+<script src="../../Scripts/comun/menu.js"></script>
+
+<div class="app-shell">
+
+  <main class="contenido">
+    <header class="encabezado">
+      <div>
+        <p class="encabezado-antetitulo">Criterio WCM mensual de mantenimiento preventivo</p>
+        <h1>Metrología</h1>
+      </div>
+      <div class="encabezado-acciones">
+        <label for="filtroMes">Mes</label>
+        <select class="campo" id="filtroMes"></select>
+        <label for="filtroDia">Día</label>
+        <input class="campo" id="filtroDia" type="date">
+      </div>
+    </header>
+
+    <p class="mensaje aviso" id="avisoTablas" hidden>Todavía no se pueden guardar certificados ni validaciones: falta ejecutar Backend/metrologia/tablas.sql en Neon.</p>
+    <p class="mensaje cargando" id="mensaje" role="status">Consultando los datos de SAP…</p>
+
+    <div id="contenidoMetrologia" hidden>
+
+      <!-- RESULTADO DEL PERIODO -->
+      <section class="rejilla cuatro" aria-label="Resultado del período">
+        <article class="tarjeta kpi">
+          <p class="nombre">Calibraciones planificadas</p>
+          <p class="valor" id="kTotal"></p>
+          <p class="nota" id="kPendientes"></p>
+        </article>
+        <article class="tarjeta kpi">
+          <p class="nombre">Ejecutadas en fecha</p>
+          <p class="valor" id="kCumplimiento"></p>
+          <p class="nota" id="kEnFecha"></p>
+        </article>
+        <article class="tarjeta kpi">
+          <p class="nombre">Fuera de fecha</p>
+          <p class="valor" id="kFuera"></p>
+          <p class="nota" id="kFueraDetalle"></p>
+        </article>
+        <article class="tarjeta kpi kpi-puntaje">
+          <p class="nombre">Puntaje para el checklist</p>
+          <p class="valor" id="kPuntaje"></p>
+          <p class="nota" id="kPuntajeNota"></p>
+        </article>
+      </section>
+
+      <div class="rejilla dos">
+        <section class="tarjeta">
+          <div class="tarjeta-titulo"><h2>Evidencias que pide el checklist</h2></div>
+          <ul class="lista-mejoras" id="listaEvidencias"></ul>
+          <p class="nota nota-pie">Puntaje: 3 con el 100 % en fecha y las tres evidencias, 1 desde el 80 % con las tres evidencias, 0 por debajo del 80 % o si falta una evidencia.</p>
+        </section>
+        <section class="tarjeta">
+          <div class="tarjeta-titulo"><h2>Cumplimiento por servicio</h2></div>
+          <div class="tabla-scroll">
+            <table class="tabla-criterios">
+              <thead><tr><th>Servicio</th><th class="num">Planificadas</th><th class="num">En fecha</th><th class="num">Con certificado</th><th class="num">Validadas</th></tr></thead>
+              <tbody id="tablaServicios"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <section class="tarjeta bloque" id="seccionExternas" hidden>
+        <div class="tarjeta-titulo"><h2>Calibraciones externas por coordinar</h2><span class="nota">Atrasadas y de los próximos 45 días</span></div>
+        <ul class="lista-mejoras" id="listaExternas"></ul>
+      </section>
+
+      <!-- ORDENES -->
+      <section class="tarjeta filtros" aria-label="Filtros de calibraciones">
+        <div class="filtros-metrologia">
+          <div><label class="etiqueta" for="filtroServicio">Servicio</label><select class="campo" id="filtroServicio"></select></div>
+          <div><label class="etiqueta" for="filtroCalibracion">Calibración</label><select class="campo" id="filtroCalibracion"></select></div>
+          <div><label class="etiqueta" for="filtroEstado">Estado</label><select class="campo" id="filtroEstado"></select></div>
+          <div><label class="etiqueta" for="filtroTexto">Buscar</label><input class="campo" id="filtroTexto" type="search" placeholder="Orden, plan o equipo"></div>
+        </div>
+      </section>
+      <section class="tarjeta tabla-ordenes">
+        <div class="tabla-scroll">
+          <table class="tabla-fondo">
+            <thead><tr><th>Orden</th><th>Instrumento</th><th>Servicio</th><th>Calibración</th><th>Planificada</th><th>Ejecutada</th><th>Estado</th><th>Certificado</th><th><span class="solo-lector">Acciones</span></th></tr></thead>
+            <tbody id="tablaOrdenes"></tbody>
+          </table>
+        </div>
+      </section>
+      <p class="tabla-pie" id="pieOrdenes"></p>
+    </div>
+  </main>
+</div>
+
+<!-- REGISTRO DE UNA CALIBRACION -->
+<dialog class="registro" id="registro" aria-labelledby="registroTitulo">
+  <form id="formRegistro">
+    <header class="registro-cabecera">
+      <div><h2 id="registroTitulo"></h2><p class="nota" id="registroDetalle"></p></div>
+      <button class="btn-texto" id="btnCerrar" type="button">Cerrar</button>
+    </header>
+    <p class="mensaje error" id="registroError" role="alert" hidden></p>
+
+    <fieldset>
+      <legend>Instrumento</legend>
+      <p class="nota">Se conserva para las próximas órdenes del mismo plan y equipo.</p>
+      <div class="registro-campos">
+        <div><label class="etiqueta" for="rServicio">Servicio</label><select class="campo" id="rServicio"></select></div>
+        <div><label class="etiqueta" for="rCalibracion">Calibración</label><select class="campo" id="rCalibracion"></select></div>
+        <div class="solo-externa"><label class="etiqueta" for="rProveedor">Proveedor</label><input class="campo" id="rProveedor" maxlength="120"></div>
+        <label class="casilla"><input type="checkbox" id="rPatron"> Es instrumento patrón</label>
+      </div>
+    </fieldset>
+
+    <fieldset class="solo-externa">
+      <legend>Envío al proveedor</legend>
+      <div class="registro-campos">
+        <div><label class="etiqueta" for="rEnviado">Fecha de envío</label><input class="campo" id="rEnviado" type="date"></div>
+        <div><label class="etiqueta" for="rRetornado">Fecha de retorno</label><input class="campo" id="rRetornado" type="date"></div>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Certificado o etiqueta</legend>
+      <ul class="lista-certificados" id="rCertificados"></ul>
+      <button class="btn btn-archivo" id="btnSubir" type="button">Subir PDF o foto</button>
+      <input id="rArchivo" type="file" accept="image/jpeg,image/png,application/pdf" hidden>
+      <span class="nota">Hasta 4 MB</span>
+    </fieldset>
+
+    <fieldset>
+      <legend>Validación</legend>
+      <p class="nota" id="rValidado"></p>
+      <div class="registro-campos">
+        <div><label class="etiqueta" for="rValidadoPor">Validado por</label><input class="campo" id="rValidadoPor" maxlength="80"></div>
+        <div><label class="etiqueta" for="rValidadoRol">Área</label><select class="campo" id="rValidadoRol"></select></div>
+      </div>
+    </fieldset>
+
+    <label class="etiqueta" for="rObservacion">Observación</label>
+    <textarea class="campo" id="rObservacion" maxlength="1000"></textarea>
+
+    <footer class="registro-pie"><button class="btn" id="btnGuardar" type="submit">Guardar</button></footer>
+  </form>
+</dialog>
+
+<script src="../../Scripts/wcmPreventivo/calculos.js"></script>
+<script src="../../Scripts/wcmPreventivo/datos.js"></script>
+<script src="../../Scripts/wcmPreventivo/comun.js"></script>
+<script src="../../Scripts/comun/filtroFecha.js"></script>
+<script src="../../Scripts/metrologia/calculos.js"></script>
+<script src="../../Scripts/metrologia/main.js"></script>
+</body>
+</html>

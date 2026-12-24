@@ -1,0 +1,28 @@
+/* =====================================================
+   METROLOGIA
+   Usa los estilos de WCM Preventivo; aquí solo lo propio
+===================================================== */
+
+.quitar-dia { padding: 0 6px; border: 0; background: none; color: var(--azul); cursor: pointer; }
+.filtros-metrologia, .registro-campos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+#listaEvidencias li, #listaExternas li { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+
+.btn-texto.enlace { padding: 0; text-align: left; }
+.tabla-ordenes .tabla-scroll { position: relative; }   /* el texto oculto no ensancha la página */
+
+/* ---------- Registro de una calibración ---------- */
+.registro { width: min(680px, calc(100vw - 24px)); max-height: calc(100vh - 40px); padding: 24px; border: 0; border-radius: 12px; color: var(--texto); }
+.registro::backdrop { background: #14202e80; }
+.registro-cabecera { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+.registro fieldset { min-width: 0; margin: 0 0 20px; padding: 0; border: 0; }
+.registro legend { margin-bottom: 6px; padding: 0; font-weight: 600; }
+.registro fieldset > .nota { margin-bottom: 10px; }
+.registro-campos { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: end; }
+.casilla { display: flex; align-items: center; gap: 8px; min-height: 44px; }
+.registro-pie { display: flex; justify-content: flex-end; margin-top: 18px; }
+.lista-certificados { margin: 0 0 10px; padding: 0; list-style: none; }
+.lista-certificados li { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; overflow-wrap: anywhere; }
+.lista-certificados .btn-texto { color: var(--rojo); }
+
+@media (max-width: 1150px) { .filtros-metrologia { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .filtros-metrologia, .registro-campos { grid-template-columns: minmax(0, 1fr); } }
