@@ -207,7 +207,7 @@ function tiempoPlanificado(plan) {
 // Las instrucciones clave son los procedimientos: el texto de cada actividad
 function evaluarInstrucciones(plan) {
   if (!plan) return ['revisar', 'No se pudieron consultar los procedimientos de IW49N.'];
-  if (!plan.actividades) return ['revisar', 'La orden no tiene procedimientos cargados de IW49N.'];
+  if (!plan.actividades) return ['no', 'La orden no tiene ninguna actividad en IW49N.'];
   if (!plan.conTexto) return ['no', `Las actividades de la orden (${plan.actividades}) no tienen texto en IW49N.`];
   return ['cumple', `La orden tiene ${plural(plan.conTexto, 'procedimiento', 'procedimientos')} en IW49N.`];
 }

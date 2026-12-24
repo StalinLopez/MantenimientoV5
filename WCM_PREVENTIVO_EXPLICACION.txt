@@ -166,8 +166,8 @@ Qué órdenes entran en el mes:
 
     Instrucciones clave: son los procedimientos de la orden, es decir, el
     texto breve de cada actividad en IW49N. Cumple si hay al menos uno con
-    texto, y no cumple si ninguno lo tiene. Pide comprobarlo si la orden no
-    tiene actividades cargadas. El detalle de la orden los muestra todos.
+    texto. No cumple si ninguno lo tiene o si la orden no tiene actividades.
+    El detalle de la orden los muestra todos.
 
 4.9 Resultado de una orden
     Pendiente    falta marcar alguna de las 13 características
@@ -192,7 +192,7 @@ Las APIs no traen estos datos, así que el módulo dice "Comprobar en SAP":
 
   IA03   repuestos de cada operación, si hubo salidas de almacén
          (IA09 solo trae el nombre de la hoja de ruta)
-  IW49N  horas, tiempo de paro y procedimientos, solo en los casos indicados en 4.5 y 4.8
+  IW49N  horas y tiempo de paro, solo en los casos indicados en 4.5 y 4.8
   MB25   reservas de la orden (MB51 solo muestra lo que ya salió)
   CAPEX  medida de inversión de los repuestos comprados por contingencia
 
