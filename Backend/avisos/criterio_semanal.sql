@@ -1,7 +1,7 @@
 -- =====================================================
 -- CRITERIO SEMANAL DE AVISOS (PLANIFICACION A CORTO PLAZO)
 -- =====================================================
--- Ejecutar UNA sola vez en Neon (SQL Editor).
+-- Ejecutar en Neon (SQL Editor). Se puede repetir sin perder datos.
 -- No modifica ni borra ninguna tabla existente.
 
 -- Una fila por semana revisada
@@ -14,3 +14,8 @@ CREATE TABLE IF NOT EXISTS public.avisos_criterio_semanal (
     revisor        text        NOT NULL DEFAULT '',
     actualizado    timestamptz NOT NULL DEFAULT now()
 );
+
+-- {"documento": "...", "anomalias": 60, "fechaReunion": "AAAA-MM-DD"}
+-- Aparte, para que tambien la reciba quien ya habia creado la tabla
+ALTER TABLE public.avisos_criterio_semanal
+    ADD COLUMN IF NOT EXISTS evidencia jsonb NOT NULL DEFAULT '{}';

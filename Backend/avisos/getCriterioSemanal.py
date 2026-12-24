@@ -17,10 +17,10 @@ bp = Blueprint("criterio_semanal", __name__)
 # Guarda lo que marca la persona que revisa cada semana.
 # Los datos de los avisos salen de /api/iw28/consultar y
 # /api/avisos/estado-tiempo.
-# La tabla se crea una sola vez con criterio_semanal.sql
+# La tabla se crea con criterio_semanal.sql
 
 # Mismas claves que MARCAS en FrontEnd/Scripts/Avisos/criterio.js
-MARCAS = {"metodo", "informacion", "atencion"}
+MARCAS = {"metodo", "registro", "informacion", "atencion"}
 RESULTADOS = {"cumple", "no"}
 MAXIMO_ENTREVISTAS = 50
 
@@ -35,7 +35,7 @@ def proteger(funcion):
         except ValueError as error:
             return jsonify(ok=False, error=str(error)), 400
 
-        except psycopg.errors.UndefinedTable:
+        except (psycopg.errors.UndefinedTable, psycopg.errors.UndefinedColumn):
             return jsonify(
                 ok=False,
                 codigo="SIN_TABLAS",
@@ -98,21 +98,64 @@ def validar_entrevistas(valor):
     return entrevistas
 
 
+def validar_evidencia(valor):
+    """Documento del metodo, anomalias reportadas y reunion de la semana."""
+
+    if not isinstance(valor, dict):
+        raise ValueError("Falta la evidencia de la semana.")
+
+    anomalias = valor.get("anomalias")
+    if anomalias is not None and (
+        type(anomalias) is not int or not 0 <= anomalias <= 100000
+    ):
+        raise ValueError("Las anomalías reportadas deben ser un número entero.")
+
+    reunion = validar_texto(valor.get("fechaReunion"), "fecha de la reunión", 10)
+    if reunion:
+        try:
+            date.fromisoformat(reunion)
+        except ValueError:
+            raise ValueError("La fecha de la reunión no es válida.") from None
+
+    return dict(
+        documento=validar_texto(valor.get("documento"), "documento", 300),
+        anomalias=anomalias,
+        fechaReunion=reunion,
+    )
+
+
 @bp.get("/api/avisos/criterio/<semana>")
 @proteger
 def leer_criterio(semana):
 
+    semana = validar_semana(semana)
+
     with conectar() as conexion, conexion.cursor() as cursor:
         cursor.execute(
             "SELECT * FROM public.avisos_criterio_semanal WHERE semana = %s",
-            (validar_semana(semana),)
+            (semana,)
         )
         fila = cursor.fetchone()
 
+        # El metodo no cambia cada semana: se propone el ultimo documento
+        cursor.execute(
+            """
+            SELECT evidencia ->> 'documento' AS documento
+            FROM public.avisos_criterio_semanal
+            WHERE semana < %s AND evidencia ->> 'documento' <> ''
+            ORDER BY semana DESC LIMIT 1
+            """,
+            (semana,)
+        )
+        anterior = cursor.fetchone()
+
     # null: la semana aun no se revisa
-    return jsonify(ok=True, data=fila and dict(
+    documento = anterior["documento"] if anterior else ""
+
+    return jsonify(ok=True, documentoAnterior=documento, data=fila and dict(
         marcas=fila["marcas"],
         entrevistas=fila["entrevistas"],
+        evidencia=fila["evidencia"],
         observaciones=fila["observaciones"],
         accionMejora=fila["accion_mejora"],
         revisor=fila["revisor"],
@@ -131,6 +174,7 @@ def guardar_criterio(semana):
         semana,
         Jsonb(validar_marcas(datos.get("marcas"))),
         Jsonb(validar_entrevistas(datos.get("entrevistas"))),
+        Jsonb(validar_evidencia(datos.get("evidencia"))),
         validar_texto(datos.get("observaciones"), "observaciones", 2000),
         validar_texto(datos.get("accionMejora"), "acción de mejora", 2000),
         validar_texto(datos.get("revisor"), "revisor", 80),
@@ -140,11 +184,13 @@ def guardar_criterio(semana):
         cursor.execute(
             """
             INSERT INTO public.avisos_criterio_semanal
-                (semana, marcas, entrevistas, observaciones, accion_mejora, revisor)
-            VALUES (%s, %s, %s, %s, %s, %s)
+                (semana, marcas, entrevistas, evidencia,
+                 observaciones, accion_mejora, revisor)
+            VALUES (%s, %s, %s, %s, %s, %s, %s)
             ON CONFLICT (semana) DO UPDATE SET
                 marcas = EXCLUDED.marcas,
                 entrevistas = EXCLUDED.entrevistas,
+                evidencia = EXCLUDED.evidencia,
                 observaciones = EXCLUDED.observaciones,
                 accion_mejora = EXCLUDED.accion_mejora,
                 revisor = EXCLUDED.revisor,

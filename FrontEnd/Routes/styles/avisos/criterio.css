@@ -32,3 +32,7 @@
 .tarjeta-titulo .agrupar { width: auto; }
 .tabla-alta { max-height: 520px; overflow-y: auto; }
 .tablas-semana { align-items: start; }
+
+/* Marca y evidencia de cada punto */
+.punto-campos { display: flex; flex-wrap: wrap; align-items: end; gap: 10px 20px; }
+.punto-campos > div { flex: 0 1 420px; }
