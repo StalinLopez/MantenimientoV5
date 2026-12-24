@@ -122,6 +122,12 @@ const Almacen = (() => {
   // Pasa a Neon lo guardado en este navegador, sin pisar revisiones ya marcadas.
   // Las marcas van al final: si algo falla, se puede repetir y continua.
   async function pasarAlServidor() {
+    // Los parametros solo si nadie los guardo aun en Neon
+    const propios = await promesa((await leer('parametros')).get(1));
+    if (propios && !(await pedir('/api/wcm/parametros')).data) {
+      await servidor.guardarParametros({ ...PARAMETROS_DEFECTO, ...propios });
+    }
+
     let omitidas = 0;
     for (const { orden, evidencias, actualizado, ...datos } of await local.revisiones()) {
       await servidor.agregar([orden], datos.mes);

@@ -56,8 +56,26 @@
             <li><strong>MB51:</strong> repuestos, solo si la orden no tiene salidas de almacén.</li>
             <li><strong>IW49N:</strong> horas planificadas y tiempo de paro, solo si la orden no tiene actividades cargadas, aún no tiene horas notificadas o usa una unidad que no se puede convertir.</li>
             <li><strong>MB25:</strong> reservas de la orden. MB51 solo muestra lo que ya salió del almacén.</li>
-            <li><strong>CAPEX:</strong> medida de inversión de los repuestos comprados por contingencia.</li>
+            <li><strong>CAPEX:</strong> SAP no lo registra en las órdenes. Se toma de la lista de esta página.</li>
           </ul>
+        </section>
+
+        <!-- ORDENES CAPEX -->
+        <section class="tarjeta" id="ordenesCapex">
+          <h2>Órdenes CAPEX por contingencia</h2>
+          <p class="nota">Registre solo las órdenes pagadas con CAPEX. Con medida de inversión cumplen, sin medida no cumplen. Las demás salen como No aplica.</p>
+          <form class="capex-campos" id="formCapex" novalidate>
+            <div><label class="etiqueta" for="capexOrden">Orden</label><input class="campo" id="capexOrden" inputmode="numeric" maxlength="20"></div>
+            <div><label class="etiqueta" for="capexMedida">Medida de inversión</label><input class="campo" id="capexMedida" maxlength="100"></div>
+            <div><label class="etiqueta" for="capexMonto">Monto (USD)</label><input class="campo" id="capexMonto" type="number" min="0" max="1000000000" step="0.01"></div>
+            <button class="btn btn-linea" type="submit">Agregar</button>
+          </form>
+          <div class="tabla-scroll">
+            <table>
+              <thead><tr><th>Orden</th><th>Medida de inversión</th><th class="num">Monto</th><th></th></tr></thead>
+              <tbody id="tablaCapex"></tbody>
+            </table>
+          </div>
         </section>
 
         <!-- LINEAS CRITICAS -->

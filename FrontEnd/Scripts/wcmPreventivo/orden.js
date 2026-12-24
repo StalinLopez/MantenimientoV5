@@ -89,8 +89,8 @@ function pintarCriterios() {
         const sap = fila.criterios[c.id];
         const opciones = [['cumple', 'Cumple'], ['no', 'No cumple'], ...(c.na ? [['na', 'No aplica']] : [])];
         return `<li>
-          <div class="criterio-titulo"><strong>${c.nombre}</strong>${c.id === 'capex' ? '' : pildora(SUGERENCIAS[sap.sugerencia])}</div>
-          <p class="nota">${esc(sap.texto)}</p>
+          <div class="criterio-titulo"><strong>${c.nombre}</strong>${pildora((c.id === 'capex' ? SUGERENCIAS_CAPEX : SUGERENCIAS)[sap.sugerencia])}</div>
+          <p class="nota">${esc(sap.texto)}${c.id === 'capex' ? ' <a href="carga.html#ordenesCapex">Ver la lista CAPEX</a>' : ''}</p>
           <fieldset class="segmentos"><legend class="solo-lector">${c.nombre}</legend>
             ${opciones.map(([valor, texto]) => `<label><input type="radio" name="${c.id}" value="${valor}"
               ${revision?.marcas[c.id] === valor ? 'checked' : ''}><span>${texto}</span></label>`).join('')}
@@ -138,7 +138,7 @@ function usarSugerencias() {
   }
   if (llenas) cambio();
   mostrarMensaje(llenas
-    ? `Se marcaron ${plural(llenas, 'característica', 'características')} con lo que dice SAP. Revíselas antes de guardar.`
+    ? `Se marcaron ${plural(llenas, 'característica', 'características')} con lo que dicen SAP y la lista CAPEX. Revíselas antes de guardar.`
     : 'No quedan características que SAP pueda sugerir.', 'aviso');
 }
 

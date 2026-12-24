@@ -28,6 +28,13 @@ const SUGERENCIAS = {
   revisar: { clase: 'medio', texto: 'Comprobar en SAP' }
 };
 
+// La lista CAPEX se lleva en el portal, no viene de SAP
+const SUGERENCIAS_CAPEX = {
+  cumple: { clase: 'ok',   texto: 'Lista CAPEX: cumple' },
+  no:     { clase: 'bajo', texto: 'Lista CAPEX: no cumple' },
+  na:     { clase: 'info', texto: 'Lista CAPEX: no aplica' }
+};
+
 const RESULTADOS = {
   fuera:     { clase: '',      texto: 'Sin elegir' },
   pendiente: { clase: 'medio', texto: 'Pendiente' },
