@@ -22,6 +22,7 @@ from materiales.getMateriales import bp as materiales_bp
 from materiales.getMovimientos import bp as movimientos_bp
 from operaciones.getOperaciones import bp as operaciones_bp
 from wcmPreventivo.getRevisiones import bp as wcm_preventivo_bp
+from metrologia.getMetrologia import bp as metrologia_bp
 
 
 
@@ -78,6 +79,7 @@ app.register_blueprint(materiales_bp)
 app.register_blueprint(movimientos_bp)
 app.register_blueprint(operaciones_bp)
 app.register_blueprint(wcm_preventivo_bp)
+app.register_blueprint(metrologia_bp)
 
 if __name__ == "__main__":
     app.run(host="127.0.0.1", port=5002)
