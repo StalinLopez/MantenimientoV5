@@ -115,12 +115,12 @@ function pintarOrdenes() {
 
   const lista = base.filter(o => cumple(servicio, o.servicio) && cumple(calibracion, o.calibracion)
     && (!estado || estadoDe(o).id === estado)
-    && normalizar(`${o.orden} ${o.plan} ${o.descripcion} ${o.equipo} ${o.descripcionEquipo} ${o.proveedor}`).includes(texto));
+    && normalizar(`${o.orden} ${o.plan} ${o.descripcion} ${o.equipo} ${o.descripcionEquipo} ${o.ubicacion} ${o.proveedor}`).includes(texto));
 
   $('tablaOrdenes').innerHTML = lista.map(o => `<tr>
     <td class="fuerte">${esc(o.orden)}<small>${o.plan ? `Plan ${esc(o.plan)}` : 'Sin plan'}</small></td>
     <td>${esc(o.descripcion)}<small>${esc([o.equipo, o.descripcionEquipo].filter(Boolean).join(' · '))}</small></td>
-    <td>${porServicio(o)}</td>
+    <td>${porServicio(o)}<small>${esc(o.ubicacion)}</small></td>
     <td>${TIPOS_CALIBRACION[o.calibracion] || 'Sin asignar'}${o.patron ? '<small>Patrón</small>' : ''}</td>
     <td>${fechaCorta(o.fechaPlan)}</td>
     <td>${fechaCorta(o.fechaReal)}${o.dias > 0 ? `<small>${plural(o.dias, 'día', 'días')} después</small>` : ''}</td>
@@ -176,7 +176,11 @@ function abrirRegistro(numeroOrden) {
   mostrarErrorRegistro('');
   $('registroTitulo').textContent = abierta.descripcion || `Orden ${abierta.orden}`;
   $('registroDetalle').textContent = `Orden ${abierta.orden} · ${estadoDe(abierta).texto} · Planificada ${fechaCorta(abierta.fechaPlan)}`;
-  $('rServicio').value = abierta.servicio;
+  // Vacio = el que sale del texto de SAP
+  $('rServicio').options[0].textContent = abierta.servicioAutomatico
+    ? `Automático: ${SERVICIOS[abierta.servicioAutomatico]}` : 'Sin asignar';
+  $('rServicio').value = abierta.servicioManual;
+  $('rUbicacion').textContent = abierta.ubicacion ? `Ubicación en SAP: ${abierta.ubicacion}` : 'SAP no trae la descripción de la ubicación.';
   $('rCalibracion').value = abierta.calibracion;
   $('rProveedor').value = abierta.proveedor;
   $('rPatron').checked = abierta.patron;
