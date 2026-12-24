@@ -130,10 +130,3 @@ body{background:var(--bg);color:var(--text)}
 .charts-grid.charts-grid-bottom > .panel-monthly-trend {grid-column:auto!important}
 .charts-grid .panel .chart-canvas-wrap {height:300px!important;min-height:300px!important}
 .charts-grid .panel .panel-header {min-height:65px!important}
-
-
-/* Criterio WCM que mide el módulo */
-.criterio-aviso { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; margin-bottom: 18px; padding: 14px 20px; border-left: 5px solid #5e3383; border-radius: 12px; background: #f3edf8; color: #3f2160; font-size: 13px; text-decoration: none; }
-.criterio-aviso strong { display: block; margin-bottom: 2px; font-size: 14px; }
-.criterio-aviso:hover b { text-decoration: underline; }
-.criterio-aviso:focus-visible { outline: 3px solid #5e3383; outline-offset: 2px; }
