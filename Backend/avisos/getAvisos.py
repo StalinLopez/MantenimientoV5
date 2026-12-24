@@ -212,7 +212,7 @@ def consultar_iw28():
 
             clasificacion = CLASIFICACIONES.get(
                 (fila["clase_aviso"] or "").strip(),
-                "Mal ejecutada"
+                "Mal levantada"
             )
 
             estado_aviso = ESTADOS.get(
@@ -276,6 +276,15 @@ def consultar_iw28():
                 "hora_creacion": hora,
 
                 "puesto_trabajo_resp": puesto,
+
+                "ubicacion_tecnica":
+                    (fila["ubicacion_tecnica"] or "").strip(),
+
+                "prioridad":
+                    (fila["prioridad"] or "").strip(),
+
+                "autor":
+                    (fila["autor_aviso"] or "").strip(),
 
                 "fechaContab": "",
 

@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Criterio semanal | Control de Avisos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="../styles/wcmPreventivo/styles.css">
+<link rel="stylesheet" href="../styles/avisos/criterio.css">
+<link rel="stylesheet" href="../styles/comun/menu.css">
+</head>
+<body>
+<aside class="menu-portal" id="menuPortal" data-activo="avisos-criterio">
+  <div class="sidebar-estado">
+      <span>Última carga de IW28</span>
+      <strong id="lastUpdate">—</strong>
+  </div>
+</aside>
+<script src="../../Scripts/comun/menu.js"></script>
+
+<div class="app-shell">
+  <main class="contenido">
+    <header class="encabezado">
+      <div>
+        <p class="encabezado-antetitulo mayusculas">Planificación y programación a corto plazo</p>
+        <h1>Criterio semanal de avisos</h1>
+      </div>
+      <div class="encabezado-acciones">
+        <label for="filtroSemana">Semana</label>
+        <select class="campo" id="filtroSemana"></select>
+        <label for="filtroDia">Ir al día</label>
+        <input class="campo" id="filtroDia" type="date">
+      </div>
+    </header>
+
+    <section class="tarjeta criterio-ficha" aria-label="Criterio que mide este módulo">
+      <div>
+        <h2>Criterio WCM: Planificación y programación de mantenimiento a corto plazo</h2>
+        <p>Las anomalías que reporta el personal operativo y técnico se recogen en SAP PM como avisos, y se tratan y priorizan en la reunión semanal de programación de mantenimiento.</p>
+      </div>
+      <dl><div><dt>Peso</dt><dd>6</dd></div><div><dt>Frecuencia</dt><dd>Semanal</dd></div><div><dt>Puntaje máximo</dt><dd>3</dd></div></dl>
+    </section>
+
+    <p class="mensaje cargando" id="mensaje" role="status">Consultando los avisos de SAP…</p>
+
+    <section class="rejilla cuatro" aria-label="Resultado de la semana">
+      <article class="tarjeta kpi"><p class="nombre">Avisos de la semana</p><p class="valor" id="kAvisos">—</p><p class="nota" id="nAvisos"></p></article>
+      <article class="tarjeta kpi"><p class="nombre">Con la información completa</p><p class="valor" id="kInformacion">—</p><p class="nota" id="nInformacion"></p></article>
+      <article class="tarjeta kpi"><p class="nombre">Atendidos dentro del plazo</p><p class="valor" id="kAtencion">—</p><p class="nota" id="nAtencion"></p></article>
+      <article class="tarjeta kpi kpi-puntaje"><p class="nombre">Puntaje de la semana</p><p class="valor" id="kPuntaje">—</p><p class="nota" id="nPuntaje"></p></article>
+    </section>
+
+    <form class="tarjeta bloque" id="formulario">
+      <div class="tarjeta-titulo"><h2>Revisión de la semana</h2><span class="nota" id="guardado"></span></div>
+      <p class="mensaje aviso" id="sinTabla" hidden></p>
+      <ul class="lista-criterios" id="puntos"></ul>
+
+      <details class="punto-entrevistas" id="puntoEntrevistas">
+      <summary>5. El coordinador de cada área productiva conoce sus avisos <span class="pildora" id="estadoEntrevistas"></span></summary>
+      <p class="nota">Entreviste a los coordinadores: ¿conocen el estado de los avisos de su área, sobre todo los pendientes y su prioridad? Puede mostrarles la tabla "Pendientes por" y el detalle.</p>
+      <div id="entrevistas"></div>
+      <button class="btn btn-archivo" id="btnEntrevista" type="button">Agregar entrevista</button>
+      </details>
+
+      <div class="rejilla dos campos-revision">
+        <div><label class="etiqueta" for="observaciones">Observaciones</label><textarea class="campo" id="observaciones" maxlength="2000"></textarea></div>
+        <div><label class="etiqueta" for="accionMejora">Acción de mejora</label><textarea class="campo" id="accionMejora" maxlength="2000"></textarea></div>
+      </div>
+      <div class="pie-revision">
+        <div><label class="etiqueta" for="revisor">Revisado por</label><input class="campo" id="revisor" maxlength="80"></div>
+        <button class="btn" id="btnGuardar" type="submit" disabled>Guardar revisión</button>
+      </div>
+      <p class="nota nota-pie">3: cumplen la información, la atención y las entrevistas. 1: cumplen la información y la atención. 0: no cumple la información o la atención.</p>
+    </form>
+
+    <div class="rejilla dos tablas-semana">
+      <section class="tarjeta">
+        <div class="tarjeta-titulo"><h2>Atención según la prioridad</h2><span class="nota">Avisos de la semana</span></div>
+        <div class="tabla-scroll"><table>
+          <thead><tr><th>Prioridad por plazo</th><th class="num">Avisos</th><th class="num">A tiempo</th><th class="num">Tarde o vencidos</th><th class="num">Sin evaluar</th></tr></thead>
+          <tbody id="tablaPrioridades"></tbody>
+        </table></div>
+        <div class="tarjeta-titulo segunda"><h2>Datos que faltan en los avisos</h2><span class="nota">Avisos de la semana</span></div>
+        <div class="tabla-scroll"><table>
+          <thead><tr><th>Dato</th><th class="num">Avisos sin el dato</th></tr></thead>
+          <tbody id="tablaFaltantes"></tbody>
+        </table></div>
+      </section>
+      <section class="tarjeta">
+        <div class="tarjeta-titulo"><h2><label for="fAgrupar">Pendientes por</label></h2>
+          <select class="campo agrupar" id="fAgrupar"><option value="area">Área</option><option value="ubicacion_tecnica">Ubicación técnica</option></select></div>
+        <p class="nota" id="notaAreas"></p>
+        <div class="tabla-scroll tabla-alta"><table>
+          <thead><tr><th id="tituloAreas">Área</th><th class="num">Pendientes</th><th class="num">Vencidos</th><th class="num">El más antiguo</th></tr></thead>
+          <tbody id="tablaAreas"></tbody>
+        </table></div>
+      </section>
+    </div>
+
+    <section class="tarjeta">
+      <div class="tarjeta-titulo"><h2>Detalle de avisos</h2><span class="nota" id="conteo"></span></div>
+      <div class="filtros-detalle">
+        <div><label class="etiqueta" for="fVista">Mostrar</label>
+          <select class="campo" id="fVista">
+            <option value="pendientes">Pendientes de todas las semanas</option>
+            <option value="mal">Mal levantados sin atender</option>
+            <option value="semana">Todos los de la semana</option>
+            <option value="incompletos">De la semana, con datos faltantes</option>
+          </select></div>
+        <div><label class="etiqueta" for="fPuesto">Área</label><select class="campo" id="fPuesto"></select></div>
+        <div><label class="etiqueta" for="fBuscar">Buscar</label><input class="campo" id="fBuscar" type="search" placeholder="Aviso, orden, ubicación o autor"></div>
+        <button class="btn btn-linea" id="btnCsv" type="button">Exportar CSV</button>
+      </div>
+      <div class="tabla-scroll"><table class="tabla-avisos">
+        <thead><tr><th>Aviso</th><th>Descripción</th><th>Ubicación y área</th><th>Creado</th><th>Prioridad</th><th>Orden</th><th>Atención</th><th>Datos faltantes</th></tr></thead>
+        <tbody id="tablaAvisos"></tbody>
+      </table></div>
+      <div class="tabla-pie"><span id="rango"></span><div class="paginas">
+        <button class="btn btn-archivo" id="btnAnterior" type="button">Anterior</button>
+        <button class="btn btn-archivo" id="btnSiguiente" type="button">Siguiente</button>
+      </div></div>
+    </section>
+  </main>
+</div>
+
+<script src="../../Scripts/wcmPreventivo/calculos.js"></script>
+<script src="../../Scripts/wcmPreventivo/datos.js"></script>
+<script src="../../Scripts/wcmPreventivo/comun.js"></script>
+<script src="../../Scripts/comun/areas.js"></script>
+<script src="../../Scripts/Avisos/criterioCalculos.js"></script>
+<script src="../../Scripts/Avisos/criterio.js"></script>
+</body>
+</html>

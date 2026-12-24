@@ -642,7 +642,7 @@ function renderCharts(
     const promedioResponsable =
         averageBy(
             data,
-            "responsable",
+            "area",
             "dias"
         )
         .sort(
@@ -781,6 +781,8 @@ function drawMonthlyAverageColumns(canvas, entries) {
 function colorEstado(label, i, palette) {
     const key = String(label).toUpperCase();
     if (key.includes("CERRAD") || key === "DENTRO DE TIEMPO") return COLORS.green;
+    if (key === "VENCIDO") return COLORS.wine;
+    if (key === "PENDIENTE DE EJECUCIÓN") return COLORS.blue;
     if (key.includes("ABIER") || key === "FUERA DE TIEMPO") return COLORS.red;
     if (key === "POR NOTIFICAR" || key.includes("REVIS")) return COLORS.orange;
     return palette[i % palette.length];
@@ -788,9 +790,10 @@ function colorEstado(label, i, palette) {
 function drawResponsablesEstado(canvas, data) {
     const grupos = new Map();
     for (const a of data) {
-        const k = a.responsable;
+        if (a.estadoFinal === "Revisar") continue;
+        const k = a.area;
         if (!grupos.has(k)) grupos.set(k, [0,0]);
-        grupos.get(k)[tieneOrden(a.orden) ? 1 : 0]++;
+        grupos.get(k)[a.estadoFinal === "Aviso cerrado" ? 1 : 0]++;
     }
     const rows = [...grupos.entries()].sort((a,b)=>b[1][0]+b[1][1]-a[1][0]-a[1][1]);
     if (!rows.length) return drawHorizontalBars(canvas, [], COLORS.blue);
@@ -798,15 +801,16 @@ function drawResponsablesEstado(canvas, data) {
     const left=Math.min(115,width*.34), right=30, top=32;
     const max=Math.max(...rows.map(([,v])=>v[0]+v[1]),1);
     const step=Math.max(1,(height-top-8)/rows.length), area=Math.max(1,width-left-right);
+    const alto=Math.max(1,Math.min(20,step-4));
     ctx.font="10px Segoe UI"; ctx.textAlign="left";
     ctx.fillStyle=COLORS.red; ctx.fillText("■ Abiertos",left,12);
     ctx.fillStyle=COLORS.green; ctx.fillText("■ Cerrados",left+75,12);
     rows.forEach(([label,[a,c]],i)=>{
-        const y=top+i*step, wa=area*a/max, wc=area*c/max;
+        const y=top+i*step, wa=area*a/max, wc=area*c/max, base=y+alto/2+4;
         ctx.font="10px Segoe UI"; ctx.fillStyle=COLORS.dark; ctx.textAlign="right";
-        ctx.fillText(label.slice(0,19),left-5,y+Math.min(11,step));
-        ctx.fillStyle=COLORS.red; ctx.fillRect(left,y,wa,Math.max(1,step-4));
-        ctx.fillStyle=COLORS.green; ctx.fillRect(left+wa,y,wc,Math.max(1,step-4));
-        ctx.fillStyle=COLORS.dark; ctx.textAlign="left"; ctx.fillText(String(a+c),left+wa+wc+4,y+Math.min(11,step));
+        ctx.fillText(label.slice(0,19),left-5,base);
+        ctx.fillStyle=COLORS.red; ctx.fillRect(left,y,wa,alto);
+        ctx.fillStyle=COLORS.green; ctx.fillRect(left+wa,y,wc,alto);
+        ctx.fillStyle=COLORS.dark; ctx.textAlign="left"; ctx.fillText(String(a+c),left+wa+wc+4,base);
     });
 }

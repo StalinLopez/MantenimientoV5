@@ -141,7 +141,7 @@ function configureFilters() {
     const responsables =
         uniqueValues(
             DATA,
-            "responsable"
+            "area"
         );
 
 
@@ -230,7 +230,7 @@ function getFilteredData() {
             const cumpleResponsable =
                 responsables.includes(
                     safeText(
-                        item.responsable
+                        item.area
                     )
                 );
 
