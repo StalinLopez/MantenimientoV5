@@ -277,6 +277,15 @@ def consultar_iw28():
 
                 "puesto_trabajo_resp": puesto,
 
+                "ubicacion_tecnica":
+                    (fila["ubicacion_tecnica"] or "").strip(),
+
+                "prioridad":
+                    (fila["prioridad"] or "").strip(),
+
+                "autor":
+                    (fila["autor_aviso"] or "").strip(),
+
                 "fechaContab": "",
 
                 "dias": None,

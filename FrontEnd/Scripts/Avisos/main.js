@@ -27,6 +27,7 @@ function integrarEstadoTiempo(avisos, tiempos) {
             coincidencias++;
             return normalizarAviso({
                 ...aviso,
+                atendido: tiempo.atendido,
                 estadoTiempo: tiempo.estadoTiempo || "SIN DATOS DE TIEMPO",
                 horasPermitidas: tiempo.horasPermitidas ?? null,
                 horasTranscurridas: tiempo.horasTranscurridas ?? null,

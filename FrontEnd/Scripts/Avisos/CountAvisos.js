@@ -1,10 +1,8 @@
 // Calcula indicadores de los registros filtrados; no consulta la API.
 function calcularIndicadores(datos) {
     const totalAvisos = datos.length;
-    const avisosCerrados = datos.filter(a =>
-    String(a.estadoSAPOrden ?? "").toUpperCase().includes("CTEC")).length;
-    const avisosAbiertos = datos.filter(a =>
-    !String(a.estadoSAPOrden ?? "").toUpperCase().includes("CTEC")).length;
+    const avisosCerrados = datos.filter(a => a.estadoFinal === "Aviso cerrado").length;
+    const avisosAbiertos = datos.filter(a => a.estadoFinal === "Aviso abierto").length;
     const porcentajeCierre = totalAvisos ? avisosCerrados / totalAvisos * 100 : 0;
     const dias = datos.map(a => validNumber(a.dias)).filter(v => v !== null && v >= 0);
     const promedio = dias.length ? dias.reduce((s,v) => s+v,0)/dias.length : null;

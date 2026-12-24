@@ -781,6 +781,8 @@ function drawMonthlyAverageColumns(canvas, entries) {
 function colorEstado(label, i, palette) {
     const key = String(label).toUpperCase();
     if (key.includes("CERRAD") || key === "DENTRO DE TIEMPO") return COLORS.green;
+    if (key === "VENCIDO") return COLORS.wine;
+    if (key === "PENDIENTE DE EJECUCIÓN") return COLORS.blue;
     if (key.includes("ABIER") || key === "FUERA DE TIEMPO") return COLORS.red;
     if (key === "POR NOTIFICAR" || key.includes("REVIS")) return COLORS.orange;
     return palette[i % palette.length];
@@ -788,9 +790,10 @@ function colorEstado(label, i, palette) {
 function drawResponsablesEstado(canvas, data) {
     const grupos = new Map();
     for (const a of data) {
+        if (a.estadoFinal === "Revisar") continue;
         const k = a.responsable;
         if (!grupos.has(k)) grupos.set(k, [0,0]);
-        grupos.get(k)[tieneOrden(a.orden) ? 1 : 0]++;
+        grupos.get(k)[a.estadoFinal === "Aviso cerrado" ? 1 : 0]++;
     }
     const rows = [...grupos.entries()].sort((a,b)=>b[1][0]+b[1][1]-a[1][0]-a[1][1]);
     if (!rows.length) return drawHorizontalBars(canvas, [], COLORS.blue);
