@@ -50,6 +50,14 @@ function pintarMateriales() {
     ? `${plural(m.sinPrecio, 'material no tiene', 'materiales no tienen')} precio en MM60: el costo calculado queda por debajo del real.` : '';
 }
 
+function pintarProcedimientos() {
+  const lista = fila.actividades;
+  $('tablaProcedimientos').innerHTML = lista?.map(a => `<tr>
+    <td>${esc(a.operacion || '—')}</td><td>${esc(a.descripcion || 'Sin texto')}</td><td>${esc(a.puesto || '—')}</td>
+    <td class="num">${a.horas == null ? esc(`${conComa(a.duracion)} ${a.unidad || '(sin unidad)'}`) : `${conComa(redondear(a.horas))} h`}</td></tr>`).join('')
+    || `<tr><td colspan="4">${lista ? 'Esta orden no tiene procedimientos cargados de IW49N.' : 'No se pudieron consultar los procedimientos de IW49N.'}</td></tr>`;
+}
+
 function pintarNotificacion() {
   const n = fila.notif;
   $('datosNotificacion').innerHTML =
@@ -247,6 +255,7 @@ iniciarPagina(async () => {
 
   pintarCabecera();
   pintarMateriales();
+  pintarProcedimientos();
   pintarNotificacion();
   pintarCriterios();
   pintarAvance();

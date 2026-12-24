@@ -13,7 +13,7 @@ const CRITERIOS = [
   { id: 'horas',         fase: 'Planificación', nombre: 'Tiempo por mano de obra',              fuente: 'IW49N · IW47' },
   { id: 'paro',          fase: 'Planificación', nombre: 'Tiempo de paro necesario',             fuente: 'IW39 · IW49N', na: true },
   { id: 'costo',         fase: 'Planificación', nombre: 'Costo por actividad',                  fuente: 'IW39' },
-  { id: 'instrucciones', fase: 'Planificación', nombre: 'Instrucciones clave',                  fuente: 'IP18 · IA03' },
+  { id: 'instrucciones', fase: 'Planificación', nombre: 'Instrucciones clave',                  fuente: 'IW49N' },
   { id: 'fecha',         fase: 'Ejecución',     nombre: 'Fecha de ejecución en tolerancia',     fuente: 'IW39 · IW47' },
   { id: 'notifClara',    fase: 'Ejecución',     nombre: 'Notificación clara y concisa',         fuente: 'IW47' },
   { id: 'notifTiempo',   fase: 'Ejecución',     nombre: 'Notificación a tiempo',                fuente: 'IW47' },
@@ -192,7 +192,7 @@ const TEXTO_SALIDAS = {
 const REVISAR_HORAS = 'Se recomienda revisar las horas de trabajo.';
 
 // plan = total de horas de las actividades de la orden en IW49N:
-//   { actividades, horas, sinConvertir }, o null si no se pudo consultar
+//   { actividades, horas, sinConvertir, conTexto }, o null si no se pudo consultar
 // Devuelve el tiempo como texto y, si no se puede usar, el motivo
 function tiempoPlanificado(plan) {
   if (!plan) return { tiempo: 'sin dato', falta: 'No se pudo consultar IW49N.' };
@@ -202,6 +202,14 @@ function tiempoPlanificado(plan) {
     falta: `La unidad de duración de ${plural(plan.sinConvertir, 'actividad', 'actividades')} no se puede pasar a horas.`
   };
   return { tiempo: `${conComa(plan.horas)} h (${plural(plan.actividades, 'actividad', 'actividades')} en IW49N)` };
+}
+
+// Las instrucciones clave son los procedimientos: el texto de cada actividad
+function evaluarInstrucciones(plan) {
+  if (!plan) return ['revisar', 'No se pudieron consultar los procedimientos de IW49N.'];
+  if (!plan.actividades) return ['revisar', 'La orden no tiene procedimientos cargados de IW49N.'];
+  if (!plan.conTexto) return ['no', `Las actividades de la orden (${plan.actividades}) no tienen texto en IW49N.`];
+  return ['cumple', `La orden tiene ${plural(plan.conTexto, 'procedimiento', 'procedimientos')} en IW49N.`];
 }
 
 // El tiempo de paro es la suma de las duraciones de las actividades
@@ -268,8 +276,7 @@ function evaluarEvidencia({ orden, posicion, notif, materiales, frecuencia, hoy,
   if (orden.costoPlan > 0) poner('costo', 'cumple', `Costo planificado en IW39: $ ${conComa(orden.costoPlan.toFixed(2))}.`);
   else poner('costo', 'no', 'El costo planificado en IW39 está en cero.');
 
-  if (!hoja) poner('instrucciones', 'no', 'La posición del plan no tiene hoja de ruta.');
-  else poner('instrucciones', 'revisar', `Hoja de ruta ${hoja}. Revise el texto de sus operaciones en IA03.`);
+  poner('instrucciones', ...evaluarInstrucciones(horasPlan));
 
   // EJECUCION
   const dias = plan && fin ? diasEntre(plan, fin) : null;
