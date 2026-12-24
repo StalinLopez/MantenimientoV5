@@ -11,7 +11,7 @@ const CRITERIOS = [
   { id: 'frecuencia',    fase: 'Planificación', nombre: 'Frecuencia por actividad',             fuente: 'IP18 · IW39' },
   { id: 'manoObra',      fase: 'Planificación', nombre: 'Tipo de mano de obra',                 fuente: 'IW39' },
   { id: 'horas',         fase: 'Planificación', nombre: 'Tiempo por mano de obra',              fuente: 'IW49N · IW47' },
-  { id: 'paro',          fase: 'Planificación', nombre: 'Tiempo de paro necesario',             fuente: 'IW39 · IA03', na: true },
+  { id: 'paro',          fase: 'Planificación', nombre: 'Tiempo de paro necesario',             fuente: 'IW39 · IW49N', na: true },
   { id: 'costo',         fase: 'Planificación', nombre: 'Costo por actividad',                  fuente: 'IW39' },
   { id: 'instrucciones', fase: 'Planificación', nombre: 'Instrucciones clave',                  fuente: 'IP18 · IA03' },
   { id: 'fecha',         fase: 'Ejecución',     nombre: 'Fecha de ejecución en tolerancia',     fuente: 'IW39 · IW47' },
@@ -28,11 +28,11 @@ const PARAMETROS_DEFECTO = {
   toleranciaHoras: 20,   // ± % entre horas planificadas y notificadas
   gruposInsumos: ['MGR002', 'MGR055'],
   palabrasInsumos: ['TRAPO', 'PAÑO', 'WAIPE', 'LUBRICANTE', 'GRASA', 'ACEITE', 'PENETRANTE', 'LIMPIADOR', 'DESENGRASANTE', 'THINER'],
-  lineasCriticas: [],
-  // Estado de la instalacion en IW39 -> 'si' o 'no' requiere paro.
-  // Los codigos los define cada empresa: se indican en Fuentes y parametros
-  estadosParo: {}
+  lineasCriticas: []
 };
+
+// Estado de la instalacion en IW39 -> el equipo necesita paro
+const NECESITA_PARO = { 0: true, 1: false };
 
 // Reglas de puntaje y peso escritas en el checklist
 const PESO_CRITERIO = 20;
@@ -189,29 +189,40 @@ const TEXTO_SALIDAS = {
   sinSalidas: 'No se realizó ninguna salida de repuestos del almacén para este trabajo.'
 };
 
-// 'na' solo cuando ya se definio que ese estado no requiere paro.
-// Si lo requiere, falta el tiempo de paro: IW39 no lo trae
-function evaluarParo(estado, estadosParo) {
-  if (!estado) return ['revisar', 'La orden no tiene estado de la instalación en IW39. Compruebe en IA03 si necesita paro.'];
-  const dato = `Estado de la instalación en IW39: ${estado}`;
-  if (estadosParo[estado] === 'no') return ['na', `${dato}, no requiere paro.`];
-  if (estadosParo[estado] === 'si') return ['revisar', `${dato}, requiere paro. Compruebe en IA03 que el tiempo de paro esté definido.`];
-  return ['revisar', `${dato}. Indique en Fuentes y parámetros si ese estado requiere paro.`];
-}
-
 const REVISAR_HORAS = 'Se recomienda revisar las horas de trabajo.';
 
 // plan = total de horas de las actividades de la orden en IW49N:
 //   { actividades, horas, sinConvertir }, o null si no se pudo consultar
+// Devuelve el tiempo como texto y, si no se puede usar, el motivo
+function tiempoPlanificado(plan) {
+  if (!plan) return { tiempo: 'sin dato', falta: 'No se pudo consultar IW49N.' };
+  if (!plan.actividades) return { tiempo: 'sin dato', falta: 'La orden no tiene actividades cargadas de IW49N.' };
+  if (plan.sinConvertir) return {
+    tiempo: 'sin dato',
+    falta: `La unidad de duración de ${plural(plan.sinConvertir, 'actividad', 'actividades')} no se puede pasar a horas.`
+  };
+  return { tiempo: `${conComa(plan.horas)} h (${plural(plan.actividades, 'actividad', 'actividades')} en IW49N)` };
+}
+
+// El tiempo de paro es la suma de las duraciones de las actividades
+function evaluarParo(estado, plan) {
+  if (!estado) return ['revisar', 'La orden no tiene estado de la instalación en IW39. Compruebe en SAP si necesita paro.'];
+  const dato = `Estado de la instalación en IW39: ${estado}`;
+  if (!(estado in NECESITA_PARO)) return ['revisar', `${dato}. Solo se conocen los estados 0 (necesita paro) y 1 (no necesita paro).`];
+  if (!NECESITA_PARO[estado]) return ['na', `${dato}, no necesita paro.`];
+
+  const { tiempo, falta } = tiempoPlanificado(plan);
+  const texto = `${dato}, necesita paro. Tiempo de paro: ${tiempo}.`;
+  if (falta) return ['revisar', `${texto} ${falta}`];
+  return plan.horas ? ['cumple', texto] : ['no', `${texto} La orden no tiene tiempo de paro planificado. ${REVISAR_HORAS}`];
+}
+
 // El texto siempre muestra las horas planificadas y las notificadas
 function evaluarHoras(plan, notificadas, tolerancia) {
-  const actividades = plan?.actividades ? plural(plan.actividades, 'actividad', 'actividades') : '';
-  const planificadas = actividades && !plan.sinConvertir ? `${conComa(plan.horas)} h (${actividades} en IW49N)` : 'sin dato';
-  const texto = `Horas planificadas: ${planificadas}. Horas notificadas: ${conComa(notificadas)} h.`;
+  const { tiempo, falta } = tiempoPlanificado(plan);
+  const texto = `Horas planificadas: ${tiempo}. Horas notificadas: ${conComa(notificadas)} h.`;
 
-  if (!plan) return ['revisar', `${texto} No se pudo consultar IW49N.`];
-  if (!actividades) return ['revisar', `${texto} La orden no tiene actividades cargadas de IW49N.`];
-  if (plan.sinConvertir) return ['revisar', `${texto} La unidad de duración de ${plural(plan.sinConvertir, 'actividad', 'actividades')} no se puede pasar a horas.`];
+  if (falta) return ['revisar', `${texto} ${falta}`];
   if (!plan.horas) return ['no', `${texto} La orden no tiene tiempo planificado. ${REVISAR_HORAS}`];
   if (!(notificadas > 0)) return ['revisar', `${texto} Aún no hay horas para comparar.`];
 
@@ -252,7 +263,7 @@ function evaluarEvidencia({ orden, posicion, notif, materiales, frecuencia, hoy,
 
   poner('horas', ...evaluarHoras(horasPlan, notif.horas, parametros.toleranciaHoras));
 
-  poner('paro', ...evaluarParo(orden.estadoInstalacion, parametros.estadosParo));
+  poner('paro', ...evaluarParo(orden.estadoInstalacion, horasPlan));
 
   if (orden.costoPlan > 0) poner('costo', 'cumple', `Costo planificado en IW39: $ ${conComa(orden.costoPlan.toFixed(2))}.`);
   else poner('costo', 'no', 'El costo planificado en IW39 está en cero.');

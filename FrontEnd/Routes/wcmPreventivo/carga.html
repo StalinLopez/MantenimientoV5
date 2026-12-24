@@ -53,8 +53,8 @@
         <section class="tarjeta">
           <h2>Lo que se debe comprobar a mano</h2>
           <ul class="lista-simple">
-            <li><strong>IA03:</strong> repuestos, paro e instrucciones de cada operación. IA09 solo trae el nombre de la hoja de ruta. Los repuestos no se comprueban si el trabajo se hizo sin salidas de almacén, ni el paro si el estado de la instalación no lo requiere.</li>
-            <li><strong>IW49N:</strong> horas planificadas, solo si la orden no tiene actividades cargadas, aún no tiene horas notificadas o usa una unidad que no se puede convertir.</li>
+            <li><strong>IA03:</strong> repuestos e instrucciones de cada operación. IA09 solo trae el nombre de la hoja de ruta. Los repuestos no se comprueban si el trabajo se hizo sin salidas de almacén.</li>
+            <li><strong>IW49N:</strong> horas planificadas y tiempo de paro, solo si la orden no tiene actividades cargadas, aún no tiene horas notificadas o usa una unidad que no se puede convertir.</li>
             <li><strong>MB25:</strong> reservas de la orden. MB51 solo muestra lo que ya salió del almacén.</li>
             <li><strong>CAPEX:</strong> medida de inversión de los repuestos comprados por contingencia.</li>
           </ul>
@@ -77,13 +77,6 @@
             <div><label class="etiqueta" for="limiteNotificar">Límite para notificar después de terminar (días)</label><input class="campo" id="limiteNotificar" inputmode="numeric" maxlength="2"></div>
             <div><label class="etiqueta" for="toleranciaHoras">Diferencia aceptada entre horas planificadas y notificadas (± %)</label><input class="campo" id="toleranciaHoras" inputmode="numeric" maxlength="3"></div>
           </div>
-        </section>
-
-        <!-- ESTADO DE LA INSTALACION -->
-        <section class="tarjeta">
-          <h2>Paro del equipo</h2>
-          <p class="nota">Indique qué significa cada estado de la instalación de IW39. Si no requiere paro, «Tiempo de paro necesario» sugiere No aplica.</p>
-          <div class="parametros" id="listaEstados"></div>
         </section>
 
         <!-- INSUMOS BASICOS -->
