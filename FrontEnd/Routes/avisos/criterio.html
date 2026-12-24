@@ -76,7 +76,7 @@
       <section class="tarjeta">
         <div class="tarjeta-titulo"><h2>Atención según la prioridad</h2><span class="nota">Avisos de la semana</span></div>
         <div class="tabla-scroll"><table>
-          <thead><tr><th>Prioridad</th><th class="num">Avisos</th><th class="num">A tiempo</th><th class="num">Tarde o vencidos</th><th class="num">Sin evaluar</th></tr></thead>
+          <thead><tr><th>Prioridad por plazo</th><th class="num">Avisos</th><th class="num">A tiempo</th><th class="num">Tarde o vencidos</th><th class="num">Sin evaluar</th></tr></thead>
           <tbody id="tablaPrioridades"></tbody>
         </table></div>
         <div class="tarjeta-titulo segunda"><h2>Datos que faltan en los avisos</h2><span class="nota">Avisos de la semana</span></div>
@@ -88,7 +88,7 @@
       <section class="tarjeta">
         <div class="tarjeta-titulo"><h2><label for="fAgrupar">Pendientes por</label></h2>
           <select class="campo agrupar" id="fAgrupar"><option value="ubicacion_tecnica">Ubicación técnica</option><option value="puesto_trabajo_resp">Puesto de trabajo</option></select></div>
-        <p class="nota">De todas las semanas, a hoy</p>
+        <p class="nota" id="notaAreas"></p>
         <div class="tabla-scroll tabla-alta"><table>
           <thead><tr><th>Área</th><th class="num">Pendientes</th><th class="num">Vencidos</th><th class="num">El más antiguo</th></tr></thead>
           <tbody id="tablaAreas"></tbody>
@@ -102,6 +102,7 @@
         <div><label class="etiqueta" for="fVista">Mostrar</label>
           <select class="campo" id="fVista">
             <option value="pendientes">Pendientes de todas las semanas</option>
+            <option value="mal">Mal levantados sin atender</option>
             <option value="semana">Todos los de la semana</option>
             <option value="incompletos">De la semana, con datos faltantes</option>
           </select></div>

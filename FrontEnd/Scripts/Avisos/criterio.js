@@ -19,7 +19,8 @@ const ATENCION = {
   'DENTRO DE TIEMPO': { clase: 'ok', texto: 'Atendido a tiempo' },
   'FUERA DE TIEMPO': { clase: 'bajo', texto: 'Atendido tarde' },
   'VENCIDO': { clase: 'bajo', texto: 'Vencido' },
-  'PENDIENTE DE EJECUCIÓN': { clase: 'info', texto: 'En plazo' }
+  'PENDIENTE DE EJECUCIÓN': { clase: 'info', texto: 'En plazo' },
+  'REVISAR': { clase: 'medio', texto: 'Atendido, sin fecha' }
 };
 
 let avisos = [];
@@ -88,28 +89,33 @@ function pintarSap() {
   $('kInformacion').textContent = porciento(r.completos, r.total);
   $('nInformacion').textContent = `${numero(r.completos)} de ${plural(r.total, 'aviso', 'avisos')}`;
   $('kAtencion').textContent = porciento(r.dentro, r.evaluables);
-  const sinEvaluar = r.total - r.evaluables;
+  const mal = deLaSemana.filter(a => a.clase === MAL_LEVANTADO).length;
+  const sinEvaluar = r.total - r.evaluables - mal;
   $('nAtencion').textContent = `${numero(r.dentro)} de ${plural(r.evaluables, 'aviso', 'avisos')} · Averías 24 h, solicitudes 72 h`
-    + (sinEvaluar ? ` · ${numero(sinEvaluar)} sin evaluar` : '');
+    + (sinEvaluar ? ` · ${numero(sinEvaluar)} sin evaluar` : '')
+    + (mal ? ` · ${plural(mal, 'mal levantado', 'mal levantados')}` : '');
 
   $('tablaFaltantes').innerHTML = DATOS_AVISO.map(d => {
     const n = deLaSemana.filter(a => a.faltantes.includes(d.nombre)).length;
     return `<tr><td class="fuerte">${d.nombre}</td><td class="num${n ? ' bajo' : ''}">${numero(n)}</td></tr>`;
   }).join('');
 
-  const prioridades = [...agrupar(deLaSemana, a => a.prioridad)].sort(([a], [b]) => !a - !b || a.localeCompare(b, 'es', { numeric: true }));
-  $('tablaPrioridades').innerHTML = prioridades.map(([prioridad, lista]) => {
-    const p = resumirSemana(lista);
-    return `<tr><td class="fuerte">${esc(prioridad) || 'Sin prioridad'}</td><td class="num">${numero(p.total)}</td>
-      <td class="num">${numero(p.dentro)}</td><td class="num${p.evaluables > p.dentro ? ' bajo' : ''}">${numero(p.evaluables - p.dentro)}</td>
+  $('tablaPrioridades').innerHTML = [...Object.values(CLASES_AVISO), MAL_LEVANTADO].map(clase => {
+    const p = resumirSemana(deLaSemana.filter(a => a.clase === clase));
+    const nombre = `<td class="fuerte">${clase.plazo ? `${clase.prioridad}. ` : ''}${clase.nombre}<small>${clase.plazo ? `Plazo: ${clase.plazo} h` : 'Formato anterior de SAP, fuera del cálculo'}</small></td><td class="num">${numero(p.total)}</td>`;
+    if (!clase.plazo) return `<tr>${nombre}<td class="num">—</td><td class="num">—</td><td class="num">—</td></tr>`;
+    return `<tr>${nombre}<td class="num">${numero(p.dentro)}</td>
+      <td class="num${p.evaluables > p.dentro ? ' bajo' : ''}">${numero(p.evaluables - p.dentro)}</td>
       <td class="num">${numero(p.total - p.evaluables)}</td></tr>`;
-  }).join('') || '<tr><td colspan="5">No hay avisos en esta semana.</td></tr>';
+  }).join('');
 }
 
 // Pendientes por ubicación técnica (área productiva) o por puesto de trabajo
 function pintarAreas() {
   const campo = $('fAgrupar').value;
-  const pendientes = avisos.filter(a => !a.atendido);
+  const todos = avisos.filter(a => !a.atendido);
+  const pendientes = todos.filter(a => a.clase !== MAL_LEVANTADO);
+  $('notaAreas').textContent = `De todas las semanas, a hoy. Aparte hay ${plural(todos.length - pendientes.length, 'aviso mal levantado', 'avisos mal levantados')} sin atender.`;
   const areas = [...agrupar(pendientes, a => a[campo] || 'Sin dato')].map(([area, lista]) => ({
     area, total: lista.length,
     vencidos: lista.filter(a => a.estadoTiempo === 'VENCIDO').length,
@@ -132,7 +138,7 @@ const textoSap = {
   metodo: () => 'Método: aviso en SAP PM. Compruébelo con el documento vigente que lo aprueba. No cambia el puntaje.',
   registro: () => `Cada anomalía se reporta creando el aviso: ${plural(resumen.total, 'aviso', 'avisos')} de ${plural(resumen.autores, 'autor', 'autores')} en la semana. No cambia el puntaje.`,
   informacion: () => `${numero(resumen.completos)} de ${numero(resumen.total)} avisos tienen todos los datos (${porciento(resumen.completos, resumen.total)}).` + desdeMinimo,
-  atencion: () => `${numero(resumen.dentro)} de ${numero(resumen.evaluables)} avisos se atendieron dentro del plazo (${porciento(resumen.dentro, resumen.evaluables)}).` + desdeMinimo
+  atencion: () => `${numero(resumen.dentro)} de ${numero(resumen.evaluables)} avisos se atendieron en su plazo: primero las averías (24 h) y luego las solicitudes (72 h) (${porciento(resumen.dentro, resumen.evaluables)}).` + desdeMinimo
 };
 
 function opciones(nombre, elegido, etiqueta) {
@@ -207,7 +213,8 @@ async function guardar() {
 // ---------- Detalle ----------
 
 function filtrar() {
-  const base = $('fVista').value === 'pendientes' ? avisos.filter(a => !a.atendido)
+  const base = $('fVista').value === 'pendientes' ? avisos.filter(a => !a.atendido && a.clase !== MAL_LEVANTADO)
+    : $('fVista').value === 'mal' ? avisos.filter(a => !a.atendido && a.clase === MAL_LEVANTADO)
     : $('fVista').value === 'semana' ? deLaSemana
     : deLaSemana.filter(a => a.faltantes.length);
   const puesto = $('fPuesto').value;
@@ -220,21 +227,30 @@ function filtrar() {
   pintarAvisos();
 }
 
-const atencionDe = a => ATENCION[a.estadoTiempo] || (a.atendido
-  ? { clase: 'medio', texto: 'Atendido, sin fecha' } : { clase: '', texto: 'Pendiente, sin plazo' });
+const atencionDe = a => (a.atendido || a.estadoTiempo !== 'REVISAR') && ATENCION[a.estadoTiempo]
+  || { clase: '', texto: a.atendido ? 'Atendido, sin plazo' : 'Pendiente, sin plazo' };
+
+// Cuanto falta para vencer o cuanto lleva vencido un aviso pendiente
+function plazoDe(a) {
+  if (a.atendido) return '';
+  if (a.horasAbierto == null || a.clase.plazo == null) return `Abierto: ${dias(a.horasAbierto)}`;
+  const resto = a.clase.plazo - a.horasAbierto;
+  const horas = Math.floor(Math.abs(resto));
+  return `${resto < 0 ? 'Hace' : 'Vence en'} ${horas < 48 ? `${horas} h` : plural(Math.floor(horas / 24), 'día', 'días')}`;
+}
 
 function pintarAvisos() {
   const inicio = pagina * POR_PAGINA;
   const filas = vista.slice(inicio, inicio + POR_PAGINA);
   $('conteo').textContent = plural(vista.length, 'aviso', 'avisos');
   $('tablaAvisos').innerHTML = filas.map(a => `<tr>
-    <td class="fuerte">${esc(a.notificacion)}<small>${a.clase || 'Otra clase'}</small></td>
+    <td class="fuerte">${esc(a.notificacion)}<small>${a.clase.nombre}</small></td>
     <td>${esc(a.descripcion) || '—'}<small>${esc([a.descripcion1, a.descripcion2].filter(Boolean).join(' · '))}</small></td>
     <td>${esc(a.ubicacion_tecnica) || '—'}<small>${esc(a.puesto_trabajo_resp)}</small></td>
     <td>${esc(a.fecha_Aviso) || '—'} ${esc(a.hora_creacion)}<small>${esc(a.autor)}</small></td>
-    <td>${esc(a.prioridad) || '—'}</td>
+    <td>${a.clase.plazo ? `${a.clase.prioridad} · ${a.clase.plazo} h` : 'Sin plazo'}</td>
     <td>${esc(a.orden || 'Sin orden')}</td>
-    <td>${pildora(atencionDe(a))}${a.atendido ? '' : `<small>Abierto: ${dias(a.horasAbierto)}</small>`}</td>
+    <td>${pildora(atencionDe(a))}${a.atendido ? '' : `<small>${plazoDe(a)}</small>`}</td>
     <td>${a.faltantes.join(', ') || '—'}</td></tr>`).join('')
     || '<tr><td colspan="8">No hay avisos con estos filtros.</td></tr>';
   $('rango').textContent = vista.length ? `${inicio + 1} a ${inicio + filas.length} de ${numero(vista.length)}` : '';
@@ -243,9 +259,9 @@ function pintarAvisos() {
 }
 
 function exportar() {
-  const filas = [['Aviso', 'Clase', 'Descripción', 'Descripción 1', 'Descripción 2', 'Ubicación técnica', 'Puesto', 'Fecha', 'Hora', 'Autor', 'Prioridad', 'Orden', 'Atención', 'Días abierto', 'Datos faltantes'],
-    ...vista.map(a => [a.notificacion, a.clase || 'Otra clase', a.descripcion, a.descripcion1, a.descripcion2, a.ubicacion_tecnica, a.puesto_trabajo_resp, a.fecha_Aviso, a.hora_creacion,
-      a.autor, a.prioridad, a.orden, atencionDe(a).texto, a.horasAbierto == null ? '' : Math.floor(a.horasAbierto / 24), a.faltantes.join(', ')])];
+  const filas = [['Aviso', 'Clase', 'Descripción', 'Descripción 1', 'Descripción 2', 'Ubicación técnica', 'Puesto', 'Fecha', 'Hora', 'Autor', 'Prioridad SAP', 'Plazo (horas)', 'Orden', 'Atención', 'Días abierto', 'Datos faltantes'],
+    ...vista.map(a => [a.notificacion, a.clase.nombre, a.descripcion, a.descripcion1, a.descripcion2, a.ubicacion_tecnica, a.puesto_trabajo_resp, a.fecha_Aviso, a.hora_creacion,
+      a.autor, a.prioridad, a.clase.plazo, a.orden, atencionDe(a).texto, a.horasAbierto == null ? '' : Math.floor(a.horasAbierto / 24), a.faltantes.join(', ')])];
   const csv = filas.map(f => f.map(c => `"${String(c ?? '').replace(/"/g, '""')}"`).join(';')).join('\r\n');
   const enlace = document.createElement('a');
   enlace.href = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' }));

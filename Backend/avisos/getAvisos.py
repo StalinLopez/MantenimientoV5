@@ -212,7 +212,7 @@ def consultar_iw28():
 
             clasificacion = CLASIFICACIONES.get(
                 (fila["clase_aviso"] or "").strip(),
-                "Mal ejecutada"
+                "Mal levantada"
             )
 
             estado_aviso = ESTADOS.get(

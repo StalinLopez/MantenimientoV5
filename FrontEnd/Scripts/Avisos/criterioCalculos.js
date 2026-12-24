@@ -6,8 +6,15 @@
 // SAP solo SUGIERE. La marca final la pone la persona que revisa.
 
 // Clases de aviso de la planta: ZS = avería, ZA = solicitud de mantenimiento.
-// La API de la IW28 las entrega como clasificación.
-const CLASES_AVISO = { Emergente: 'Avería', Correctivo: 'Solicitud de mantenimiento' };
+// La API de la IW28 las entrega como clasificación. Primero se atiende la de
+// menor plazo. Cualquier otra clase es un aviso mal levantado, del formato
+// anterior de SAP: no tiene plazo y queda fuera del cálculo de atención.
+// Los plazos son los de PLAZOS en Backend/avisos/getEstadoTiempo.py
+const CLASES_AVISO = {
+  Emergente: { nombre: 'Avería', prioridad: 1, plazo: 24 },
+  Correctivo: { nombre: 'Solicitud de mantenimiento', prioridad: 2, plazo: 72 }
+};
+const MAL_LEVANTADO = { nombre: 'Mal levantado', prioridad: 3, plazo: null };
 
 // Datos obligatorios para poder gestionar un aviso.
 // La IW28 no trae el equipo: se revisa la ubicación técnica.
@@ -27,7 +34,7 @@ const lunesDe = fecha => sumarDias(fecha, -((new Date(fecha).getUTCDay() + 6) % 
 function unirAvisos(avisos, tiempos) {
   const porAviso = new Map(tiempos.map(t => [t.notificacion, t]));
   return avisos.map(aviso => {
-    const a = { ...aviso, clase: CLASES_AVISO[aviso.clasificacion] || '' };
+    const a = { ...aviso, clase: CLASES_AVISO[aviso.clasificacion] || MAL_LEVANTADO };
     const t = porAviso.get(String(a.notificacion).trim());
     if (typeof t?.atendido !== 'boolean') throw new Error('La API de estado de tiempo no está actualizada. Intente otra vez en unos minutos.');
     const fecha = a.fecha_Aviso.split('/').reverse().join('-');
@@ -36,18 +43,17 @@ function unirAvisos(avisos, tiempos) {
       semana: fecha && lunesDe(fecha),
       atendido: t.atendido,
       estadoTiempo: t.estadoTiempo,
-      horasPermitidas: t.horasPermitidas,
       horasAbierto: t.horasAbierto,
       faltantes: DATOS_AVISO.filter(d => d.falta(a)).map(d => d.nombre)
     };
   });
 }
 
-// Primero la prioridad mas alta (1, 2, 3...) y, dentro de ella, el mas antiguo.
-// Los avisos sin prioridad van al final.
+// Primero lo pendiente de menor plazo y, con el mismo plazo, lo mas antiguo:
+// es lo mas vencido o lo mas cercano a vencer. Lo ya atendido va al final.
 const porPrioridad = (a, b) =>
-  !a.prioridad - !b.prioridad
-  || a.prioridad.localeCompare(b.prioridad, 'es', { numeric: true })
+  a.atendido - b.atendido
+  || a.clase.prioridad - b.clase.prioridad
   || (a.fecha + a.hora_creacion).localeCompare(b.fecha + b.hora_creacion);
 
 const sugerir = (cumplen, base) => !base ? '' : cumplen / base >= MINIMO_CUMPLIMIENTO ? 'cumple' : 'no';
