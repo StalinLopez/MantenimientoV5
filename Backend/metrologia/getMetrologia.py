@@ -24,14 +24,14 @@ SERVICIOS = {"", "AIRE", "VAPOR", "FRIO", "ELECTRICIDAD", "AGUA", "OTRO"}
 CALIBRACIONES = {"", "INTERNA", "EXTERNA"}
 ROLES = {"CALIDAD", "METROLOGO"}
 
-# Las ordenes de metrologia llevan "PLAN 01.." y METROLOGIA en su texto breve,
-# o en el texto de su posicion del plan (IP18). Ejemplos de planta:
+# El criterio exige los planes "PLAN 01xx": cuentan todos, digan o no METROLOGIA.
 #   PLAN 0101 -METROLOGIA TANQUE 3000LTS
 #   PLAN 0141 - METROLOGIA CALDEROS
-# "metrolog" encuentra METROLOGIA y METROLOGÍA. Las que tienen solo una de las
-# dos cosas tambien se devuelven, pero no cuentan para el cumplimiento.
+# Los demas planes que dicen METROLOGIA (por ejemplo PLAN 05xx) tambien se
+# devuelven, pero no cuentan para el cumplimiento. Se busca en el texto breve
+# de la orden y en el de su posicion del plan (IP18).
 ES_METROLOGIA = "{} ILIKE '%%metrolog%%'"
-ES_PLAN_01 = r"{} ~* '\mPLAN[^A-Z0-9]*01'"
+ES_PLAN_01 = r"{} ~* '\mPLAN[^A-Z0-9]*01[0-9]{{2}}(?![0-9])'"
 
 TEXTO_ORDEN = "COALESCE(t.texto_breve, '')"
 TEXTO_POSICION = "CONCAT_WS(' ', texto_posicion_mantenimiento, descripcion)"
@@ -170,8 +170,7 @@ def armar_orden(orden, fila, instrumentos, revisiones, certificados):
         dias=orden["dias"],
         estadoOrden=orden["estadoOrden"],
         estadoTiempo=orden["estadoTiempo"],
-        diceMetrologia=fila["dice_metrologia"],
-        dicePlan01=fila["dice_plan_01"],
+        exigida=fila["dice_plan_01"],   # PLAN 01xx
         instrumento=clave,
         servicio=i.get("servicio", ""),
         calibracion=i.get("calibracion", ""),
