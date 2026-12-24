@@ -145,7 +145,7 @@ const Almacen = (() => {
     esLocal: () => enNavegador,
     cantidadPorPasar: async () => enNavegador ? 0 : promesa((await leer('revisiones')).count()),
     parametros: () => parametros,
-    revisiones: mes => actual().revisiones(mes),
+    revisionesDe: async meses => (await enTandas(meses, mes => actual().revisiones(mes))).flat(),
     revision: orden => actual().revision(orden),
     agregar: (ordenes, mes) => actual().agregar(ordenes, mes),
     guardar: (orden, datos) => actual().guardar(orden, datos),

@@ -7,7 +7,7 @@
 // Mismas claves que CRITERIOS en Backend/wcmPreventivo/getRevisiones.py
 // na: true = la persona puede marcar "No aplica"
 const CRITERIOS = [
-  { id: 'repuestos',     fase: 'Planificación', nombre: 'Repuestos y materiales por actividad', fuente: 'IA03 · MB51', na: true },
+  { id: 'repuestos',     fase: 'Planificación', nombre: 'Repuestos y materiales por actividad', fuente: 'MB51', na: true },
   { id: 'frecuencia',    fase: 'Planificación', nombre: 'Frecuencia por actividad',             fuente: 'IP18 · IW39' },
   { id: 'manoObra',      fase: 'Planificación', nombre: 'Tipo de mano de obra',                 fuente: 'IW39' },
   { id: 'horas',         fase: 'Planificación', nombre: 'Tiempo por mano de obra',              fuente: 'IW49N · IW47' },
@@ -248,8 +248,6 @@ function evaluarEvidencia({ orden, posicion, notif, materiales, frecuencia, hoy,
 
   const ejecutada = orden.estadoOrden === 'ORDEN CERRADA' || orden.estadoOrden === 'ORDEN NOTIFICADA';
   const plan = orden.fechaPlanilla;
-  const hoja = posicion?.grupo_hojas_ruta
-    ? `${posicion.tipo_hoja_ruta}/${posicion.grupo_hojas_ruta}/${posicion.contador_grupo_hoja_ruta}` : '';
 
   const fin = notif.fin || (ejecutada ? orden.fechaFin : '');
   const salidas = estadoSalidas({
@@ -257,10 +255,10 @@ function evaluarEvidencia({ orden, posicion, notif, materiales, frecuencia, hoy,
   });
 
   // PLANIFICACION
-  if (salidas === 'sinSalidas') poner('repuestos', 'cumple', TEXTO_SALIDAS.sinSalidas);
-  else poner('repuestos', 'revisar', hoja
-    ? `Revise los componentes de la hoja de ruta ${hoja} en IA03.`
-    : 'La posición del plan no tiene hoja de ruta donde listar repuestos.');
+  // Cumple si la orden genero salidas de almacen, aunque se devolvieran
+  if (salidas === 'conSalidas') poner('repuestos', 'cumple',
+    `La orden generó salidas de almacén en MB51: ${plural(materiales.usados, 'material', 'materiales')}.`);
+  else poner('repuestos', salidas === 'devueltas' ? 'cumple' : 'revisar', TEXTO_SALIDAS[salidas]);
 
   if (!posicion?.estrategia) poner('frecuencia', 'no', 'El plan no tiene estrategia de frecuencia en IP18.');
   else poner('frecuencia', 'cumple', `Plan ${orden.planMantPrev}, estrategia ${posicion.estrategia}. ` +

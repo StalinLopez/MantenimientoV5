@@ -29,6 +29,9 @@
       <div class="encabezado-acciones">
         <label for="filtroMes">Mes</label>
         <select class="campo" id="filtroMes"></select>
+        <label for="filtroDia">Día</label>
+        <input class="campo" id="filtroDia" type="date">
+        <button class="btn-texto" id="btnQuitarDia" type="button" hidden>Quitar día</button>
         <button class="btn btn-linea" id="btnActualizar" type="button">Actualizar datos</button>
         <button class="btn" id="btnReporte" type="button" disabled>Generar reporte</button>
       </div>
@@ -38,9 +41,9 @@
     <p class="mensaje cargando" id="mensaje" role="status">Consultando los datos de SAP…</p>
 
     <!-- AVANCE DE LA REVISION -->
-    <section class="rejilla cuatro" aria-label="Avance del mes">
+    <section class="rejilla cuatro" aria-label="Avance de la revisión">
       <article class="tarjeta kpi">
-        <p class="nombre">Órdenes preventivas del mes</p>
+        <p class="nombre">Órdenes preventivas</p>
         <p class="valor" id="kPreventivas">—</p>
         <p class="nota" id="kAutonomas"></p>
       </article>

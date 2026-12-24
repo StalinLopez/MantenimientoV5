@@ -65,34 +65,85 @@ async function conBoton(boton, accion) {
 }
 
 
-// ---------- Mes elegido ----------
+// ---------- Mes o dia elegido ----------
 
-// Se recuerda al pasar de una pagina a otra
-function prepararMeses(ordenes, alCambiar) {
-  const meses = mesesDisponibles(ordenes);
-  const pedido = new URLSearchParams(location.search).get('mes') || sessionStorage.getItem('wcm-mes');
-  // Por defecto el mes anterior: es el que ya se puede evaluar completo
-  const mes = meses.includes(pedido) ? pedido : meses.find(m => m < hoyLocal().slice(0, 7)) || meses[0];
+const TODOS_LOS_MESES = 'todos';
 
-  $('filtroMes').innerHTML = meses.map(m => `<option value="${m}">${nombreMes(m)}</option>`).join('');
-  $('filtroMes').value = mes;
-  sessionStorage.setItem('wcm-mes', mes);
-
-  $('filtroMes').addEventListener('change', () => {
-    sessionStorage.setItem('wcm-mes', $('filtroMes').value);
-    alCambiar();
-  });
+// Lo que esta elegido en los filtros. El dia, si hay, siempre es del mes elegido
+function leerPeriodo() {
+  const mes = $('filtroMes').value;
+  const dia = $('filtroDia').value;
+  const todos = mes === TODOS_LOS_MESES;
+  return {
+    dia,
+    meses: todos ? [...$('filtroMes').options].map(o => o.value).filter(m => m !== TODOS_LOS_MESES) : [mes],
+    mesCompleto: !dia && !todos,   // el puntaje del checklist es mensual
+    nombre: dia ? fechaCorta(dia) : todos ? 'Todos los meses' : nombreMes(mes),
+    archivo: dia || mes
+  };
 }
 
-// Datos de SAP y revisiones del mes. Con lineas criticas definidas se muestran
+// Se recuerda al pasar de una pagina a otra
+function prepararPeriodo(ordenes, alCambiar) {
+  const meses = mesesDisponibles(ordenes);
+  if (!meses.length) throw new Error('No hay órdenes preventivas cargadas hasta este mes.');
+
+  const pedido = new URLSearchParams(location.search).get('mes') || sessionStorage.getItem('wcm-mes');
+  // Por defecto el mes anterior: es el que ya se puede evaluar completo
+  const mes = pedido === TODOS_LOS_MESES || meses.includes(pedido) ? pedido
+    : meses.find(m => m < hoyLocal().slice(0, 7)) || meses[0];
+  const dia = sessionStorage.getItem('wcm-dia') || '';
+
+  $('filtroMes').innerHTML = `<option value="${TODOS_LOS_MESES}">Todos los meses</option>`
+    + meses.map(m => `<option value="${m}">${nombreMes(m)}</option>`).join('');
+  $('filtroMes').value = mes;
+  $('filtroDia').min = `${meses.at(-1)}-01`;
+  $('filtroDia').max = ultimoDiaDe(meses[0]);
+  $('filtroDia').value = dia.startsWith(mes) ? dia : '';
+
+  const guardar = () => {
+    sessionStorage.setItem('wcm-mes', $('filtroMes').value);
+    sessionStorage.setItem('wcm-dia', $('filtroDia').value);
+    $('btnQuitarDia').hidden = !$('filtroDia').value;
+  };
+  const cambiar = () => { guardar(); alCambiar(); };
+
+  $('filtroMes').addEventListener('change', () => { $('filtroDia').value = ''; cambiar(); });
+  $('filtroDia').addEventListener('change', () => {
+    const elegido = $('filtroDia').value.slice(0, 7);
+    if (!$('filtroDia').validity.valid) return;   // fecha a medio escribir
+    if (elegido && !meses.includes(elegido)) {
+      $('filtroDia').value = sessionStorage.getItem('wcm-dia');   // sigue lo que ya se ve
+      mostrarMensaje(`No hay órdenes preventivas en ${nombreMes(elegido).toLowerCase()}.`, 'aviso');
+      return;
+    }
+    if (elegido) $('filtroMes').value = elegido;
+    cambiar();
+  });
+  $('btnQuitarDia').addEventListener('click', () => { $('filtroDia').value = ''; cambiar(); });
+  guardar();
+}
+
+// Con un dia elegido, solo las revisiones de las ordenes de ese dia
+function revisionesDeFilas(revisiones, filas, periodo) {
+  if (!periodo.dia) return revisiones;
+  const delDia = new Set(filas.map(f => f.orden.orden));
+  return revisiones.filter(r => delDia.has(r.orden));
+}
+
+// Datos de SAP y revisiones del periodo. Con lineas criticas definidas se muestran
 // solo esas, mas las ordenes de otras lineas que ya estaban en la muestra.
-async function cargarMesConRevisiones(mes) {
-  const [datos, revisiones] = await Promise.all([cargarMes(mes, Almacen.parametros()), Almacen.revisiones(mes)]);
+async function cargarConRevisiones(periodo) {
+  const [datos, todas] = await Promise.all([
+    cargarMeses(periodo.meses, Almacen.parametros()), Almacen.revisionesDe(periodo.meses)]);
+  const delPeriodo = datos.filas.filter(f => f.orden.fechaPlanilla.startsWith(periodo.dia));
+  const revisiones = revisionesDeFilas(todas, delPeriodo, periodo);
+
   const criticas = Almacen.parametros().lineasCriticas;
   const enMuestra = new Set(revisiones.map(r => r.orden));
   const filas = criticas.length
-    ? datos.filas.filter(f => criticas.includes(f.linea) || enMuestra.has(f.orden.orden))
-    : datos.filas;
+    ? delPeriodo.filter(f => criticas.includes(f.linea) || enMuestra.has(f.orden.orden))
+    : delPeriodo;
   return { filas, revisiones, actualizado: datos.actualizado };
 }
 

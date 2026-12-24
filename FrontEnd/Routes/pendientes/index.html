@@ -54,7 +54,8 @@
         <select id="f-estado"><option value="">Todos los estados</option><option>PENDIENTE</option><option>EN PROCESO</option><option>COMPLETADO</option><option>CANCELADO</option></select></div>
       <div><label for="f-prio">Prioridad</label>
         <select id="f-prio"><option value="">Todas las prioridades</option><option>BAJA</option><option>MEDIA</option><option>ALTA</option><option>CRITICA</option></select></div>
-      <div><label for="f-fecha">Fecha de creación</label><input type="date" id="f-fecha"></div>
+      <div><label for="f-mes">Mes de creación</label><select id="f-mes"><option value="">Todos los meses</option></select></div>
+      <div><label for="f-fecha">Día de creación</label><input type="date" id="f-fecha"></div>
     </div>
   </section>
 
@@ -115,6 +116,7 @@
     </div>
   </form>
 </dialog>
+<script src="../../Scripts/comun/filtroFecha.js"></script>
 <script src="../../Scripts/Pendientes/main.js"></script>
 
 </body>

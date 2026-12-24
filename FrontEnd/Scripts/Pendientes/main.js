@@ -8,6 +8,9 @@ const fmtFecha = s => s ? new Date(s).toLocaleDateString('es-EC',{day:'2-digit',
 const cap = s => s.charAt(0) + s.slice(1).toLowerCase();
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
+const diaCreacion = d => (d.fechaCreacion || '').slice(0, 10);
+const filtroFecha = crearFiltroFecha({ mes: $('f-mes'), dia: $('f-fecha'), alCambiar: () => filtrar() });
+
 async function cargar() {
   try {
     const r = await fetch(API);
@@ -36,6 +39,8 @@ async function cargar() {
   $('f-solicitante').innerHTML =
     '<option value="">Todos los solicitantes</option>' +
     solicitantes.map(s => `<option>${esc(s)}</option>`).join('');
+
+  filtroFecha.actualizar(datos.map(diaCreacion));
 
   $('k-total').textContent = datos.length;
   $('k-pend').textContent = datos.filter(d => d.estado === 'PENDIENTE').length;
@@ -149,7 +154,6 @@ function filtrar() {
   const solicitante = $('f-solicitante').value;
   const est = $('f-estado').value;
   const pri = $('f-prio').value;
-  const fec = $('f-fecha').value;
 
   vista = datos.filter(d =>
     (!q || String(d.id).includes(q.replace('#', '')) ||
@@ -158,7 +162,7 @@ function filtrar() {
     (!solicitante || d.solicitante === solicitante) &&
     (!est || d.estado === est) &&
     (!pri || d.prioridad === pri) &&
-    (!fec || (d.fechaCreacion || '').slice(0, 10) === fec)
+    filtroFecha.acepta(diaCreacion(d))
   );
 
   vista.sort((a, b) => {
@@ -224,8 +228,8 @@ function pintar(){
 }
 
 
-['f-q','f-area','f-solicitante','f-estado','f-prio','f-fecha'].forEach(id => $(id).addEventListener('input', filtrar));
-$('limpiar').onclick = () => { ['f-q','f-area','f-solicitante','f-estado','f-prio','f-fecha'].forEach(id => $(id).value = ''); filtrar(); };
+['f-q','f-area','f-solicitante','f-estado','f-prio'].forEach(id => $(id).addEventListener('input', filtrar));
+$('limpiar').onclick = () => { ['f-q','f-area','f-solicitante','f-estado','f-prio'].forEach(id => $(id).value = ''); filtroFecha.limpiar(); filtrar(); };
 $('pager').onclick = e => { const b = e.target.closest('button'); if(b && !b.disabled){ pagina = +b.dataset.p; pintar(); } };
 document.querySelector('thead').onclick = e => {
   const th = e.target.closest('th.s'); if(!th) return;

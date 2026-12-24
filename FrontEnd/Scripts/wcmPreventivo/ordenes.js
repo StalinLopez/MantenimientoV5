@@ -1,5 +1,5 @@
 // =====================================================
-// LISTADO DE ORDENES Y MUESTRA DEL MES
+// LISTADO DE ORDENES Y MUESTRA
 // =====================================================
 
 const POR_PAGINA = 25;
@@ -9,6 +9,7 @@ let vista = [];
 let revisiones = new Map();
 let pagina = 1;
 let cargaActual = 0;
+let periodo;
 
 const FILTROS_TIEMPO = {
   sin: h => !h,
@@ -29,12 +30,14 @@ const diferencia = f => redondear(f.materiales.costo - (f.orden.costoReal || 0))
 // ---------- Carga ----------
 
 async function cargarOrdenes() {
-  const mes = $('filtroMes').value;
+  const elegido = leerPeriodo();
   const turno = ++cargaActual;
-  mostrarMensaje(`Consultando ${nombreMes(mes)} en SAP…`, 'cargando');
+  mostrarMensaje(`Consultando SAP: ${elegido.nombre}…`, 'cargando');
 
-  const datos = await cargarMesConRevisiones(mes);
-  if (turno !== cargaActual) return;   // ya se eligio otro mes
+  const datos = await cargarConRevisiones(elegido);
+  if (turno !== cargaActual) return;   // ya se eligio otro mes o dia
+
+  periodo = elegido;
 
   filas = datos.filas;
   revisiones = new Map(datos.revisiones.map(r => [r.orden, r]));
@@ -90,7 +93,7 @@ function pintar() {
   const registrado = suma(f => f.orden.costoReal);
   const calculado = suma(f => f.materiales.costo);
 
-  $('subtitulo').textContent = `${nombreMes($('filtroMes').value)} · ${plural(revisiones.size, 'orden en la muestra', 'órdenes en la muestra')}`;
+  $('subtitulo').textContent = `${periodo.nombre} · ${plural(revisiones.size, 'orden en la muestra', 'órdenes en la muestra')}`;
   $('tHoras').textContent = `${numero(suma(f => f.notif.horas), 1)} h`;
   $('tRegistrado').textContent = dinero(registrado);
   $('tCalculado').textContent = dinero(calculado);
@@ -134,7 +137,14 @@ function filaHtml(f) {
 // ---------- Muestra ----------
 
 async function refrescarRevisiones() {
-  revisiones = new Map((await Almacen.revisiones($('filtroMes').value)).map(r => [r.orden, r]));
+  const lista = revisionesDeFilas(await Almacen.revisionesDe(periodo.meses), filas, periodo);
+  revisiones = new Map(lista.map(r => [r.orden, r]));
+}
+
+// Cada orden entra en la muestra del mes en que estaba planificada
+async function agregarAMuestra(ordenes) {
+  const mesDe = new Map(filas.map(f => [f.orden.orden, f.orden.fechaPlanilla.slice(0, 7)]));
+  for (const [mes, delMes] of agrupar(ordenes, o => mesDe.get(o))) await Almacen.agregar(delMes, mes);
 }
 
 async function cambiarMuestra(casilla) {
@@ -149,7 +159,7 @@ async function cambiarMuestra(casilla) {
   casilla.disabled = true;
   try {
     if (revision) await Almacen.quitar(orden);
-    else await Almacen.agregar([orden], $('filtroMes').value);
+    else await agregarAMuestra([orden]);
     await refrescarRevisiones();
     mostrarMensaje('');
   } catch (error) {
@@ -169,7 +179,7 @@ async function elegirAlAzar() {
     [libres[i], libres[j]] = [libres[j], libres[i]];
   }
   const elegidas = libres.slice(0, cantidad);
-  await Almacen.agregar(elegidas, $('filtroMes').value);
+  await agregarAMuestra(elegidas);
   await refrescarRevisiones();
   mostrarMensaje(`Se agregaron ${plural(elegidas.length, 'orden', 'órdenes')} a la muestra.`);
 }
@@ -199,7 +209,7 @@ function exportar() {
   const archivo = new Blob(['\ufeff' + [titulos.map(texto).join(';'), ...lineas].join('\r\n')], { type: 'text/csv;charset=utf-8' });
   const enlace = document.createElement('a');
   enlace.href = URL.createObjectURL(archivo);
-  enlace.download = `wcm_preventivo_${$('filtroMes').value}.csv`;
+  enlace.download = `wcm_preventivo_${periodo.archivo}.csv`;
   enlace.click();
   setTimeout(() => URL.revokeObjectURL(enlace.href), 1000);
 }
@@ -225,7 +235,7 @@ $('btnAzar').addEventListener('click', async () => { await conBoton($('btnAzar')
 $('tablaOrdenes').addEventListener('change', e => { if (e.target.dataset.orden) cambiarMuestra(e.target); });
 
 iniciarPagina(async () => {
-  prepararMeses(await traerOrdenes(), () => cargarOrdenes().catch(e => mostrarMensaje(e.message, 'error')));
+  prepararPeriodo(await traerOrdenes(), () => cargarOrdenes().catch(e => mostrarMensaje(e.message, 'error')));
   await cargarOrdenes();
 
   const linea = new URLSearchParams(location.search).get('linea');

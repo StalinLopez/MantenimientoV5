@@ -1,21 +1,23 @@
 // =====================================================
-// RESUMEN DEL MES Y REPORTE DE EVIDENCIAS
+// RESUMEN Y REPORTE DE EVIDENCIAS
 // =====================================================
 
 let filas = [];
 let revisiones = [];
 let filaPorOrden = new Map();
 let cargaActual = 0;
+let periodo;
 
 async function cargarResumen() {
-  const mes = $('filtroMes').value;
+  const elegido = leerPeriodo();
   const turno = ++cargaActual;
-  mostrarMensaje(`Consultando ${nombreMes(mes)} en SAP…`, 'cargando');
+  mostrarMensaje(`Consultando SAP: ${elegido.nombre}…`, 'cargando');
   $('btnReporte').disabled = true;
 
-  const datos = await cargarMesConRevisiones(mes);
-  if (turno !== cargaActual) return;   // ya se eligio otro mes
+  const datos = await cargarConRevisiones(elegido);
+  if (turno !== cargaActual) return;   // ya se eligio otro mes o dia
 
+  periodo = elegido;
   filas = datos.filas;
   revisiones = datos.revisiones;
   filaPorOrden = new Map(filas.map(f => [f.orden.orden, f]));
@@ -41,8 +43,10 @@ function pintarIndicadores() {
     : 'Elija órdenes para empezar';
   $('kPorcentaje').textContent = r.porcentaje == null ? '—' : `${numero(r.porcentaje, 1)} %`;
   $('kCumplen').textContent = r.revisadas ? `${r.cumplen} de ${plural(r.revisadas, 'orden revisada', 'órdenes revisadas')}` : 'Aún no hay órdenes revisadas';
-  $('kPuntaje').innerHTML = r.puntaje == null ? '—' : `${r.puntaje} <small>/ ${PUNTAJE_MAXIMO}</small>`;
-  $('kPonderado').textContent = r.puntaje == null
+  const conPuntaje = periodo.mesCompleto && r.puntaje != null;
+  $('kPuntaje').innerHTML = !conPuntaje ? '—' : `${r.puntaje} <small>/ ${PUNTAJE_MAXIMO}</small>`;
+  $('kPonderado').textContent = !periodo.mesCompleto ? 'El puntaje es mensual: elija un mes completo'
+    : !conPuntaje
     ? 'Se obtiene de sus marcas, no de SAP'
     : `${numero(r.ponderado, 2)} de ${PESO_CRITERIO} puntos` + (r.revisadas < r.muestra ? ' · parcial' : '');
 }
@@ -59,7 +63,7 @@ function pintarCriterios() {
   const base = enMuestra.length ? enMuestra : filas.filter(f => !f.autonoma);
   $('baseCriterios').textContent = enMuestra.length
     ? 'Sugerencias de SAP sobre las órdenes de la muestra'
-    : 'Sin muestra: sugerencias de SAP sobre todas las preventivas del mes';
+    : 'Sin muestra: sugerencias de SAP sobre todas las preventivas del período';
 
   let fase = '';
   $('tablaCriterios').innerHTML = CRITERIOS.map(c => {
@@ -85,7 +89,7 @@ function pintarLineas() {
     <td class="fuerte"><a href="ordenes.html?linea=${encodeURIComponent(l.linea)}">${esc(l.linea)}</a></td>
     <td class="num">${numero(l.total)}</td><td class="num">${l.muestra}</td>
     <td class="num">${l.revisadas}</td><td class="num">${l.cumplen}</td>
-  </tr>`).join('') || '<tr><td colspan="5">No hay órdenes preventivas en este mes.</td></tr>';
+  </tr>`).join('') || '<tr><td colspan="5">No hay órdenes preventivas en este período.</td></tr>';
 }
 
 function pintarMejoras() {
@@ -98,7 +102,7 @@ function pintarMejoras() {
     <a href="orden.html?orden=${r.orden}">${r.orden}</a>
     <span class="nota">${esc(filaPorOrden.get(r.orden)?.orden.descripcionEquipo || '')}</span>
     <p>${esc(r.accionMejora)}</p></li>`).join('')
-    || '<li class="nota">Aún no hay acciones de mejora anotadas en las órdenes de este mes.</li>';
+    || '<li class="nota">Aún no hay acciones de mejora anotadas en las órdenes de este período.</li>';
 }
 
 
@@ -130,8 +134,8 @@ async function generarReporte() {
     </section>`;
   }));
 
-  $('reporte').innerHTML = `<h1>Mantenimiento preventivo · ${nombreMes($('filtroMes').value)}</h1>
-    <p>${plural(r.muestra, 'orden', 'órdenes')} en la muestra, ${plural(r.revisadas, 'revisada', 'revisadas')}, ${plural(r.cumplen, 'cumple', 'cumplen')}${r.puntaje == null ? '.'
+  $('reporte').innerHTML = `<h1>Mantenimiento preventivo · ${periodo.nombre}</h1>
+    <p>${plural(r.muestra, 'orden', 'órdenes')} en la muestra, ${plural(r.revisadas, 'revisada', 'revisadas')}, ${plural(r.cumplen, 'cumple', 'cumplen')}${r.puntaje == null ? '.' : !periodo.mesCompleto ? ` (${numero(r.porcentaje, 1)} %).`
       : ` (${numero(r.porcentaje, 1)} %). Puntaje según el checklist: ${r.puntaje} de ${PUNTAJE_MAXIMO}, equivale a ${numero(r.ponderado, 2)} de ${PESO_CRITERIO}.`}
     ${r.revisadas < r.muestra ? 'Resultado parcial: faltan órdenes por revisar.' : ''}</p>${bloques.join('')}`;
 
@@ -143,7 +147,7 @@ async function generarReporte() {
 
 iniciarPagina(async () => {
   const recargar = () => cargarResumen().catch(e => mostrarMensaje(e.message, 'error'));
-  prepararMeses(await traerOrdenes(), recargar);
+  prepararPeriodo(await traerOrdenes(), recargar);
   $('btnReporte').addEventListener('click', () => conBoton($('btnReporte'), generarReporte));
   await cargarResumen();
 });

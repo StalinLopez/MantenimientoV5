@@ -25,13 +25,14 @@ Pasos de uso cada mes:
 ===============================
 
 RESUMEN (index.html)
-  - Órdenes del mes, tamaño de la muestra, porcentaje que cumple y puntaje.
+  - Filtro por un mes, todos los meses o un día del calendario.
+  - Órdenes del período, tamaño de la muestra, porcentaje que cumple y puntaje.
   - Tabla con las características del checklist: lo que dice SAP junto a lo
     que marcó la revisión.
-  - Avance por línea, acciones de mejora y reporte del mes.
+  - Avance por línea, acciones de mejora y reporte del período.
 
 ÓRDENES POR VERIFICAR (ordenes.html)
-  - Filtros por mes, tipo, línea, puesto, estado, duración y costo.
+  - Filtros por mes (o todos), día, tipo, línea, puesto, estado, duración y costo.
   - Selección de la muestra y exportación a un archivo CSV que abre en Excel.
 
 DETALLE DE LA ORDEN (orden.html)
@@ -72,6 +73,9 @@ abran rápido. "Actualizar datos" las vuelve a pedir.
 
 Qué órdenes entran en el mes:
   - Las que tienen plan de mantenimiento y fecha planificada en ese mes.
+  - "Todos los meses" reúne los meses de la lista (hasta 13, sin meses futuros).
+  - Al elegir un día en el calendario se ven solo las órdenes planificadas
+    para ese día.
   - Las de actividad PM 100, 101 y 102 se tratan como mantenimiento autónomo.
     No se cuentan como preventivas, pero se
     pueden ver con el filtro "Tipo de mantenimiento".
@@ -146,11 +150,15 @@ Qué órdenes entran en el mes:
     o si su descripción EMPIEZA con una palabra de la lista. Así "ACEITE
     15W40" es insumo, pero "FILTRO DE ACEITE" es repuesto.
 
-    Si la orden se ejecutó y no tiene ninguna salida en MB51, "Repuestos y
-    materiales" y "Evidencia de uso" sugieren que cumple, con el mensaje "No se
-    realizó ninguna salida de repuestos del almacén para este trabajo".
+    Si la orden se ejecutó y no tiene ninguna salida en MB51, sugiere que
+    cumple, con el mensaje "No se realizó ninguna salida de repuestos del
+    almacén para este trabajo".
     Sigue en "Comprobar en SAP" si la orden aún no se ejecuta, si todo lo
     retirado se devolvió, o si MB51 no tiene datos cargados para esas fechas.
+
+    Repuestos y materiales por actividad: son los que aparecen en MB51.
+    Cumple si la orden generó salidas de almacén, aunque luego se devolvieran.
+    Si no tiene salidas pide comprobarlo, aunque la orden esté ejecutada.
 
 4.8 Costo por actividad y mano de obra
     Costo: cumple si el costo planificado en IW39 es mayor que cero.
@@ -175,6 +183,8 @@ Qué órdenes entran en el mes:
     Cumple       todas están en "Cumple" o "No aplica"
 
 4.10 Porcentaje y puntaje del mes
+    El puntaje solo sale con un mes completo, porque el checklist es mensual.
+    Con todos los meses o con un día se ve el porcentaje, sin puntaje.
     Porcentaje = órdenes que cumplen / órdenes revisadas x 100
     Las pendientes no entran; mientras existan, el resultado dice "parcial".
     El porcentaje se corta a un decimal, sin redondear hacia arriba.
@@ -190,8 +200,7 @@ Qué órdenes entran en el mes:
 
 Las APIs no traen estos datos, así que el módulo dice "Comprobar en SAP":
 
-  IA03   repuestos de cada operación, si hubo salidas de almacén
-         (IA09 solo trae el nombre de la hoja de ruta)
+  MB51   repuestos, solo en los casos indicados en 4.7
   IW49N  horas y tiempo de paro, solo en los casos indicados en 4.5 y 4.8
   MB25   reservas de la orden (MB51 solo muestra lo que ya salió)
   CAPEX  medida de inversión de los repuestos comprados por contingencia

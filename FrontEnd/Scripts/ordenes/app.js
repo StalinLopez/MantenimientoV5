@@ -154,35 +154,24 @@
 
 
     // =====================================================
-    // 8. CONFIGURAR FILTRO DE DÍAS
+    // 8. FILTRO DE MES Y DÍA (FECHA PLANIFICADA)
     // =====================================================
 
-    function days() {
+    const filtroFecha = crearFiltroFecha({
 
-        options(
+        mes: $('filtroMes'),
 
-            'filtroDia',
+        dia: $('filtroDia'),
 
-            unique(
+        alCambiar: () => {
 
-                data.filter(x =>
+            page = 1;
 
-                    !$('filtroMes').value ||
+            render();
 
-                    month(x.fechaPlanilla) ===
-                    $('filtroMes').value
+        }
 
-                ),
-
-                x => x.fechaPlanilla
-
-            ),
-
-            'Todos los días'
-
-        );
-
-    }
+    });
 
 
     // =====================================================
@@ -193,23 +182,9 @@
 
         // FILTRO DE MES
 
-        options(
-
-            'filtroMes',
-
-            unique(
-                data,
-                x => month(x.fechaPlanilla)
-            ),
-
-            'Todos'
-
+        filtroFecha.actualizar(
+            data.map(x => x.fechaPlanilla)
         );
-
-
-        // FILTRO DE DÍAS
-
-        days();
 
 
         // FILTRO DE RESPONSABLE
@@ -412,21 +387,7 @@
 
         filtered = data.filter(x =>
 
-            (
-                !$('filtroMes').value ||
-
-                month(x.fechaPlanilla) ===
-                $('filtroMes').value
-            )
-
-            &&
-
-            (
-                !$('filtroDia').value ||
-
-                x.fechaPlanilla ===
-                $('filtroDia').value
-            )
+            filtroFecha.acepta(x.fechaPlanilla)
 
             &&
 
@@ -1111,33 +1072,10 @@
 
 
     // =====================================================
-    // 17. EVENTO FILTRO DE MES
-    // =====================================================
-
-    $('filtroMes').addEventListener(
-
-        'change',
-
-        () => {
-
-            days();
-
-            page = 1;
-
-            render();
-
-        }
-
-    );
-
-
-    // =====================================================
-    // 18. EVENTOS DE FILTROS GENERALES
+    // 17. EVENTOS DE FILTROS GENERALES
     // =====================================================
 
     [
-
-        'filtroDia',
 
         'filtroEstado',
 
@@ -1165,7 +1103,7 @@
 
 
     // =====================================================
-    // 19. EVENTO DEL BUSCADOR
+    // 18. EVENTO DEL BUSCADOR
     // =====================================================
 
     $('buscar').addEventListener(
@@ -1184,7 +1122,7 @@
 
 
     // =====================================================
-    // 20. LIMPIAR FILTROS
+    // 19. LIMPIAR FILTROS
     // =====================================================
 
     $('btnLimpiar').addEventListener(
@@ -1194,10 +1132,6 @@
         () => {
 
             [
-
-                'filtroMes',
-
-                'filtroDia',
 
                 'filtroEstado',
 
@@ -1214,7 +1148,7 @@
             });
 
 
-            days();
+            filtroFecha.limpiar();
 
             page = 1;
 
@@ -1226,7 +1160,7 @@
 
 
     // =====================================================
-    // 21. BOTÓN PÁGINA ANTERIOR
+    // 20. BOTÓN PÁGINA ANTERIOR
     // =====================================================
 
     $('btnAnteriorDetalle').addEventListener(
@@ -1245,7 +1179,7 @@
 
 
     // =====================================================
-    // 22. BOTÓN PÁGINA SIGUIENTE
+    // 21. BOTÓN PÁGINA SIGUIENTE
     // =====================================================
 
     $('btnSiguienteDetalle').addEventListener(
@@ -1264,7 +1198,7 @@
 
 
     // =====================================================
-    // 23. DESCARGAR INFORMACIÓN EN EXCEL
+    // 22. DESCARGAR INFORMACIÓN EN EXCEL
     // =====================================================
 
     $('btnDescargarDetalle').addEventListener(
@@ -1386,14 +1320,14 @@
 
 
     // =====================================================
-    // 24. CARGA INICIAL DE INFORMACIÓN
+    // 23. CARGA INICIAL DE INFORMACIÓN
     // =====================================================
 
     load();
 
 
     // =====================================================
-    // 25. ACTUALIZACIÓN AUTOMÁTICA
+    // 24. ACTUALIZACIÓN AUTOMÁTICA
     // =====================================================
 
     // CONSULTAR API CADA 60 SEGUNDOS
