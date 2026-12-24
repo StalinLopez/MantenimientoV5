@@ -24,21 +24,41 @@ SERVICIOS = {"", "AIRE", "VAPOR", "FRIO", "ELECTRICIDAD", "AGUA", "OTRO"}
 CALIBRACIONES = {"", "INTERNA", "EXTERNA"}
 ROLES = {"CALIDAD", "METROLOGO"}
 
-# Una orden es de metrologia si lo dice su texto breve, o el texto de su
-# posicion del plan (IP18). "metrolog" encuentra METROLOGIA y METROLOGÍA.
+# Las ordenes de metrologia llevan "PLAN 01.." y METROLOGIA en su texto breve,
+# o en el texto de su posicion del plan (IP18). Ejemplos de planta:
+#   PLAN 0101 -METROLOGIA TANQUE 3000LTS
+#   PLAN 0141 - METROLOGIA CALDEROS
+# "metrolog" encuentra METROLOGIA y METROLOGÍA. Las que tienen solo una de las
+# dos cosas tambien se devuelven, pero no cuentan para el cumplimiento.
+ES_METROLOGIA = "{} ILIKE '%%metrolog%%'"
+ES_PLAN_01 = r"{} ~* '\mPLAN[^A-Z0-9]*01'"
+
+TEXTO_ORDEN = "COALESCE(t.texto_breve, '')"
+TEXTO_POSICION = "CONCAT_WS(' ', texto_posicion_mantenimiento, descripcion)"
+
 SQL_METROLOGIA = f"""
 WITH posiciones AS MATERIALIZED (
-    SELECT DISTINCT plan_mantenimiento_preventivo::text AS plan, COALESCE(equipo::text, '') AS equipo
+    SELECT plan_mantenimiento_preventivo::text AS plan,
+           COALESCE(equipo::text, '') AS equipo,
+           BOOL_OR({ES_METROLOGIA.format(TEXTO_POSICION)}) AS metrologia,
+           BOOL_OR({ES_PLAN_01.format(TEXTO_POSICION)}) AS plan_01
     FROM public."Pos_Plan_Mantenimiento"
-    WHERE CONCAT_WS(' ', texto_posicion_mantenimiento, descripcion) ILIKE '%%metrolog%%'
+    WHERE {ES_METROLOGIA.format(TEXTO_POSICION)} OR {ES_PLAN_01.format(TEXTO_POSICION)}
+    GROUP BY 1, 2
+), candidatas AS (
+    SELECT t.*,
+           {ES_METROLOGIA.format(TEXTO_ORDEN)} OR COALESCE(p.metrologia, FALSE) AS dice_metrologia,
+           {ES_PLAN_01.format(TEXTO_ORDEN)} OR COALESCE(p.plan_01, FALSE) AS dice_plan_01
+    FROM ({SQL_ORDENES}) t
+    LEFT JOIN LATERAL (
+        SELECT BOOL_OR(metrologia) AS metrologia, BOOL_OR(plan_01) AS plan_01
+        FROM posiciones
+        WHERE plan = t.plan_mant_prev::text
+          AND equipo IN ('', COALESCE(t.equipo::text, ''))
+    ) p ON TRUE
 )
-SELECT t.* FROM ({SQL_ORDENES}) t
-WHERE t.texto_breve ILIKE '%%metrolog%%'
-   OR EXISTS (
-        SELECT 1 FROM posiciones p
-        WHERE p.plan = t.plan_mant_prev::text
-          AND p.equipo IN ('', COALESCE(t.equipo::text, ''))
-   )
+SELECT t.* FROM candidatas t
+WHERE t.dice_metrologia OR t.dice_plan_01
 ORDER BY t.fecha_planificada, t.orden
 """
 
@@ -130,7 +150,7 @@ def leer_registros(cursor):
     return instrumentos, revisiones, certificados
 
 
-def armar_orden(orden, instrumentos, revisiones, certificados):
+def armar_orden(orden, fila, instrumentos, revisiones, certificados):
 
     clave = clave_instrumento(orden)
     i = instrumentos.get(clave, {})
@@ -150,6 +170,8 @@ def armar_orden(orden, instrumentos, revisiones, certificados):
         dias=orden["dias"],
         estadoOrden=orden["estadoOrden"],
         estadoTiempo=orden["estadoTiempo"],
+        diceMetrologia=fila["dice_metrologia"],
+        dicePlan01=fila["dice_plan_01"],
         instrumento=clave,
         servicio=i.get("servicio", ""),
         calibracion=i.get("calibracion", ""),
@@ -174,8 +196,9 @@ def consultar():
     with conectar() as conexion, conexion.cursor() as cursor:
 
         cursor.execute(SQL_METROLOGIA, (False,))
+        # procesar devuelve None si la orden esta borrada o cancelada
         ordenes = [
-            o for o in (procesar(f, hoy, TOLERANCIA_DIAS) for f in cursor.fetchall()) if o
+            (o, f) for o, f in ((procesar(f, hoy, TOLERANCIA_DIAS), f) for f in cursor.fetchall()) if o
         ]
 
         # Sin las tablas del modulo, las ordenes de SAP se ven igual
@@ -189,7 +212,7 @@ def consultar():
 
     return jsonify(
         ok=True,
-        data=[armar_orden(o, *registros) for o in ordenes],
+        data=[armar_orden(o, f, *registros) for o, f in ordenes],
         toleranciaDias=TOLERANCIA_DIAS,
         sinTablas=sin_tablas,
     )

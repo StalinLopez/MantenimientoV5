@@ -2,7 +2,8 @@
 // PAGINA METROLOGIA
 // =====================================================
 
-let ordenes = [];
+let ordenes = [];     // PLAN 01.. y METROLOGIA: las que se miden
+let dudosas = [];     // solo una de las dos cosas: se muestran aparte
 let toleranciaDias = 0;
 let sinTablas = false;
 let abierta = null;   // orden abierta en el registro
@@ -14,7 +15,8 @@ const delPeriodo = () => ordenes.filter(o => filtroFecha.acepta(o.fechaPlan));
 
 async function cargar() {
   const json = await pedir('/api/metrologia/consultar');
-  ordenes = json.data;
+  ordenes = json.data.filter(o => o.diceMetrologia && o.dicePlan01);
+  dudosas = json.data.filter(o => !(o.diceMetrologia && o.dicePlan01));
   toleranciaDias = json.toleranciaDias;
   sinTablas = json.sinTablas;
   $('avisoTablas').hidden = !sinTablas;
@@ -49,6 +51,7 @@ function pintar() {
   pintarServicios(lista);
   pintarExternas();
   pintarOrdenes();
+  pintarDudosas();
 }
 
 function motivoPuntaje(r) {
@@ -126,8 +129,19 @@ function pintarOrdenes() {
     <td><button class="btn btn-archivo" type="button" data-orden="${esc(o.orden)}" aria-label="Abrir orden ${esc(o.orden)}">Abrir</button></td>
   </tr>`).join('') || `<tr><td colspan="9">${ordenes.length
     ? 'No hay calibraciones con estos filtros.'
-    : 'No hay órdenes con la palabra METROLOGIA en el texto de la orden ni en su plan.'}</td></tr>`;
+    : 'No hay órdenes con PLAN 01 y METROLOGIA en el texto de la orden ni en su plan.'}</td></tr>`;
   $('pieOrdenes').textContent = `${numero(lista.length)} de ${plural(base.length, 'calibración', 'calibraciones')} del período`;
+}
+
+
+// No cuentan en el puntaje: se ven para corregir el texto en SAP si son de metrologia
+function pintarDudosas() {
+  const lista = dudosas.filter(o => filtroFecha.acepta(o.fechaPlan));
+  $('seccionDudosas').hidden = !lista.length;
+  $('conteoDudosas').textContent = plural(lista.length, 'orden no contada', 'órdenes no contadas');
+  $('tablaDudosas').innerHTML = lista.map(o => `<tr>
+    <td class="fuerte">${esc(o.orden)}</td><td>${esc(o.descripcion)}</td><td>${fechaCorta(o.fechaPlan)}</td>
+    <td>${o.diceMetrologia ? 'No lleva PLAN 01' : 'No dice METROLOGIA'}</td></tr>`).join('');
 }
 
 
@@ -271,7 +285,7 @@ function prepararPagina() {
   prepararPagina();
   try {
     await cargar();
-    filtroFecha.actualizar(ordenes.map(o => o.fechaPlan));
+    filtroFecha.actualizar((ordenes.length ? ordenes : dudosas).map(o => o.fechaPlan));
     // Se abre en el ultimo mes terminado: es el que ya se puede evaluar
     const meses = [...$('filtroMes').options].map(o => o.value).filter(Boolean);
     const actual = hoyLocal().slice(0, 7);

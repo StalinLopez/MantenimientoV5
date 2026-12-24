@@ -99,6 +99,18 @@
         </div>
       </section>
       <p class="tabla-pie" id="pieOrdenes"></p>
+
+      <!-- SOLO UNA DE LAS DOS CONDICIONES -->
+      <details class="tarjeta dudosas" id="seccionDudosas" hidden>
+        <summary><span class="fuerte">Órdenes que cumplen solo una condición</span> <span class="nota" id="conteoDudosas"></span></summary>
+        <p class="nota">Una calibración se cuenta si su texto lleva PLAN 01 y METROLOGIA. Si alguna de estas es de metrología, corrija su texto en SAP.</p>
+        <div class="tabla-scroll">
+          <table>
+            <thead><tr><th>Orden</th><th>Texto</th><th>Planificada</th><th>Qué le falta</th></tr></thead>
+            <tbody id="tablaDudosas"></tbody>
+          </table>
+        </div>
+      </details>
     </div>
   </main>
 </div>
