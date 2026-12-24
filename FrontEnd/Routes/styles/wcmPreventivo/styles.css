@@ -243,6 +243,7 @@ html { scroll-padding-bottom: 90px; }   /* que la barra de guardar no tape el ca
 .barra-guardar span { margin-right: auto; color: var(--suave); }
 
 /* ---------- Fuentes y parametros ---------- */
+.capex-campos { display: grid; grid-template-columns: 1fr 1.4fr 1fr auto; align-items: end; gap: 10px; margin: 14px 0; }
 .lista-simple { margin: 12px 0 0; padding-left: 18px; }
 .lista-simple li { margin-bottom: 8px; }
 .lista-lineas { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px 16px; margin-top: 12px; }
@@ -282,6 +283,6 @@ html { scroll-padding-bottom: 90px; }   /* que la barra de guardar no tape el ca
 @media (max-width: 560px) {
   .tarjeta { padding: 16px; }
   .tarjeta.tabla-ordenes { padding: 0; }
-  .cuatro, .filtros-campos { grid-template-columns: minmax(0, 1fr); }
+  .cuatro, .filtros-campos, .capex-campos { grid-template-columns: minmax(0, 1fr); }
   .notificacion-datos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

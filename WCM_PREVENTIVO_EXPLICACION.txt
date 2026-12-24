@@ -177,6 +177,13 @@ Qué órdenes entran en el mes:
     texto. No cumple si ninguno lo tiene o si la orden no tiene actividades.
     El detalle de la orden los muestra todos.
 
+    Trazabilidad CAPEX: SAP no indica qué órdenes son CAPEX, así que sale de
+    la lista "Órdenes CAPEX por contingencia" de Fuentes y parámetros.
+      No está en la lista           sugiere "No aplica"
+      Está, con medida de inversión cumple
+      Está, sin medida de inversión no cumple
+    La lista se guarda con los demás parámetros, sin tablas nuevas.
+
 4.9 Resultado de una orden
     Pendiente    falta marcar alguna de las 13 características
     No cumple    hay al menos una marcada como "No cumple"
@@ -203,7 +210,8 @@ Las APIs no traen estos datos, así que el módulo dice "Comprobar en SAP":
   MB51   repuestos, solo en los casos indicados en 4.7
   IW49N  horas y tiempo de paro, solo en los casos indicados en 4.5 y 4.8
   MB25   reservas de la orden (MB51 solo muestra lo que ya salió)
-  CAPEX  medida de inversión de los repuestos comprados por contingencia
+
+Las órdenes pagadas con CAPEX se registran en Fuentes y parámetros (ver 4.8).
 
 
 6. DÓNDE SE GUARDAN LAS REVISIONES

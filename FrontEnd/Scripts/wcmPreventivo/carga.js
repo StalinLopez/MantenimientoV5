@@ -56,6 +56,33 @@ function pintarParametros() {
   }
 }
 
+function pintarCapex() {
+  $('tablaCapex').innerHTML = editados.ordenesCapex.map((x, i) => `<tr>
+    <td class="fuerte">${esc(x.orden)}</td>
+    <td>${x.medida ? esc(x.medida) : '<span class="pildora bajo">Sin medida</span>'}</td>
+    <td class="num">${numero(x.monto, 2)}</td>
+    <td class="num"><button class="btn-texto" type="button" data-capex="${i}" aria-label="Quitar la orden ${esc(x.orden)}">Quitar</button></td></tr>`).join('')
+    || '<tr><td colspan="4">Ninguna orden registrada: todas salen como No aplica.</td></tr>';
+}
+
+const avisarSinGuardar = () => mostrarMensaje('La lista CAPEX cambió. Pulse "Guardar parámetros" para conservarla.', 'aviso');
+
+// Si la orden ya estaba, se reemplaza
+function agregarCapex() {
+  const orden = $('capexOrden').value.trim().replace(/^0+/, '');
+  if (!/^\d{1,20}$/.test(orden)) throw new Error('Escriba el número de la orden CAPEX, solo con dígitos.');
+  if (!$('capexMonto').validity.valid) throw new Error('El monto debe ser un número positivo con hasta dos decimales.');
+
+  const registro = { orden, medida: $('capexMedida').value.trim(), monto: $('capexMonto').value === '' ? null : Number($('capexMonto').value) };
+  const posicion = editados.ordenesCapex.findIndex(x => x.orden === orden);
+  if (posicion < 0) editados.ordenesCapex.push(registro); else editados.ordenesCapex[posicion] = registro;
+
+  for (const id of ['capexOrden', 'capexMedida', 'capexMonto']) $(id).value = '';
+  $('capexOrden').focus();
+  pintarCapex();
+  avisarSinGuardar();
+}
+
 async function pintarLineas() {
   const { data } = await traerTabla('ip18');
   // Se conservan las guardadas aunque SAP ya no las traiga
@@ -92,11 +119,12 @@ async function guardarParametros() {
     toleranciaHoras: entero('toleranciaHoras', 'La diferencia de horas', 100),
     gruposInsumos: editados.gruposInsumos,
     palabrasInsumos: editados.palabrasInsumos,
-    lineasCriticas: [...document.querySelectorAll('#listaLineas input:checked')].map(c => c.value)
+    lineasCriticas: [...document.querySelectorAll('#listaLineas input:checked')].map(c => c.value),
+    ordenesCapex: editados.ordenesCapex
   };
   await Almacen.guardarParametros(valor);
   editados = structuredClone(valor);
-  mostrarMensaje('Parámetros guardados. Las sugerencias de SAP ya usan estos valores.');
+  mostrarMensaje('Parámetros guardados. Las sugerencias ya usan estos valores.');
 }
 
 
@@ -115,9 +143,23 @@ document.querySelector('main').addEventListener('click', e => {
   pintarParametros();
 });
 
+$('formCapex').addEventListener('submit', e => {
+  e.preventDefault();
+  try { agregarCapex(); } catch (error) { mostrarMensaje(error.message, 'error'); }
+});
+
+$('tablaCapex').addEventListener('click', e => {
+  const boton = e.target.closest('[data-capex]');
+  if (!boton) return;
+  editados.ordenesCapex.splice(Number(boton.dataset.capex), 1);
+  pintarCapex();
+  avisarSinGuardar();
+});
+
 iniciarPagina(async () => {
   editados = structuredClone(Almacen.parametros());
   pintarParametros();
+  pintarCapex();
   await Promise.all([pintarFuentes(), pintarLineas()]);
   $('btnGuardar').addEventListener('click', () => conBoton($('btnGuardar'), guardarParametros));
   $('btnGuardar').disabled = false;

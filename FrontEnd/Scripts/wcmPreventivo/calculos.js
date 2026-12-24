@@ -19,7 +19,7 @@ const CRITERIOS = [
   { id: 'notifTiempo',   fase: 'Ejecución',     nombre: 'Notificación a tiempo',                fuente: 'IW47' },
   { id: 'reserva',       fase: 'Ejecución',     nombre: 'Reserva de repuestos y materiales',    fuente: 'MB25 · MB51', na: true },
   { id: 'evidenciaUso',  fase: 'Ejecución',     nombre: 'Impacto y evidencia de uso',           fuente: 'MB51 · MM60', na: true },
-  { id: 'capex',         fase: 'Evidencia',     nombre: 'Trazabilidad CAPEX por contingencia',  fuente: 'Manual', na: true }
+  { id: 'capex',         fase: 'Evidencia',     nombre: 'Trazabilidad CAPEX por contingencia',  fuente: 'Lista CAPEX', na: true }
 ];
 
 const PARAMETROS_DEFECTO = {
@@ -28,7 +28,8 @@ const PARAMETROS_DEFECTO = {
   toleranciaHoras: 20,   // ± % entre horas planificadas y notificadas
   gruposInsumos: ['MGR002', 'MGR055'],
   palabrasInsumos: ['TRAPO', 'PAÑO', 'WAIPE', 'LUBRICANTE', 'GRASA', 'ACEITE', 'PENETRANTE', 'LIMPIADOR', 'DESENGRASANTE', 'THINER'],
-  lineasCriticas: []
+  lineasCriticas: [],
+  ordenesCapex: []       // { orden, medida, monto }: SAP no dice que ordenes son CAPEX
 };
 
 // Estado de la instalacion en IW39 -> el equipo necesita paro
@@ -242,6 +243,15 @@ function evaluarHoras(plan, notificadas, tolerancia) {
 
 // Devuelve { criterio: { sugerencia: 'cumple' | 'no' | 'na' | 'revisar', texto } }
 // 'revisar' = las APIs no traen el dato completo; lo comprueba la persona
+// SAP no lo registra: sale de la lista de Fuentes y parametros
+function evaluarCapex(registro) {
+  if (!registro) return ['na', 'La orden no está en la lista de órdenes CAPEX.'];
+  const monto = registro.monto == null ? 'sin monto registrado' : `$ ${conComa(registro.monto.toFixed(2))}`;
+  return registro.medida
+    ? ['cumple', `Orden CAPEX, medida de inversión ${registro.medida}, ${monto}.`]
+    : ['no', `Orden CAPEX sin medida de inversión, ${monto}.`];
+}
+
 function evaluarEvidencia({ orden, posicion, notif, materiales, frecuencia, hoy, cubreMB51, horasPlan }, parametros) {
   const r = {};
   const poner = (id, sugerencia, texto) => { r[id] = { sugerencia, texto }; };
@@ -324,8 +334,7 @@ function evaluarEvidencia({ orden, posicion, notif, materiales, frecuencia, hoy,
     else poner('evidenciaUso', 'no', 'Solo se usaron insumos básicos (trapos, lubricantes o limpieza).');
   }
 
-  poner('capex', 'revisar',
-    'Si los repuestos se pagaron con CAPEX por contingencia, anote la medida de inversión. Si no, marque No aplica.');
+  poner('capex', ...evaluarCapex(parametros.ordenesCapex.find(x => x.orden === orden.orden)));
 
   return { criterios: r, fin, dias, salidas };
 }
