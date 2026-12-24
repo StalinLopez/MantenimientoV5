@@ -157,25 +157,31 @@ function armarFila(orden, contexto) {
   };
 }
 
-// Todas las ordenes preventivas planificadas en el mes, con su evidencia
-async function cargarMes(mes, parametros) {
+const ultimoDiaDe = mes => {
   const [ano, numero] = mes.split('-').map(Number);
-  const ultimoDia = new Date(Date.UTC(ano, numero, 0)).toISOString().slice(0, 10);
+  return new Date(Date.UTC(ano, numero, 0)).toISOString().slice(0, 10);
+};
+
+// Todas las ordenes preventivas planificadas en esos meses, con su evidencia
+async function cargarMeses(meses, parametros) {
+  // Con varios meses se traen todas las notificaciones, sin pedir ordenes sueltas
+  const fechasIW47 = meses.length > 1 ? {}
+    : { desde: sumarDias(`${meses[0]}-01`, -DIAS_ANTES), hasta: sumarDias(ultimoDiaDe(meses[0]), DIAS_DESPUES) };
 
   const [ordenes, ip18, iw47, mb51, mm60, actividades] = await Promise.all([
     traerOrdenes(),
     traerTabla('ip18'),
-    traerTabla('iw47', { desde: sumarDias(`${mes}-01`, -DIAS_ANTES), hasta: sumarDias(ultimoDia, DIAS_DESPUES) }),
+    traerTabla('iw47', fechasIW47),
     traerTabla('mb51'),
     traerTabla('mm60'),
     traerActividades()
   ]);
 
-  const delMes = ordenes.filter(o => o.fechaPlanilla.startsWith(mes));
+  const delMes = ordenes.filter(o => meses.includes(o.fechaPlanilla.slice(0, 7)));
   const notificaciones = agrupar(iw47.data, n => n.orden);
 
   // Notificadas mucho antes o despues del mes: se piden una por una
-  const sueltas = delMes.filter(o => o.existeIW47 && !notificaciones.has(o.orden)).slice(0, MAXIMO_SUELTAS);
+  const sueltas = meses.length > 1 ? [] : delMes.filter(o => o.existeIW47 && !notificaciones.has(o.orden)).slice(0, MAXIMO_SUELTAS);
   await enTandas(sueltas, async o =>
     notificaciones.set(o.orden, (await traerTabla('iw47', { orden: o.orden })).data));
 

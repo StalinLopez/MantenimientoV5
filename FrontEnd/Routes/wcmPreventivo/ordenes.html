@@ -39,6 +39,7 @@
     <section class="tarjeta filtros" aria-label="Filtros">
       <div class="filtros-campos">
         <div><label class="etiqueta" for="filtroMes">Mes</label><select class="campo" id="filtroMes"></select></div>
+        <div><label class="etiqueta" for="filtroDia">Día planificado</label><input class="campo" id="filtroDia" type="date"></div>
         <div><label class="etiqueta" for="filtroTipo">Tipo de mantenimiento</label><select class="campo" id="filtroTipo"><option value="preventivo">Preventivo</option><option value="autonomo">Autónomo</option><option value="">Todos</option></select></div>
         <div><label class="etiqueta" for="filtroLinea">Línea o área</label><select class="campo" id="filtroLinea"></select></div>
         <div><label class="etiqueta" for="filtroPuesto">Puesto de trabajo</label><select class="campo" id="filtroPuesto"></select></div>
@@ -58,6 +59,7 @@
           <label><input type="radio" name="revision" value="pendiente"><span>Pendientes</span></label>
           <label><input type="radio" name="revision" value="revisada"><span>Revisadas</span></label>
         </fieldset>
+        <button class="btn-texto" id="btnQuitarDia" type="button" hidden>Quitar día</button>
         <button class="btn-texto" id="btnLimpiar" type="button">Limpiar filtros</button>
       </div>
       <div class="muestra">
