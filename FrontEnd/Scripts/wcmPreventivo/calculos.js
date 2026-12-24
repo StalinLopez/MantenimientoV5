@@ -255,10 +255,10 @@ function evaluarEvidencia({ orden, posicion, notif, materiales, frecuencia, hoy,
   });
 
   // PLANIFICACION
-  // Cumple con salidas de almacen y tambien sin ellas: el trabajo no las necesito
+  // Cumple si la orden genero salidas de almacen, aunque se devolvieran
   if (salidas === 'conSalidas') poner('repuestos', 'cumple',
     `La orden generó salidas de almacén en MB51: ${plural(materiales.usados, 'material', 'materiales')}.`);
-  else poner('repuestos', salidas === 'sinSalidas' || salidas === 'devueltas' ? 'cumple' : 'revisar', TEXTO_SALIDAS[salidas]);
+  else poner('repuestos', salidas === 'devueltas' ? 'cumple' : 'revisar', TEXTO_SALIDAS[salidas]);
 
   if (!posicion?.estrategia) poner('frecuencia', 'no', 'El plan no tiene estrategia de frecuencia en IP18.');
   else poner('frecuencia', 'cumple', `Plan ${orden.planMantPrev}, estrategia ${posicion.estrategia}. ` +

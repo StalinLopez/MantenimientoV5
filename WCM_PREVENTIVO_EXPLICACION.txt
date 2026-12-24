@@ -154,9 +154,7 @@ Qué órdenes entran en el mes:
 
     Repuestos y materiales por actividad: son los que aparecen en MB51.
     Cumple si la orden generó salidas de almacén, aunque luego se devolvieran.
-    También cumple si se ejecutó sin salidas, porque no necesitó repuestos.
-    Pide comprobarlo si no tiene salidas y aún no se ejecuta, o si MB51 no
-    tiene datos cargados para esas fechas.
+    Si no tiene salidas pide comprobarlo, aunque la orden esté ejecutada.
 
 4.8 Costo por actividad y mano de obra
     Costo: cumple si el costo planificado en IW39 es mayor que cero.
