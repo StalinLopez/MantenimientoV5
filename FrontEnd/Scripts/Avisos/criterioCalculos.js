@@ -9,19 +9,15 @@
 // La API de la IW28 las entrega como clasificación.
 const CLASES_AVISO = { Emergente: 'Avería', Correctivo: 'Solicitud de mantenimiento' };
 
-// Datos que necesita un aviso para poder gestionarlo.
+// Datos obligatorios para poder gestionar un aviso.
 // La IW28 no trae el equipo: se revisa la ubicación técnica.
+// Trae tres columnas "Descripción": basta con que una tenga texto.
 const DATOS_AVISO = [
-  { nombre: 'Clase: avería o solicitud', falta: a => !a.clase },
-  { nombre: 'Descripción', falta: a => !a.descripcion.trim() },
-  { nombre: 'Descripción 1', falta: a => !a.descripcion1.trim() },
-  { nombre: 'Descripción 2', falta: a => !a.descripcion2.trim() },
   { nombre: 'Ubicación técnica', falta: a => !a.ubicacion_tecnica },
+  { nombre: 'Descripción', falta: a => ![a.descripcion, a.descripcion1, a.descripcion2].some(d => d.trim()) },
   { nombre: 'Prioridad', falta: a => !a.prioridad },
   { nombre: 'Autor del aviso', falta: a => !a.autor },
-  { nombre: 'Puesto de trabajo', falta: a => !a.puesto_trabajo_resp },
-  { nombre: 'Fecha del aviso', falta: a => !a.fecha_Aviso },
-  { nombre: 'Hora de creación', falta: a => !a.hora_creacion }
+  { nombre: 'Puesto de trabajo', falta: a => !a.puesto_trabajo_resp }
 ];
 
 // Lunes de la semana de una fecha AAAA-MM-DD
