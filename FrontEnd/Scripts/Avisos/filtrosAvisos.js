@@ -77,9 +77,7 @@ function updateFilterCounts() {
 }
 
 function resetFilters() {
-    monthFilter.value = "Todas";
-    configureDays();
-    dayFilter.value = "Todas";
+    filtroFecha.limpiar();
     classFilter.value = "Todas";
     [statusChecks, timeChecks, responsibleChecks].forEach(container => {
         container.querySelectorAll('input[type="checkbox"]').forEach(input => { input.checked = true; });
@@ -104,102 +102,14 @@ function selectedValues(
 
 
 // =========================================================
-// MESES
+// MES Y DÍA (FECHA DE AVISO)
 // =========================================================
 
-function configureMonths() {
-
-    const currentValue =
-        monthFilter.value;
-
-    const ordenMeses = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
-    const months = uniqueValues(DATA, "mes").sort((a,b) => ordenMeses.indexOf(a.toLowerCase()) - ordenMeses.indexOf(b.toLowerCase()));
-
-
-    monthFilter.innerHTML = `
-        <option value="Todas">
-            Todas
-        </option>
-    `;
-
-
-    months.forEach(
-        value => {
-
-            const option =
-                document.createElement(
-                    "option"
-                );
-
-            option.value =
-                value;
-
-            option.textContent =
-                value;
-
-            monthFilter.appendChild(
-                option
-            );
-
-        }
-    );
-
-
-    if (
-        months.includes(
-            currentValue
-        )
-    ) {
-
-        monthFilter.value =
-            currentValue;
-
-    } else {
-
-        monthFilter.value =
-            "Todas";
-
-    }
-
-}
-
-
-// =========================================================
-// DÍAS / FECHA DE AVISO
-// =========================================================
-
-function configureDays() {
-
-    const currentValue = dayFilter.value;
-    const selectedMonth = monthFilter.value;
-
-    const dates = [...new Set(
-        DATA
-            .filter(item =>
-                selectedMonth === "Todas" ||
-                safeText(item.mes) === selectedMonth
-            )
-            .map(item => safeText(item.fechaAviso).trim())
-            .filter(Boolean)
-    )].sort((a, b) => {
-        const parse = value => {
-            const m = value.match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4})$/);
-            return m ? new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1])).getTime() : 0;
-        };
-        return parse(a) - parse(b);
-    });
-
-    dayFilter.innerHTML = '<option value="Todas">Todos los días</option>';
-
-    dates.forEach(value => {
-        const option = document.createElement("option");
-        option.value = value;
-        option.textContent = value;
-        dayFilter.appendChild(option);
-    });
-
-    dayFilter.value = dates.includes(currentValue) ? currentValue : "Todas";
-}
+const filtroFecha = crearFiltroFecha({
+    mes: monthFilter,
+    dia: dayFilter,
+    alCambiar: () => renderDashboard()
+});
 
 
 // =========================================================
@@ -208,8 +118,7 @@ function configureDays() {
 
 function configureFilters() {
 
-    configureMonths();
-    configureDays();
+    filtroFecha.actualizar(DATA.map(item => item.fechaISO));
     const anterior = classFilter.value;
     const clases = uniqueValues(DATA, "clasificacion");
     classFilter.replaceChildren(new Option("Todas las clasificaciones", "Todas"), ...clases.map(v => new Option(v, v)));
@@ -266,12 +175,6 @@ function configureFilters() {
 
 function getFilteredData() {
 
-    const mes =
-        monthFilter.value;
-
-    const dia =
-        dayFilter.value;
-
     const clasificacion =
         classFilter.value;
 
@@ -297,16 +200,8 @@ function getFilteredData() {
     return DATA.filter(
         item => {
 
-            const cumpleMes =
-                mes === "Todas" ||
-                safeText(
-                    item.mes
-                ) === mes;
-
-
-            const cumpleDia =
-                dia === "Todas" ||
-                safeText(item.fechaAviso).trim() === dia;
+            const cumpleFecha =
+                filtroFecha.acepta(item.fechaISO);
 
 
             const cumpleClasificacion =
@@ -341,8 +236,7 @@ function getFilteredData() {
 
 
             return (
-                cumpleMes &&
-                cumpleDia &&
+                cumpleFecha &&
                 cumpleClasificacion &&
                 cumpleEstado &&
                 cumpleTiempo &&

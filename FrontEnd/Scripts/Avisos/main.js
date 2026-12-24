@@ -81,8 +81,6 @@ async function consultarAvisos() {
 }
 
 // EVENTOS DEL HTML
-monthFilter.addEventListener("change", () => { configureDays(); renderDashboard(); });
-dayFilter.addEventListener("change", renderDashboard);
 classFilter.addEventListener("change", renderDashboard);
 btnRefresh.addEventListener("click", consultarAvisos);
 document.getElementById("btnReset").addEventListener("click", resetFilters);

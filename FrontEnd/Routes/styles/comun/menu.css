@@ -58,6 +58,9 @@ body { padding-left: var(--menu-ancho); }
 }
 
 /* Pantallas pequeñas: el menú pasa arriba, en una fila deslizable */
+/* Botón del filtro de fecha (Scripts/comun/filtroFecha.js) */
+.quitar-dia { margin-top: 6px; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-size: 12px; text-decoration: underline; cursor: pointer; }
+
 @media (max-width: 900px) {
   body { padding-left: 0; }
   .menu-portal { position: relative; width: 100%; padding: 12px; }
