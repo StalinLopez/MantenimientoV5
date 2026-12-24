@@ -21,11 +21,7 @@
     { id: 'inicio', texto: 'Inicio', ruta: 'Routes/Login/index.html',
       icono: 'M3 11l9-8 9 8M5 10v11h14V10' },
     { id: 'avisos', texto: 'Control Avisos', ruta: 'Routes/avisos/index.html',
-      icono: 'M6 9a6 6 0 0 1 12 0c0 6 2 8 2 8H4s2-2 2-8M10 21h4',
-      paginas: [
-        { id: 'avisos-seguimiento', texto: 'Seguimiento', ruta: 'Routes/avisos/index.html' },
-        { id: 'avisos-criterio', texto: 'Criterio semanal', ruta: 'Routes/avisos/criterio.html' },
-      ] },
+      icono: 'M6 9a6 6 0 0 1 12 0c0 6 2 8 2 8H4s2-2 2-8M10 21h4' },
     { id: 'ordenes', texto: 'Control Órdenes', ruta: 'Routes/ordenes/index.html',
       icono: 'M15 5a4 4 0 0 0-4 5l-7 7 3 3 7-7a4 4 0 0 0 5-5l-3 2-2-2z' },
     { id: 'wcm', texto: 'WCM Preventivo', ruta: 'Routes/wcmPreventivo/index.html',

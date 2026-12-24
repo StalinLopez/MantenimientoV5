@@ -12,7 +12,6 @@ load_dotenv(Path(__file__).resolve().parent.parent / ".env", override=True)
 from avisos.getAvisos import bp as avisos_bp
 from ordenes.getOrdenes import bp as ordenes_bp
 from avisos.getEstadoTiempo import bp as estado_tiempo_bp
-from avisos.getCriterioSemanal import bp as criterio_semanal_bp
 from pendientes.getPendientes import bp as pendientes_bp
 from PlanMantenimiento.getPosiciones import bp as posiciones_bp
 from PlanMantenimiento.getLlamadas import bp as llamadas_bp
@@ -69,7 +68,6 @@ def estado():
 app.register_blueprint(avisos_bp)
 app.register_blueprint(ordenes_bp)
 app.register_blueprint(estado_tiempo_bp)
-app.register_blueprint(criterio_semanal_bp)
 app.register_blueprint(pendientes_bp)
 app.register_blueprint(posiciones_bp)
 app.register_blueprint(llamadas_bp)
