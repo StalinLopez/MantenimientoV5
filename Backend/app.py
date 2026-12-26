@@ -22,20 +22,33 @@ from materiales.getMovimientos import bp as movimientos_bp
 from operaciones.getOperaciones import bp as operaciones_bp
 from wcmPreventivo.getRevisiones import bp as wcm_preventivo_bp
 from metrologia.getMetrologia import bp as metrologia_bp
+from usuarios.getUsuarios import bp as usuarios_bp, proteger_api
 
 
 
 app = Flask(__name__)
 
-FRONTEND_URL = os.getenv("FRONTEND_URL", "").strip().rstrip("/")
+# Una o varias paginas permitidas, separadas por comas
+FRONTEND_URLS = [
+    url.strip().rstrip("/")
+    for url in os.getenv("FRONTEND_URL", "").split(",") if url.strip()
+]
 
 ALLOWED_ORIGINS = [
     "http://localhost:8000",
     "http://127.0.0.1:8000",
+    "http://localhost:5173",   # FrontEndReact en desarrollo
     re.compile(r"^https://mantenimientovfront(-[a-z0-9]+)*(-stalin9)?\.vercel\.app$"),
 ]
-if FRONTEND_URL:
-    ALLOWED_ORIGINS.append(FRONTEND_URL)
+ALLOWED_ORIGINS.extend(FRONTEND_URLS)
+
+
+def origen_permitido(origen):
+    return any(
+        o.match(origen) if isinstance(o, re.Pattern) else o == origen
+        for o in ALLOWED_ORIGINS
+    )
+
 
 CORS(app, resources={r"/api/*": {
     "origins": ALLOWED_ORIGINS,
@@ -78,6 +91,9 @@ app.register_blueprint(movimientos_bp)
 app.register_blueprint(operaciones_bp)
 app.register_blueprint(wcm_preventivo_bp)
 app.register_blueprint(metrologia_bp)
+app.register_blueprint(usuarios_bp)
+
+proteger_api(app, origen_permitido)
 
 if __name__ == "__main__":
     app.run(host="127.0.0.1", port=5002)

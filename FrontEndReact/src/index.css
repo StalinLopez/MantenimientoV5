@@ -1,0 +1,41 @@
+@import 'tailwindcss';
+
+/* Colores del portal: se usan como bg-marino, text-suave, border-borde... */
+@theme {
+  --font-sans: 'Segoe UI', 'Inter', Arial, sans-serif;
+
+  --color-marino: #061d38;
+  --color-marino-medio: #092d53;
+  --color-azul: #0669d1;
+  --color-azul-oscuro: #0553a8;
+  --color-azul-claro: #e4f0fe;
+  --color-tinta: #102945;
+  --color-suave: #55687e;
+  --color-fondo: #f1f6fb;
+  --color-borde: #dde7f1;
+  --color-borde-campo: #c4d2e1;
+  --color-verde: #1c6b34;
+  --color-verde-claro: #e0f4e6;
+  --color-naranja: #9a4508;
+  --color-naranja-claro: #fdebd6;
+  --color-rojo: #a01c14;
+  --color-rojo-claro: #fbe3e1;
+  --color-morado: #5e3383;
+  --color-amarillo: #f6c40e;
+
+  --animate-entrar: entrar .8s both;
+  --animate-llenar: llenar 5s linear forwards;
+
+  @keyframes entrar { from { opacity: 0; transform: translateY(24px); } }
+  @keyframes llenar { from { width: 0; } to { width: 100%; } }
+}
+
+@layer base {
+  /* Que la barra de guardar de una revisión no tape el campo activo */
+  html { @apply scroll-pb-24; }
+  body { @apply bg-fondo font-sans text-sm text-tinta; }
+  button, select, summary, [type='checkbox'], [type='radio'] { @apply cursor-pointer; }
+  button:disabled, select:disabled { @apply cursor-default; }
+  :focus-visible { @apply outline-2 outline-offset-2 outline-azul; }
+  dialog { @apply m-auto; }
+}
