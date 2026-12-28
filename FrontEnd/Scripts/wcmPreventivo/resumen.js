@@ -123,7 +123,7 @@ async function generarReporte() {
     return `<section class="reporte-orden">
       <h2>Orden ${rev.orden} · ${RESULTADOS[resultadoRevision(rev).estado].texto}</h2>
       ${f ? `<p>${esc(f.orden.descripcion)}. ${esc(f.orden.descripcionEquipo)}, ${esc(f.linea)}</p>` : ''}
-      <table><thead><tr><th>Característica</th><th>Resultado</th><th>Dato de respaldo</th><th>Observación</th></tr></thead><tbody>
+      <table><thead><tr><th>Característica</th><th>Resultado</th><th>Dato de SAP</th><th>Observación</th></tr></thead><tbody>
       ${CRITERIOS.map(c => `<tr><td>${c.nombre}</td><td>${MARCA[rev.marcas[c.id]] || 'Sin marcar'}</td>
         <td>${f ? esc(f.criterios[c.id].texto) : ''}</td><td>${esc(rev.observaciones[c.id] || '')}</td></tr>`).join('')}
       </tbody></table>

@@ -29,6 +29,7 @@
       paginas: [
         { id: 'wcm-resumen', texto: 'Resumen', ruta: 'Routes/wcmPreventivo/index.html' },
         { id: 'wcm-ordenes', texto: 'Órdenes por verificar', ruta: 'Routes/wcmPreventivo/ordenes.html' },
+        { id: 'wcm-capex', texto: 'Trazabilidad CAPEX', ruta: 'Routes/wcmPreventivo/capex.html' },
         { id: 'wcm-carga', texto: 'Fuentes y parámetros', ruta: 'Routes/wcmPreventivo/carga.html' },
       ] },
     { id: 'metrologia', texto: 'Metrología', ruta: 'Routes/metrologia/index.html',

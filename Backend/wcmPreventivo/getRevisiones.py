@@ -18,7 +18,8 @@ bp = Blueprint("wcm_preventivo", __name__)
 # se siguen leyendo con las APIs de IW39, IW47, MB51, MM60, IP18 e IA09.
 # Las tablas se crean una sola vez con tablas.sql
 
-# Mismas claves que CRITERIOS en FrontEnd/Scripts/wcmPreventivo/calculos.js
+# Mismas claves que CRITERIOS en FrontEnd/Scripts/wcmPreventivo/calculos.js.
+# "capex" ya no se revisa por orden, pero hay revisiones guardadas que la traen
 CRITERIOS = {
     "repuestos", "frecuencia", "manoObra", "horas", "paro", "costo",
     "instrucciones", "fecha", "notifClara", "notifTiempo", "reserva",
@@ -101,28 +102,6 @@ def validar_criterios(valor, nombre):
     if not isinstance(valor, dict) or not set(valor) <= CRITERIOS:
         raise ValueError(f"'{nombre}' contiene características que no existen.")
     return valor
-
-
-def validar_ordenes_capex(lista):
-    """[{orden, medida, monto}]: medida vacia = CAPEX sin trazabilidad."""
-
-    if not isinstance(lista, list) or len(lista) > 2000:
-        raise ValueError("'ordenesCapex' debe ser una lista de hasta 2000 órdenes.")
-
-    limpias = {}
-    for x in lista:
-        if not isinstance(x, dict):
-            raise ValueError("Cada orden CAPEX debe tener orden, medida y monto.")
-        monto = x.get("monto")
-        if monto is not None and (type(monto) not in (int, float) or not 0 <= monto <= 1e9):
-            raise ValueError("El monto CAPEX debe ser un número positivo.")
-        orden = validar_orden(x.get("orden"))
-        limpias[orden] = dict(
-            orden=orden,
-            medida=validar_texto(x.get("medida", ""), "medida", 100),
-            monto=monto,
-        )
-    return list(limpias.values())
 
 
 def revision_json(fila, evidencias):
@@ -404,19 +383,13 @@ def guardar_parametros():
             raise ValueError(f"'{clave}' debe ser una lista de hasta 100 valores.")
         valor[clave] = [validar_texto(x, clave, 100) for x in lista]
 
-    if "ordenesCapex" in datos:
-        valor["ordenesCapex"] = validar_ordenes_capex(datos["ordenesCapex"])
-
-    # "||" conserva la lista CAPEX si la envia una pagina antigua que no la conoce
     with conectar() as conexion, conexion.cursor() as cursor:
         cursor.execute(
             """
             INSERT INTO public.wcm_parametros (id, valor) VALUES (1, %s)
-            ON CONFLICT (id) DO UPDATE SET valor = wcm_parametros.valor || EXCLUDED.valor
-            RETURNING valor
+            ON CONFLICT (id) DO UPDATE SET valor = EXCLUDED.valor
             """,
             (Jsonb(valor),)
         )
-        valor = cursor.fetchone()["valor"]
 
     return jsonify(ok=True, data=valor)

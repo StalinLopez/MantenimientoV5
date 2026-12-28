@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trazabilidad CAPEX | WCM Preventivo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="../styles/wcmPreventivo/styles.css">
+<link rel="stylesheet" href="../styles/comun/menu.css">
+</head>
+<body>
+<aside class="menu-portal" id="menuPortal" data-activo="wcm-capex">
+  <div class="sidebar-estado">
+      <span>Última carga de MB51</span>
+      <strong id="lastUpdate">—</strong>
+  </div>
+</aside>
+<script src="../../Scripts/comun/menu.js"></script>
+
+<div class="app-shell">
+
+  <main class="contenido">
+    <header class="encabezado">
+      <div>
+        <p class="encabezado-antetitulo">Materiales de MB51 con CAPEX en "Texto cab.documento"</p>
+        <h1>Trazabilidad CAPEX</h1>
+      </div>
+      <div class="encabezado-acciones">
+        <button class="btn btn-linea" id="btnActualizar" type="button">Actualizar datos</button>
+        <button class="btn btn-linea" id="btnExportar" type="button" disabled>Exportar a Excel</button>
+      </div>
+    </header>
+
+    <p class="mensaje cargando" id="mensaje" role="status">Consultando los datos de SAP…</p>
+
+    <!-- FILTROS -->
+    <section class="tarjeta filtros" aria-label="Filtros">
+      <div class="filtros-campos">
+        <div><label class="etiqueta" for="filtroMes">Mes</label><select class="campo" id="filtroMes"></select></div>
+        <div><label class="etiqueta" for="filtroDia">Día contabilizado</label><input class="campo" id="filtroDia" type="date"></div>
+        <div><label class="etiqueta" for="filtroMovimiento">Movimiento</label><select class="campo" id="filtroMovimiento"><option value="">Todos</option><option value="ingreso">Ingresos</option><option value="salida">Salidas</option></select></div>
+        <div><label class="etiqueta" for="filtroMedida">Medida de inversión</label><select class="campo" id="filtroMedida"></select></div>
+      </div>
+      <div class="filtros-busqueda">
+        <div class="buscador">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14M16 16l5 5"/></svg>
+          <input class="campo" id="buscar" type="search" aria-label="Buscar" placeholder="Buscar material, documento, orden o texto">
+        </div>
+        <button class="btn-texto" id="btnLimpiar" type="button">Limpiar filtros</button>
+      </div>
+    </section>
+
+    <!-- TOTALES DE LO FILTRADO -->
+    <section class="rejilla rejilla-compacta cuatro" aria-label="Totales">
+      <article class="tarjeta kpi kpi-compacto"><p class="nombre">Movimientos CAPEX</p><p class="valor" id="tMovimientos">—</p></article>
+      <article class="tarjeta kpi kpi-compacto"><p class="nombre">Medidas de inversión</p><p class="valor" id="tMedidas">—</p></article>
+      <article class="tarjeta kpi kpi-compacto"><p class="nombre">Importe de ingresos</p><p class="valor" id="tIngresos">—</p></article>
+      <article class="tarjeta kpi kpi-compacto"><p class="nombre">Importe de salidas</p><p class="valor" id="tSalidas">—</p></article>
+    </section>
+
+    <!-- TABLA -->
+    <section class="tarjeta tabla-ordenes">
+      <div class="tabla-scroll">
+        <table class="tabla-fondo">
+          <thead><tr><th>Fecha contab.</th><th>Movimiento</th><th>Material</th><th class="num">Cantidad</th><th class="num">Importe</th><th>Medida de inversión</th><th>Texto cab.documento</th><th>Documento</th><th>Orden</th></tr></thead>
+          <tbody id="tablaCapex"></tbody>
+        </table>
+      </div>
+    </section>
+    <div class="tabla-pie">
+      <span id="conteo"></span>
+      <div class="paginas"><button class="btn btn-archivo" id="btnAnterior" type="button" disabled>Anterior</button><button class="btn btn-archivo" id="btnSiguiente" type="button" disabled>Siguiente</button></div>
+      <span>Ingreso = cantidad positiva en MB51. Salida = cantidad negativa.</span>
+    </div>
+  </main>
+</div>
+
+<script src="../../Scripts/wcmPreventivo/calculos.js"></script>
+<script src="../../Scripts/wcmPreventivo/datos.js"></script>
+<script src="../../Scripts/wcmPreventivo/comun.js"></script>
+<script src="../../Scripts/comun/filtroFecha.js"></script>
+<script src="../../Scripts/wcmPreventivo/capex.js"></script>
+</body>
+</html>

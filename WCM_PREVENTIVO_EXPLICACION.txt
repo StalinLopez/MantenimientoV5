@@ -15,7 +15,7 @@ de esas marcas.
 Pasos de uso cada mes:
   1. En "Órdenes por verificar", elegir la muestra: marcar órdenes en la tabla
      o agregar varias al azar.
-  2. Abrir cada orden, ver los datos de SAP y marcar las 13 características.
+  2. Abrir cada orden, ver los datos de SAP y marcar las 12 características.
   3. Subir fotos y PDA, y anotar la acción de mejora del plan.
   4. En "Resumen", ver el avance y pulsar "Generar reporte" para imprimirlo o
      guardarlo en PDF.
@@ -41,6 +41,17 @@ DETALLE DE LA ORDEN (orden.html)
   - Materiales, notificaciones, fotos, PDA y acción de mejora.
   - El botón "Usar sugerencias de SAP" llena solo lo que falta y donde SAP
     tiene respuesta. No cambia lo que ya está marcado.
+
+TRAZABILIDAD CAPEX (capex.html)
+  - Lista los movimientos de MB51 cuyo "Texto cab.documento" contiene CAPEX,
+    en mayúsculas o minúsculas y en cualquier posición. Ejemplos:
+    CAPEX E001MQ250316 y EGRESO E001MQ250305 CAPEX.
+  - El código con letras y números de ese texto (E001MQ250316) se muestra
+    como medida de inversión.
+  - Ingreso = cantidad positiva; salida = cantidad negativa. La tabla de MB51
+    en Neon no guarda la clase de movimiento.
+  - Solo informa: no cambia el puntaje. Reemplaza la característica CAPEX que
+    antes se marcaba en cada orden.
 
 FUENTES Y PARÁMETROS (carga.html)
   - Antes se llamaba "Carga de datos". Ya no se suben archivos Excel porque
@@ -177,15 +188,8 @@ Qué órdenes entran en el mes:
     texto. No cumple si ninguno lo tiene o si la orden no tiene actividades.
     El detalle de la orden los muestra todos.
 
-    Trazabilidad CAPEX: SAP no indica qué órdenes son CAPEX, así que sale de
-    la lista "Órdenes CAPEX por contingencia" de Fuentes y parámetros.
-      No está en la lista           sugiere "No aplica"
-      Está, con medida de inversión cumple
-      Está, sin medida de inversión no cumple
-    La lista se guarda con los demás parámetros, sin tablas nuevas.
-
 4.9 Resultado de una orden
-    Pendiente    falta marcar alguna de las 13 características
+    Pendiente    falta marcar alguna de las 12 características
     No cumple    hay al menos una marcada como "No cumple"
     Cumple       todas están en "Cumple" o "No aplica"
 
@@ -210,8 +214,6 @@ Las APIs no traen estos datos, así que el módulo dice "Comprobar en SAP":
   MB51   repuestos, solo en los casos indicados en 4.7
   IW49N  horas y tiempo de paro, solo en los casos indicados en 4.5 y 4.8
   MB25   reservas de la orden (MB51 solo muestra lo que ya salió)
-
-Las órdenes pagadas con CAPEX se registran en Fuentes y parámetros (ver 4.8).
 
 
 6. DÓNDE SE GUARDAN LAS REVISIONES
@@ -242,11 +244,11 @@ Nuevos:
     datos.js        consultas a las APIs y unión de las tablas
     almacen.js      guardado en Neon o en el navegador
     comun.js        funciones que comparten las páginas
-    resumen.js, ordenes.js, orden.js, carga.js    una por pantalla
+    resumen.js, ordenes.js, orden.js, capex.js, carga.js    una por pantalla
 
 Modificados:
   Backend/app.py                                  registra las APIs nuevas
-  FrontEnd/Routes/wcmPreventivo/                  las 4 páginas
+  FrontEnd/Routes/wcmPreventivo/                  las 5 páginas
   FrontEnd/Routes/styles/wcmPreventivo/styles.css
 
 
