@@ -32,7 +32,6 @@
       </div>
     </header>
 
-    <p class="mensaje aviso" id="avisoGuardado" hidden></p>
     <p class="mensaje cargando" id="mensaje" role="status">Consultando los datos de SAP…</p>
 
     <div class="carga">
@@ -47,6 +46,13 @@
             </table>
           </div>
           <p class="nota">Los datos se cargan con los procesos de actualización de SAP. En esta página no se suben archivos.</p>
+        </section>
+
+        <!-- DONDE SE GUARDAN LAS REVISIONES -->
+        <section class="tarjeta">
+          <h2>Revisiones y evidencias</h2>
+          <p class="nota" id="lugarGuardado"></p>
+          <button class="btn btn-linea" id="btnPasar" type="button" hidden>Pasar a la base de datos</button>
         </section>
 
         <!-- LO QUE NO LLEGA DE SAP -->

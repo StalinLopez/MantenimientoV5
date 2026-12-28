@@ -77,7 +77,6 @@ function leerPeriodo() {
   return {
     dia,
     meses: todos ? [...$('filtroMes').options].map(o => o.value).filter(m => m !== TODOS_LOS_MESES) : [mes],
-    mesCompleto: !dia && !todos,   // el puntaje del checklist es mensual
     nombre: dia ? fechaCorta(dia) : todos ? 'Todos los meses' : nombreMes(mes),
     archivo: dia || mes
   };
@@ -153,29 +152,6 @@ const esDelTipo = (fila, tipo) => !tipo || (tipo === 'autonomo') === fila.autono
 
 // ---------- Inicio de cada pagina ----------
 
-async function mostrarAvisoGuardado() {
-  const caja = $('avisoGuardado');
-
-  if (Almacen.esLocal()) {
-    caja.textContent = 'Las revisiones se están guardando solo en este navegador. Para compartirlas, publique el backend y ejecute tablas.sql en Neon.';
-    caja.hidden = false;
-    return;
-  }
-
-  const cantidad = await Almacen.cantidadPorPasar().catch(() => 0);
-  caja.hidden = !cantidad;
-  if (!cantidad) return;
-
-  caja.innerHTML = `Hay ${plural(cantidad, 'revisión guardada', 'revisiones guardadas')} solo en este navegador.
-    <button class="btn-texto" type="button">Pasar a la base de datos</button>`;
-  const boton = caja.querySelector('button');
-  boton.addEventListener('click', () => conBoton(boton, async () => {
-    const omitidas = await Almacen.pasarAlServidor();
-    if (omitidas) alert(`${plural(omitidas, 'orden ya tenía', 'órdenes ya tenían')} revisión en la base de datos y no se cambiaron.`);
-    location.reload();
-  }));
-}
-
 async function iniciarPagina(cargar) {
   $('btnActualizar')?.addEventListener('click', async () => {
     await borrarCache();
@@ -185,7 +161,6 @@ async function iniciarPagina(cargar) {
   mostrarMensaje('Consultando los datos de SAP…', 'cargando');
   try {
     await Almacen.iniciar();
-    await mostrarAvisoGuardado();
     await cargar();
   } catch (error) {
     console.error(error);

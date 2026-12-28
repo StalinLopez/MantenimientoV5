@@ -11,7 +11,6 @@
   --borde-campo: #cfd6de;
   --gris: #e9ecf1;
   --azul: #1a6fdb;
-  --morado: #5e3383;
   --amarillo: #f6c40e;
   --verde: #2a6812;
   --verde-claro: #e6f3dc;
@@ -100,10 +99,6 @@ textarea.campo { display: block; min-height: 70px; padding: 10px 12px; font-size
 .kpi .nombre { color: var(--suave); font-size: 13.5px; }
 .kpi .valor { margin: 10px 0 8px; font: 600 40px/1.2 var(--titulos); }
 .kpi .valor small { color: var(--suave); font-size: 18px; font-weight: 500; }
-.kpi-puntaje { border-color: var(--morado); background: var(--morado); }
-.kpi-puntaje .nombre, .kpi-puntaje .nota, .kpi-puntaje .valor small { color: #e3d8ec; }
-.kpi-puntaje .nota { font-size: 13.5px; }
-.kpi-puntaje .valor { color: var(--amarillo); font-size: 50px; line-height: 1.15; }
 .kpi-compacto { padding: 16px; }
 .kpi-compacto .nombre { font-size: 12.5px; }
 .kpi-compacto .valor { margin: 0; font-size: 27px; font-weight: 500; }

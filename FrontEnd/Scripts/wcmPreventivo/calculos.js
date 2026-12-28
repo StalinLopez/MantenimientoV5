@@ -33,10 +33,6 @@ const PARAMETROS_DEFECTO = {
 // Estado de la instalacion en IW39 -> el equipo necesita paro
 const NECESITA_PARO = { 0: true, 1: false };
 
-// Reglas de puntaje y peso escritas en el checklist
-const PESO_CRITERIO = 20;
-const PUNTAJE_MAXIMO = 3;
-const MINIMO_CUMPLIMIENTO = 0.8;
 
 // Clases de actividad PM autonomas
 const ACTIVIDADES_AUTONOMAS = ['100', '101', '102'];
@@ -337,21 +333,9 @@ function resultadoRevision(revision) {
   return { estado, marcadas: marcas.length };
 }
 
-// Regla del checklist: 100 % = 3 · desde 80 % = 1 · menos de 80 % = 0
 function resumenRevisiones(revisiones) {
   const estados = revisiones.map(r => resultadoRevision(r).estado);
   const cumplen = estados.filter(e => e === 'cumple').length;
   const revisadas = cumplen + estados.filter(e => e === 'no').length;
-  const base = { muestra: estados.length, revisadas, cumplen };
-
-  if (!revisadas) return { ...base, porcentaje: null, puntaje: null, ponderado: null };
-
-  const puntaje = cumplen === revisadas ? 3 : cumplen / revisadas >= MINIMO_CUMPLIMIENTO ? 1 : 0;
-  return {
-    ...base,
-    // Se trunca a 1 decimal: 79,96 % no debe verse como 80 %
-    porcentaje: Math.floor(cumplen * 1000 / revisadas) / 10,
-    puntaje,
-    ponderado: redondear(puntaje / PUNTAJE_MAXIMO * PESO_CRITERIO)
-  };
+  return { muestra: estados.length, revisadas, cumplen };
 }

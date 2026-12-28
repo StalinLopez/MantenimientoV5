@@ -32,23 +32,10 @@ async function cargarResumen() {
 }
 
 function pintarIndicadores() {
-  const r = resumenRevisiones(revisiones);
   const preventivas = filas.filter(f => !f.autonoma).length;
 
   $('kPreventivas').textContent = numero(preventivas);
   $('kAutonomas').textContent = `Además hay ${numero(filas.length - preventivas)} de mantenimiento autónomo`;
-  $('kMuestra').textContent = numero(r.muestra);
-  $('kPendientes').textContent = r.muestra
-    ? `${plural(r.revisadas, 'revisada', 'revisadas')} · ${plural(r.muestra - r.revisadas, 'pendiente', 'pendientes')}`
-    : 'Elija órdenes para empezar';
-  $('kPorcentaje').textContent = r.porcentaje == null ? '—' : `${numero(r.porcentaje, 1)} %`;
-  $('kCumplen').textContent = r.revisadas ? `${r.cumplen} de ${plural(r.revisadas, 'orden revisada', 'órdenes revisadas')}` : 'Aún no hay órdenes revisadas';
-  const conPuntaje = periodo.mesCompleto && r.puntaje != null;
-  $('kPuntaje').innerHTML = !conPuntaje ? '—' : `${r.puntaje} <small>/ ${PUNTAJE_MAXIMO}</small>`;
-  $('kPonderado').textContent = !periodo.mesCompleto ? 'El puntaje es mensual: elija un mes completo'
-    : !conPuntaje
-    ? 'Se obtiene de sus marcas, no de SAP'
-    : `${numero(r.ponderado, 2)} de ${PESO_CRITERIO} puntos` + (r.revisadas < r.muestra ? ' · parcial' : '');
 }
 
 function contarMarcas(id) {
@@ -135,9 +122,8 @@ async function generarReporte() {
   }));
 
   $('reporte').innerHTML = `<h1>Mantenimiento preventivo · ${periodo.nombre}</h1>
-    <p>${plural(r.muestra, 'orden', 'órdenes')} en la muestra, ${plural(r.revisadas, 'revisada', 'revisadas')}, ${plural(r.cumplen, 'cumple', 'cumplen')}${r.puntaje == null ? '.' : !periodo.mesCompleto ? ` (${numero(r.porcentaje, 1)} %).`
-      : ` (${numero(r.porcentaje, 1)} %). Puntaje según el checklist: ${r.puntaje} de ${PUNTAJE_MAXIMO}, equivale a ${numero(r.ponderado, 2)} de ${PESO_CRITERIO}.`}
-    ${r.revisadas < r.muestra ? 'Resultado parcial: faltan órdenes por revisar.' : ''}</p>${bloques.join('')}`;
+    <p>${plural(r.muestra, 'orden', 'órdenes')} en la muestra, ${plural(r.revisadas, 'revisada', 'revisadas')}.
+    ${r.revisadas < r.muestra ? 'Faltan órdenes por revisar.' : ''}</p>${bloques.join('')}`;
 
   // Esperar las fotos: si no, salen en blanco
   await Promise.all([...$('reporte').querySelectorAll('img')].map(img => img.decode().catch(() => {})));
