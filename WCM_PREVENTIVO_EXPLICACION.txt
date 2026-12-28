@@ -9,8 +9,8 @@ Fecha: 21/12/2026
 El módulo ayuda a responder el criterio "Mantenimiento Preventivo" (Pilar 2,
 mensual, peso 20) del checklist de mantenimiento.
 
-SAP solo sugiere. Quien revisa marca cada característica, y el puntaje sale
-de esas marcas.
+SAP solo sugiere. Quien revisa marca cada característica. El portal no
+calcula puntaje.
 
 Pasos de uso cada mes:
   1. En "Órdenes por verificar", elegir la muestra: marcar órdenes en la tabla
@@ -26,7 +26,7 @@ Pasos de uso cada mes:
 
 RESUMEN (index.html)
   - Filtro por un mes, todos los meses o un día del calendario.
-  - Órdenes del período, tamaño de la muestra, porcentaje que cumple y puntaje.
+  - Órdenes preventivas y autónomas del período.
   - Tabla con las características del checklist: lo que dice SAP junto a lo
     que marcó la revisión.
   - Avance por línea, acciones de mejora y reporte del período.
@@ -50,7 +50,7 @@ TRAZABILIDAD CAPEX (capex.html)
     como medida de inversión.
   - Ingreso = cantidad positiva; salida = cantidad negativa. La tabla de MB51
     en Neon no guarda la clase de movimiento.
-  - Solo informa: no cambia el puntaje. Reemplaza la característica CAPEX que
+  - Solo informa. Reemplaza la característica CAPEX que
     antes se marcaba en cada orden.
 
 FUENTES Y PARÁMETROS (carga.html)
@@ -193,18 +193,6 @@ Qué órdenes entran en el mes:
     No cumple    hay al menos una marcada como "No cumple"
     Cumple       todas están en "Cumple" o "No aplica"
 
-4.10 Porcentaje y puntaje del mes
-    El puntaje solo sale con un mes completo, porque el checklist es mensual.
-    Con todos los meses o con un día se ve el porcentaje, sin puntaje.
-    Porcentaje = órdenes que cumplen / órdenes revisadas x 100
-    Las pendientes no entran; mientras existan, el resultado dice "parcial".
-    El porcentaje se corta a un decimal, sin redondear hacia arriba.
-      100 %                 3 puntos
-      de 80 % a 99,9 %      1 punto
-      menos de 80 %         0 puntos
-    Puntos ponderados = puntaje / 3 x 20
-      3 puntos = 20,00      1 punto = 6,67      0 puntos = 0
-
 
 5. LO QUE SE DEBE COMPROBAR A MANO
 ==================================
@@ -220,14 +208,15 @@ Las APIs no traen estos datos, así que el módulo dice "Comprobar en SAP":
 ==================================
 
 Mientras el backend nuevo no esté publicado, todo se guarda SOLO en el
-navegador de cada persona. La página lo avisa con un mensaje naranja.
+navegador de cada persona. Se ve en Fuentes y parámetros, en la tarjeta
+"Revisiones y evidencias".
 
 Para que todos compartan las revisiones:
   1. Ejecutar una vez Backend/wcmPreventivo/tablas.sql en Neon. Crea 3 tablas
      nuevas y no toca las existentes.
   2. Publicar el backend y el frontend.
-  3. Al abrir el módulo, si había revisiones en ese navegador, aparece el
-     botón "Pasar a la base de datos".
+  3. En Fuentes y parámetros, si había revisiones en ese navegador, aparece
+     el botón "Pasar a la base de datos".
 
 Las APIs nuevas no piden usuario ni contraseña, igual que las demás del
 portal: quien conozca la dirección puede ver o cambiar las revisiones.

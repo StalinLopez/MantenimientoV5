@@ -38,8 +38,7 @@ async function cargarCapex() {
   $('btnExportar').disabled = false;
   filtrar();
 
-  if (movimientos.length) mostrarMensaje('');
-  else mostrarMensaje('MB51 no tiene movimientos con CAPEX en "Texto cab.documento". Revise que la descarga de MB51 incluya esos ingresos.', 'aviso');
+  mostrarMensaje('');
 }
 
 
@@ -76,7 +75,8 @@ function pintar() {
     <td>${esc(m.texto_cabecera_documento)}</td>
     <td>${esc(m.documento_material || '—')}</td>
     <td>${esc(m.orden || '—')}</td></tr>`).join('')
-    || '<tr><td colspan="9">Ningún movimiento coincide con los filtros.</td></tr>';
+    || `<tr><td colspan="9">${movimientos.length ? 'Ningún movimiento coincide con los filtros.'
+      : 'MB51 no tiene movimientos con CAPEX en "Texto cab.documento".'}</td></tr>`;
 
   $('conteo').textContent = `${numero(vista.length)} de ${numero(movimientos.length)} movimientos · página ${pagina} de ${paginas}`;
   $('btnAnterior').disabled = pagina === 1;

@@ -42,6 +42,23 @@ async function pintarFuentes() {
 }
 
 
+// ---------- Donde se guardan las revisiones ----------
+
+async function pintarGuardado() {
+  const cantidad = await Almacen.cantidadPorPasar().catch(() => 0);
+  $('lugarGuardado').textContent = Almacen.esLocal()
+    ? 'Se guardan solo en este navegador, porque faltan las tablas de WCM en Neon.'
+    : cantidad ? `Se guardan en Neon. Por pasar desde este navegador: ${plural(cantidad, 'revisión', 'revisiones')}.` : 'Se guardan en Neon.';
+  $('btnPasar').hidden = !cantidad;
+}
+
+$('btnPasar').addEventListener('click', () => conBoton($('btnPasar'), async () => {
+  const omitidas = await Almacen.pasarAlServidor();
+  if (omitidas) alert(`${plural(omitidas, 'orden ya tenía', 'órdenes ya tenían')} revisión en la base de datos y no se cambiaron.`);
+  location.reload();
+}));
+
+
 // ---------- Parametros ----------
 
 function pintarParametros() {
@@ -118,7 +135,7 @@ document.querySelector('main').addEventListener('click', e => {
 iniciarPagina(async () => {
   editados = structuredClone(Almacen.parametros());
   pintarParametros();
-  await Promise.all([pintarFuentes(), pintarLineas()]);
+  await Promise.all([pintarGuardado(), pintarFuentes(), pintarLineas()]);
   $('btnGuardar').addEventListener('click', () => conBoton($('btnGuardar'), guardarParametros));
   $('btnGuardar').disabled = false;
   mostrarMensaje('');
