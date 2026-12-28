@@ -2,7 +2,11 @@
 // CALCULOS DEL MODULO METROLOGIA
 // =====================================================
 // Funciones puras: no consultan la API ni tocan la pagina.
-// Usa las utilidades y las reglas de puntaje de wcmPreventivo/calculos.js
+// Usa las utilidades de wcmPreventivo/calculos.js
+
+// Reglas de puntaje del checklist
+const PUNTAJE_MAXIMO = 3;
+const MINIMO_CUMPLIMIENTO = 0.8;
 
 const SERVICIOS = { AIRE: 'Aire', VAPOR: 'Vapor', FRIO: 'Frío', ELECTRICIDAD: 'Electricidad', AGUA: 'Agua', OTRO: 'Otro' };
 const SERVICIOS_CHECKLIST = ['AIRE', 'VAPOR', 'FRIO', 'ELECTRICIDAD', 'AGUA'];
