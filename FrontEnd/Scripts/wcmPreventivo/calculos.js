@@ -18,8 +18,7 @@ const CRITERIOS = [
   { id: 'notifClara',    fase: 'Ejecución',     nombre: 'Notificación clara y concisa',         fuente: 'IW47' },
   { id: 'notifTiempo',   fase: 'Ejecución',     nombre: 'Notificación a tiempo',                fuente: 'IW47' },
   { id: 'reserva',       fase: 'Ejecución',     nombre: 'Reserva de repuestos y materiales',    fuente: 'MB25 · MB51', na: true },
-  { id: 'evidenciaUso',  fase: 'Ejecución',     nombre: 'Impacto y evidencia de uso',           fuente: 'MB51 · MM60', na: true },
-  { id: 'capex',         fase: 'Evidencia',     nombre: 'Trazabilidad CAPEX por contingencia',  fuente: 'Manual', na: true }
+  { id: 'evidenciaUso',  fase: 'Ejecución',     nombre: 'Impacto y evidencia de uso',           fuente: 'MB51 · MM60', na: true }
 ];
 
 const PARAMETROS_DEFECTO = {
@@ -323,9 +322,6 @@ function evaluarEvidencia({ orden, posicion, notif, materiales, frecuencia, hoy,
       `${plural(materiales.repuestos, 'repuesto', 'repuestos')} de ${plural(materiales.usados, 'material usado', 'materiales usados')} en MB51.`);
     else poner('evidenciaUso', 'no', 'Solo se usaron insumos básicos (trapos, lubricantes o limpieza).');
   }
-
-  poner('capex', 'revisar',
-    'Si los repuestos se pagaron con CAPEX por contingencia, anote la medida de inversión. Si no, marque No aplica.');
 
   return { criterios: r, fin, dias, salidas };
 }

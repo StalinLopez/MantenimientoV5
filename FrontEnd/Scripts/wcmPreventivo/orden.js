@@ -82,14 +82,14 @@ function pintarNotificacion() {
 // ---------- Marcas de la persona que revisa ----------
 
 function pintarCriterios() {
-  $('listaCriterios').innerHTML = ['Planificación', 'Ejecución', 'Evidencia'].map(fase => `
+  $('listaCriterios').innerHTML = ['Planificación', 'Ejecución'].map(fase => `
     <section class="tarjeta">
       <h2>${fase}</h2>
       <ul class="lista-criterios">${CRITERIOS.filter(c => c.fase === fase).map(c => {
         const sap = fila.criterios[c.id];
         const opciones = [['cumple', 'Cumple'], ['no', 'No cumple'], ...(c.na ? [['na', 'No aplica']] : [])];
         return `<li>
-          <div class="criterio-titulo"><strong>${c.nombre}</strong>${c.id === 'capex' ? '' : pildora(SUGERENCIAS[sap.sugerencia])}</div>
+          <div class="criterio-titulo"><strong>${c.nombre}</strong>${pildora(SUGERENCIAS[sap.sugerencia])}</div>
           <p class="nota">${esc(sap.texto)}</p>
           <fieldset class="segmentos"><legend class="solo-lector">${c.nombre}</legend>
             ${opciones.map(([valor, texto]) => `<label><input type="radio" name="${c.id}" value="${valor}"

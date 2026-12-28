@@ -125,7 +125,7 @@ async function generarReporte() {
       ${f ? `<p>${esc(f.orden.descripcion)}. ${esc(f.orden.descripcionEquipo)}, ${esc(f.linea)}</p>` : ''}
       <table><thead><tr><th>Característica</th><th>Resultado</th><th>Dato de SAP</th><th>Observación</th></tr></thead><tbody>
       ${CRITERIOS.map(c => `<tr><td>${c.nombre}</td><td>${MARCA[rev.marcas[c.id]] || 'Sin marcar'}</td>
-        <td>${f && c.id !== 'capex' ? esc(f.criterios[c.id].texto) : ''}</td><td>${esc(rev.observaciones[c.id] || '')}</td></tr>`).join('')}
+        <td>${f ? esc(f.criterios[c.id].texto) : ''}</td><td>${esc(rev.observaciones[c.id] || '')}</td></tr>`).join('')}
       </tbody></table>
       ${rev.accionMejora ? `<p><strong>Acción de mejora:</strong> ${esc(rev.accionMejora)}</p>` : ''}
       ${documentos.length ? `<p><strong>Documentos adjuntos:</strong> ${documentos.join(', ')}</p>` : ''}

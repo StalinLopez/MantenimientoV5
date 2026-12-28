@@ -18,7 +18,8 @@ bp = Blueprint("wcm_preventivo", __name__)
 # se siguen leyendo con las APIs de IW39, IW47, MB51, MM60, IP18 e IA09.
 # Las tablas se crean una sola vez con tablas.sql
 
-# Mismas claves que CRITERIOS en FrontEnd/Scripts/wcmPreventivo/calculos.js
+# Mismas claves que CRITERIOS en FrontEnd/Scripts/wcmPreventivo/calculos.js.
+# "capex" ya no se revisa por orden, pero hay revisiones guardadas que la traen
 CRITERIOS = {
     "repuestos", "frecuencia", "manoObra", "horas", "paro", "costo",
     "instrucciones", "fecha", "notifClara", "notifTiempo", "reserva",
