@@ -218,6 +218,12 @@ Para que todos compartan las revisiones:
   3. En Fuentes y parámetros, si había revisiones en ese navegador, aparece
      el botón "Pasar a la base de datos".
 
+Copia en OneDrive (también para los certificados de Metrología): si el
+backend tiene en Vercel las variables CORREO_SERVIDOR, CORREO_USUARIO,
+CORREO_CLAVE y CORREO_DESTINO, cada evidencia nueva se envía además por
+correo con el asunto EVIDENCIA-PORTAL. Un flujo de Power Automate guarda el
+adjunto en la carpeta Evidencia. Sin esas variables no se envía nada.
+
 Las APIs nuevas no piden usuario ni contraseña, igual que las demás del
 portal: quien conozca la dirección puede ver o cambiar las revisiones.
 
@@ -228,6 +234,7 @@ portal: quien conozca la dirección puede ver o cambiar las revisiones.
 Nuevos:
   Backend/wcmPreventivo/getRevisiones.py    guarda revisiones, fotos y parámetros
   Backend/wcmPreventivo/tablas.sql          crea las tablas en Neon
+  Backend/comun/correo_evidencia.py         envía las evidencias por correo
   FrontEnd/Scripts/wcmPreventivo/
     calculos.js     todas las fórmulas de la sección 4
     datos.js        consultas a las APIs y unión de las tablas

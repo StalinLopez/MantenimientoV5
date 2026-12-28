@@ -7,6 +7,8 @@ from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 from flask import Blueprint, Response, jsonify, current_app, request
 
+from comun.correo_evidencia import enviar_evidencia
+
 
 bp = Blueprint("wcm_preventivo", __name__)
 
@@ -293,9 +295,10 @@ def subir_evidencia(orden):
     with conectar() as conexion, conexion.cursor() as cursor:
 
         cursor.execute(
-            "SELECT 1 FROM public.wcm_revisiones WHERE orden = %s", (orden,)
+            "SELECT mes FROM public.wcm_revisiones WHERE orden = %s", (orden,)
         )
-        if not cursor.fetchone():
+        revision = cursor.fetchone()
+        if not revision:
             raise ValueError("Primero agregue la orden a la muestra.")
 
         cursor.execute(
@@ -308,7 +311,13 @@ def subir_evidencia(orden):
         )
         fila = cursor.fetchone()
 
-    return jsonify(ok=True, data=evidencia_json(fila)), 201
+    # Con la evidencia ya guardada: si el correo falla, no se pierde
+    enviada = enviar_evidencia(
+        "WCM-Preventivo", revision["mes"], orden, tipo,
+        fila["id"], nombre, mime, contenido
+    )
+
+    return jsonify(ok=True, data=evidencia_json(fila), enviada=enviada), 201
 
 
 @bp.get("/api/wcm/evidencias/<int:id>")

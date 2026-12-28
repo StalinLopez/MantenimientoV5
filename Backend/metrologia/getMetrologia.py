@@ -6,6 +6,7 @@ import unicodedata
 import psycopg
 from flask import Blueprint, Response, jsonify, request
 
+from comun.correo_evidencia import enviar_evidencia
 from ordenes.getOrdenes import SQL as SQL_ORDENES, TOLERANCIA_DIAS, ZONA, procesar
 from wcmPreventivo.getRevisiones import (
     TAMANO_MAXIMO, conectar, cuerpo, proteger, tipo_archivo, validar_orden, validar_texto
@@ -370,7 +371,14 @@ def subir_certificado(orden):
         fila = cursor.fetchone()
         quitar_validacion(cursor, orden)
 
-    return jsonify(ok=True, data=certificado_json(fila)), 201
+    # Con el certificado ya guardado: si el correo falla, no se pierde.
+    # El mes es el de la subida, porque aqui no se guarda el de la orden.
+    enviada = enviar_evidencia(
+        "Metrologia", f"{fila['creado'].astimezone(ZONA):%Y-%m}", orden, "CERTIFICADO",
+        fila["id"], nombre, mime, contenido
+    )
+
+    return jsonify(ok=True, data=certificado_json(fila), enviada=enviada), 201
 
 
 @bp.get("/api/metrologia/certificados/<int:id>")

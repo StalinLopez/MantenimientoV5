@@ -205,9 +205,11 @@ async function refrescarEvidencias() {
 async function subirEvidencia(archivo) {
   const listo = await prepararArchivo(archivo);
   await Almacen.agregar([numeroOrden], mesOrden());   // si ya estaba en la muestra no cambia nada
-  await Almacen.subir(numeroOrden, $('tipoEvidencia').value, listo);
+  const { enviada } = await Almacen.subir(numeroOrden, $('tipoEvidencia').value, listo);
   await refrescarEvidencias();
-  mostrarMensaje('Evidencia guardada.');
+  // enviada solo es false si el correo hacia OneDrive esta configurado y fallo
+  if (enviada === false) mostrarMensaje(SIN_ENVIO_ONEDRIVE, 'aviso');
+  else mostrarMensaje('Evidencia guardada.');
 }
 
 
