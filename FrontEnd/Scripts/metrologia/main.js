@@ -28,7 +28,6 @@ async function cargar() {
 function pintar() {
   const lista = delPeriodo();
   const r = evaluarMetrologia(lista);
-  const mesCompleto = Boolean($('filtroMes').value) && !$('filtroDia').value;
 
   $('kTotal').textContent = numero(r.total);
   $('kPendientes').textContent = r.pendientes ? `${numero(r.pendientes)} por ejecutar, aún en plazo` : 'Ninguna por ejecutar';
@@ -41,23 +40,11 @@ function pintar() {
     `${r.tarde} tarde`, plural(r.vencidas, 'vencida', 'vencidas'),
     r.sinFecha && `${r.sinFecha} sin fecha de cierre`].filter(Boolean).join(' · ');
 
-  const conPuntaje = mesCompleto && r.puntaje != null;
-  $('kPuntaje').innerHTML = conPuntaje ? `${r.puntaje} <small>/ ${PUNTAJE_MAXIMO}</small>` : '—';
-  $('kPuntajeNota').textContent = !mesCompleto ? 'El puntaje es mensual: elija un mes completo'
-    : !conPuntaje ? 'Aún no hay calibraciones que evaluar'
-    : motivoPuntaje(r) + (r.pendientes ? ' · parcial' : '');
-
   pintarEvidencias(r);
   pintarServicios(lista);
   pintarExternas();
   pintarOrdenes();
   pintarOtras();
-}
-
-function motivoPuntaje(r) {
-  if (r.cumplimiento < MINIMO_CUMPLIMIENTO) return 'Menos del 80 % en fecha';
-  if (r.puntaje === 0) return 'Falta completar evidencias';
-  return r.puntaje === PUNTAJE_MAXIMO ? '100 % en fecha y evidencias completas' : 'Desde 80 % en fecha y evidencias completas';
 }
 
 function pintarEvidencias(r) {

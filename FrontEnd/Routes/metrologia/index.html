@@ -36,7 +36,7 @@
     <div id="contenidoMetrologia" hidden>
 
       <!-- RESULTADO DEL PERIODO -->
-      <section class="rejilla cuatro" aria-label="Resultado del período">
+      <section class="rejilla tres" aria-label="Resultado del período">
         <article class="tarjeta kpi">
           <p class="nombre">Calibraciones planificadas</p>
           <p class="valor" id="kTotal"></p>
@@ -52,18 +52,12 @@
           <p class="valor" id="kFuera"></p>
           <p class="nota" id="kFueraDetalle"></p>
         </article>
-        <article class="tarjeta kpi kpi-puntaje">
-          <p class="nombre">Puntaje para el checklist</p>
-          <p class="valor" id="kPuntaje"></p>
-          <p class="nota" id="kPuntajeNota"></p>
-        </article>
       </section>
 
       <div class="rejilla dos">
         <section class="tarjeta">
           <div class="tarjeta-titulo"><h2>Evidencias que pide el checklist</h2></div>
           <ul class="lista-mejoras" id="listaEvidencias"></ul>
-          <p class="nota nota-pie">Puntaje: 3 con el 100 % en fecha y las tres evidencias, 1 desde el 80 % con las tres evidencias, 0 por debajo del 80 % o si falta una evidencia.</p>
         </section>
         <section class="tarjeta">
           <div class="tarjeta-titulo"><h2>Cumplimiento por servicio</h2></div>
@@ -103,7 +97,7 @@
       <!-- OTROS PLANES DE METROLOGIA -->
       <details class="tarjeta otras" id="seccionOtras" hidden>
         <summary><span class="fuerte">Otras órdenes de metrología</span> <span class="nota" id="conteoOtras"></span></summary>
-        <p class="nota">Dicen METROLOGIA, pero no son de los planes PLAN 01 que exige el criterio. No cambian el puntaje.</p>
+        <p class="nota">Dicen METROLOGIA, pero no son de los planes PLAN 01 que exige el criterio. No cuentan en los resultados.</p>
         <div class="tabla-scroll">
           <table>
             <thead><tr><th>Orden</th><th>Texto</th><th>Planificada</th><th>Estado</th></tr></thead>

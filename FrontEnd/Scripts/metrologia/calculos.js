@@ -4,10 +4,6 @@
 // Funciones puras: no consultan la API ni tocan la pagina.
 // Usa las utilidades de wcmPreventivo/calculos.js
 
-// Reglas de puntaje del checklist
-const PUNTAJE_MAXIMO = 3;
-const MINIMO_CUMPLIMIENTO = 0.8;
-
 const SERVICIOS = { AIRE: 'Aire', VAPOR: 'Vapor', FRIO: 'Frío', ELECTRICIDAD: 'Electricidad', AGUA: 'Agua', OTRO: 'Otro' };
 const SERVICIOS_CHECKLIST = ['AIRE', 'VAPOR', 'FRIO', 'ELECTRICIDAD', 'AGUA'];
 const TIPOS_CALIBRACION = { INTERNA: 'Interna', EXTERNA: 'Externa' };
@@ -45,15 +41,9 @@ function evaluarMetrologia(ordenes) {
     certificados: ejecutadas.length > 0 && conCertificado === ejecutadas.length,
     validacion: ejecutadas.length > 0 && validadas === ejecutadas.length
   };
-  const completas = Object.values(evidencias).every(Boolean);
-
-  let puntaje = null;
-  if (cumplimiento != null) {
-    puntaje = !completas || cumplimiento < MINIMO_CUMPLIMIENTO ? 0 : cumplimiento === 1 ? PUNTAJE_MAXIMO : 1;
-  }
 
   return {
-    total: ordenes.length, enFecha, exigibles, pendientes, cumplimiento, evidencias, puntaje,
+    total: ordenes.length, enFecha, exigibles, pendientes, cumplimiento, evidencias,
     tarde: contar('tarde'), vencidas: contar('vencida'), sinFecha: contar('sinFecha'),
     ejecutadas: ejecutadas.length, conPlan, conCertificado, validadas
   };
