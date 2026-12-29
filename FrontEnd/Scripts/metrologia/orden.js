@@ -39,7 +39,11 @@ function pintarFechas(o) {
 // Es informacion aparte: si falla, el detalle de la orden se ve igual
 async function pintarPlanSemanal() {
   const { data } = await pedir('/api/metrologia/plan-semanal');
-  const instrumentos = data.filter(i => i.orden === numeroOrden);
+  const instrumentos = data.filter(i => i.ordenes.includes(numeroOrden));
+  const otras = [...new Set(instrumentos.flatMap(i => i.ordenes))].filter(o => o !== numeroOrden);
+  $('ordenesCompartidas').hidden = !otras.length;
+  $('ordenesCompartidas').innerHTML = `En el Excel comparte estos instrumentos con ${
+    otras.map(o => `<a href="orden.html?orden=${o}">${o}</a>`).join(', ')}.`;
   $('seccionPlan').hidden = !instrumentos.length;
   $('tablaPlan').innerHTML = instrumentos.map(i => `<tr>
     <td class="fuerte">${esc(i.codigo || '—')}</td><td>${esc(i.tipo || '—')}</td><td>${esc(i.maquina || '—')}</td>

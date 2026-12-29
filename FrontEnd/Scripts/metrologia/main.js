@@ -57,9 +57,16 @@ function pintarTotales(base) {
   ]);
 }
 
+const notaNotificada = sap => sap?.fechaNotificada
+  && `${estaCompletada(sap) ? 'Notificada' : 'Notificación parcial'} ${fechaCorta(sap.fechaNotificada)}`;
+
 function notasEstado(i) {
+  // Con varias ordenes hay que saber como va cada una
+  const deOrdenes = i.detalle.length > 1
+    ? i.detalle.map(d => [`${d.orden}: ${d.estado.texto}`, notaNotificada(d.sap)].filter(Boolean).join('. '))
+    : i.detalle.map(d => notaNotificada(d.sap));
   return [
-    i.sap?.fechaNotificada && `${estaCompletada(i.sap) ? 'Notificada' : 'Notificación parcial'} ${fechaCorta(i.sap.fechaNotificada)}`,
+    ...deOrdenes,
     i.tarde && 'Fuera de plazo',
     i.difiere && 'No coincide con el Excel',
     i.observacion && esc(i.observacion)
@@ -69,7 +76,7 @@ function notasEstado(i) {
 function pintarTabla(lista, total) {
   $('tablaPlan').innerHTML = lista.map(i => `<tr>
     <td class="corto">${esc(i.dia || '—')}<small>Semana ${i.semana}</small></td>
-    <td class="fuerte">${i.sap ? enlaceOrden(i.orden) : esc(i.orden || '—')}</td>
+    <td class="fuerte">${i.detalle.map(d => d.sap ? enlaceOrden(d.orden) : esc(d.orden)).join('<br>') || esc(i.orden || '—')}</td>
     <td>${esc(i.plan || '—')}</td>
     <td>${esc(i.item || '—')}</td>
     <td class="ancho">${esc(i.area || '—')}</td>

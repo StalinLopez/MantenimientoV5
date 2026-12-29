@@ -1,6 +1,7 @@
 from flask import Blueprint, jsonify
 import psycopg
 
+from metrologia.planes import separar_ordenes
 from wcmPreventivo.getRevisiones import conectar, proteger
 
 
@@ -34,6 +35,10 @@ def consultar_plan_semanal():
             filas = cursor.execute(SQL_PLAN).fetchall()
         except psycopg.errors.UndefinedTable:
             filas = []   # el Excel todavia no se ha cargado
+
+    # "orden" queda como esta escrita en el Excel
+    for f in filas:
+        f["ordenes"] = separar_ordenes(f["orden"])
 
     cargas = [f.pop("fecha_actualizacion") for f in filas]
 

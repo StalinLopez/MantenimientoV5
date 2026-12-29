@@ -1,3 +1,5 @@
+import re
+
 import psycopg
 
 
@@ -35,6 +37,12 @@ WHERE o.plan_mant_prev IS NOT NULL
 """
 
 
+def separar_ordenes(texto):
+    """Órdenes de una celda del Excel. Puede traer varias: 800222156 / 800226823"""
+
+    return list(dict.fromkeys(re.findall(r"\d{6,}", texto or "")))
+
+
 def leer_fechas_excel(conexion):
     """Fecha de Calibración de cada OT en el Excel: cuando debía realizarse."""
 
@@ -51,4 +59,9 @@ def leer_fechas_excel(conexion):
         conexion.rollback()   # el Excel todavia no se ha cargado
         return {}
 
-    return {f["orden"]: f["fecha"] for f in filas}
+    # Una orden puede estar sola en una celda y con otra en otra: vale la primera fecha
+    fechas = {}
+    for f in filas:
+        for orden in separar_ordenes(f["orden"]):
+            fechas[orden] = min(filter(None, (fechas.get(orden), f["fecha"])), default="")
+    return fechas
