@@ -37,7 +37,7 @@ function pintarIndicadores() {
   const preventivas = filas.filter(f => !f.autonoma);
 
   const enlace = document.createElement('a');
-  enlace.href = '../metrologia/index.html';
+  enlace.href = '../metrologia/ordenes.html';
   enlace.textContent = 'Metrología';
   pintarEstados(preventivas, ['Preventivas. Además hay '
     + `${numero(filas.length - preventivas.length)} de mantenimiento autónomo y ${numero(enMetrologia)} en `, enlace]);

@@ -38,6 +38,10 @@ function evaluarFechas(o, tolerancia, hoy) {
 // Ordenes de la API con su estado: { ...orden, ejecucion, notificacion, estado }
 const conEstado = (ordenes, tolerancia, hoy) => ordenes.map(o => ({ ...o, ...evaluarFechas(o, tolerancia, hoy) }));
 
+// Regla de stalin: la calibracion esta completada si su orden esta cerrada,
+// notificada o ambas en SAP. Hacerla tarde no la deja sin completar.
+const estaCompletada = o => ['ORDEN CERRADA', 'ORDEN NOTIFICADA'].includes(o.estadoOrden);
+
 const estadoDe = o => o.estado;
 const estaEjecutada = o => o.ejecutada;
 
@@ -93,7 +97,7 @@ const textoDias = d => d === 0 ? 'el mismo día' : `${plural(Math.abs(d), 'día'
 function explicarEjecucion(o, tolerancia, hoy) {
   if (!o.fechaPlan) return 'La orden no tiene fecha planificada en IW39.';
   const limite = sumarDias(o.fechaPlan, tolerancia);
-  const plan = `Planificada para el ${fechaCorta(o.fechaPlan)}, con plazo hasta el ${fechaCorta(limite)}.`;
+  const plan = `Debía realizarse el ${fechaCorta(o.fechaPlan)} (${o.fechaDelExcel ? 'Fecha de Calibración del Excel' : 'fecha planificada de SAP'}), con plazo hasta el ${fechaCorta(limite)}.`;
   switch (o.ejecucion.id) {
     case 'pendiente': return `${plan} Aún no se ejecuta y sigue en plazo.`;
     case 'vencida': return `${plan} El plazo venció hace ${plural(diasEntre(limite, hoy), 'día', 'días')} y SAP no la muestra ejecutada.`;
@@ -122,7 +126,16 @@ function explicarOrden(o, { tolerancia, hoy }) {
   const AUN_NO = { clase: '', texto: 'Aún no' };
   const certificados = o.certificados.length;
 
+  const completada = estaCompletada(o);
+  const vencida = !completada && !!o.fechaPlan && diasEntre(o.fechaPlan, hoy) > tolerancia;
+  const general = completada ? { clase: 'ok', texto: 'Completada' }
+    : vencida ? { clase: 'bajo', texto: 'Vencida' } : { clase: 'medio', texto: 'Pendiente' };
+
   const puntos = [
+    { id: 'orden', nombre: 'Estado de la orden', resultado: general,
+      texto: o.estadoOrden === 'ORDEN CERRADA' ? `La orden está cerrada en SAP${o.notificada ? ' y tiene notificación' : ''}: cuenta como completada.`
+        : completada ? 'La orden está notificada en SAP: cuenta como completada, aunque falte cerrarla.'
+        : `La orden sigue abierta en SAP${o.notificada ? ' y solo tiene notificaciones parciales' : ''}: aún no cuenta como completada.` },
     { id: 'fecha', nombre: 'Ejecución en fecha', resultado: o.ejecucion, texto: explicarEjecucion(o, tolerancia, hoy) },
     { id: 'notificacion', nombre: 'Notificación a tiempo', resultado: o.notificacion, texto: explicarNotificacion(o, tolerancia) },
     { id: 'plan', nombre: 'Plan de mantenimiento', resultado: o.plan ? CUMPLE : FALTA,
@@ -134,11 +147,6 @@ function explicarOrden(o, { tolerancia, hoy }) {
       texto: o.validadoPor ? `Validado por ${o.validadoPor} (${ROLES[o.validadoRol]}).`
         : certificados ? 'El certificado está subido, pero nadie lo ha validado.' : 'Se valida después de subir el certificado o la etiqueta.' }
   ];
-
-  // En plazo no se juzga todavia
-  const general = estadoDe(o).enPlazo ? estadoDe(o)
-    : estadoDe(o).id === 'fecha' && puntos.slice(2).every(p => p.resultado === CUMPLE) ? CUMPLE
-    : { clase: 'bajo', texto: 'No cumple' };
   return { puntos, general };
 }
 
