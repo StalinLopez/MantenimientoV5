@@ -59,7 +59,7 @@
         <section class="tarjeta">
           <h2>Lo que se debe comprobar a mano</h2>
           <ul class="lista-simple">
-            <li><strong>MB51:</strong> repuestos, solo si la orden no tiene salidas de almacén.</li>
+            <li><strong>MB51:</strong> repuestos, solo si la orden no tiene salidas de almacén y aún no se ejecuta, o si faltan datos de MB51 para sus fechas.</li>
             <li><strong>IW49N:</strong> horas planificadas y tiempo de paro, solo si la orden no tiene actividades cargadas, aún no tiene horas notificadas o usa una unidad que no se puede convertir.</li>
             <li><strong>MB25:</strong> reservas de la orden. MB51 solo muestra lo que ya salió del almacén.</li>
           </ul>
@@ -78,8 +78,7 @@
         <section class="tarjeta">
           <div class="tarjeta-titulo"><h2>Acordado con el staff</h2></div>
           <div class="parametros">
-            <div><label class="etiqueta" for="tolerancia">Tolerancia de la fecha de ejecución (± días)</label><input class="campo" id="tolerancia" inputmode="numeric" maxlength="2"></div>
-            <div><label class="etiqueta" for="limiteNotificar">Límite para notificar después de terminar (días)</label><input class="campo" id="limiteNotificar" inputmode="numeric" maxlength="2"></div>
+            <div><label class="etiqueta" for="tolerancia">Límite para ejecutar y notificar después de la fecha planificada (días)</label><input class="campo" id="tolerancia" inputmode="numeric" maxlength="2"></div>
             <div><label class="etiqueta" for="toleranciaHoras">Diferencia aceptada entre horas planificadas y notificadas (± %)</label><input class="campo" id="toleranciaHoras" inputmode="numeric" maxlength="3"></div>
           </div>
         </section>

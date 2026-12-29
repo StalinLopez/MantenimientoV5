@@ -101,21 +101,20 @@ Qué órdenes entran en el mes:
 
 4.1 Fecha de ejecución en tolerancia
     Días = fecha en que terminó el trabajo (IW47) - fecha planificada (IW39)
-    Cumple si los días están entre -3 y +3 (parámetro).
-    Si la orden no se ejecutó y ya pasó la tolerancia, no cumple.
-    Ejemplo: plan 27/11, ejecutada 11/11 = -16 días. No cumple.
+    Cumple si se ejecutó antes de la fecha planificada, sin importar cuántos
+    días, o hasta 3 días después (parámetro). Son días calendario.
+    Si la orden no se ejecutó y ya pasó ese límite, no cumple.
+    Ejemplo: plan 27/11, ejecutada 11/11 = -16 días. Cumple.
 
-    OJO: "Control Órdenes" da por buena cualquier orden hecha antes de tiempo
-    y usa la fecha de contabilización. Aquí se usa la fecha real de fin del
-    trabajo y también cuenta el adelanto, porque el checklist pide un rango.
+    OJO: "Control Órdenes" usa la fecha de contabilización. Aquí se usa la
+    fecha real de fin del trabajo.
     Por eso los dos módulos pueden dar resultados distintos.
 
 4.2 Notificación a tiempo
-    Días = fecha de creación de la notificación - fecha de fin del trabajo
-    Cumple si es menor o igual a 2 días (parámetro).
-    Si hay varias notificaciones se usa la más demorada.
-    La maqueta decía 48 horas. Se usan días porque la API entrega la fecha de
-    creación sin la hora.
+    Días = fecha de creación de la notificación - fecha planificada
+    Cumple con el mismo límite de 4.1: antes o hasta 3 días después.
+    Si hay varias notificaciones se usa la última.
+    Sin notificación no cumple cuando ya pasó el límite; antes pide comprobarlo.
 
 4.3 Notificación clara
     Se quitan palabras generales como "se ejecuta", "ok", "realizado" o "sin
@@ -173,14 +172,16 @@ Qué órdenes entran en el mes:
 
     Repuestos y materiales por actividad: son los que aparecen en MB51.
     Cumple si la orden generó salidas de almacén, aunque luego se devolvieran.
-    Si no tiene salidas pide comprobarlo, aunque la orden esté ejecutada.
+    También cumple si la orden se ejecutó y no tuvo ninguna salida.
+    Pide comprobarlo si no tiene salidas y aún no se ejecuta, o si MB51 no
+    tiene datos cargados para esas fechas.
 
 4.8 Costo por actividad y mano de obra
     Costo: cumple si el costo planificado en IW39 es mayor que cero.
     Mano de obra: cumple si la orden tiene puesto de trabajo.
 
     Tiempo de paro: se usa el estado de la instalación de la orden (IW39).
-      1    no necesita paro. Sugiere "No aplica"
+      1    no necesita paro. Cumple
       0    necesita paro. El tiempo de paro es la suma de "Duración normal" de
            las actividades de la orden en IW49N, en horas (ver 4.5)
     Con estado 0 cumple si la suma es mayor que cero, y no cumple si es cero.
@@ -254,7 +255,8 @@ Modificados:
     guardando en la base temporal.
 
 Noviembre 2026: 1.456 órdenes con plan, 460 preventivas y 996 autónomas.
-De las 460 preventivas, comparadas con la tolerancia de 3 días:
+De las 460 preventivas, comparadas con la tolerancia de 3 días antes o
+después que se usaba entonces:
     106 dentro de la tolerancia
      80 ejecutadas tarde
      75 ejecutadas antes
