@@ -365,11 +365,12 @@ def guardar_parametros():
     datos = cuerpo()
 
     valor = {}
-    for clave in ("toleranciaDias", "limiteNotificarDias"):
-        numero = datos.get(clave)
-        if type(numero) is not int or not 0 <= numero <= 90:
-            raise ValueError(f"'{clave}' debe ser un número entero entre 0 y 90.")
-        valor[clave] = numero
+
+    # Días después de la fecha planificada para ejecutar y notificar
+    dias = datos.get("toleranciaDias")
+    if type(dias) is not int or not 0 <= dias <= 90:
+        raise ValueError("'toleranciaDias' debe ser un número entero entre 0 y 90.")
+    valor["toleranciaDias"] = dias
 
     # Porcentaje entre horas planificadas (IW49N) y notificadas (IW47)
     tolerancia = datos.get("toleranciaHoras", 20)

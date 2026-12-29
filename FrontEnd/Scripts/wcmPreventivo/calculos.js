@@ -22,8 +22,7 @@ const CRITERIOS = [
 ];
 
 const PARAMETROS_DEFECTO = {
-  toleranciaDias: 3,
-  limiteNotificarDias: 2,
+  toleranciaDias: 3,     // dias despues de la fecha planificada para ejecutar y notificar
   toleranciaHoras: 20,   // ± % entre horas planificadas y notificadas
   gruposInsumos: ['MGR002', 'MGR055'],
   palabrasInsumos: ['TRAPO', 'PAÑO', 'WAIPE', 'LUBRICANTE', 'GRASA', 'ACEITE', 'PENETRANTE', 'LIMPIADOR', 'DESENGRASANTE', 'THINER'],
@@ -75,17 +74,11 @@ function resumirNotificaciones(notificaciones) {
   const validas = notificaciones.filter(n => !n.anulado && !n.confirmacion_cancelada);
   const fechas = campo => validas.map(n => n[campo]).filter(Boolean).sort();
 
-  // Se toma la notificacion mas demorada de la orden
-  const demoras = validas
-    .filter(n => n.creado_el && n.fecha_fin_ejecucion)
-    .map(n => diasEntre(n.fecha_fin_ejecucion, n.creado_el));
-
   return {
     validas,
     inicio: fechas('fecha_inicio_ejecucion')[0] || '',
     fin: fechas('fecha_fin_ejecucion').at(-1) || '',
     creada: fechas('creado_el').at(-1) || '',
-    demora: demoras.length ? Math.max(...demoras) : null,
     horas: redondear(validas.reduce((s, n) => s + horasNotificacion(n), 0)),
     puestos: [...new Set(validas.map(n => n.pto_trab_real).filter(Boolean))],
     textos: [...new Set(validas.map(n => (n.texto_notificacion || '').trim()).filter(Boolean))]
@@ -219,7 +212,7 @@ function evaluarParo(estado, plan) {
   const dato = `Estado de la instalación en IW39: ${estado}`;
   if (!(estado in NECESITA_PARO)) return ['revisar', `${dato}. Solo se conocen los estados 0 (necesita paro) y 1 (no necesita paro).`,
     'El estado de la instalación en IW39 no es 0 ni 1.'];
-  if (!NECESITA_PARO[estado]) return ['na', `${dato}, no necesita paro.`];
+  if (!NECESITA_PARO[estado]) return ['cumple', `${dato}, no necesita paro.`];
 
   const { tiempo, falta, motivo = falta } = tiempoPlanificado(plan);
   const texto = `${dato}, necesita paro. Tiempo de paro: ${tiempo}.`;
@@ -259,10 +252,11 @@ function evaluarEvidencia({ orden, posicion, notif, materiales, frecuencia, hoy,
   });
 
   // PLANIFICACION
-  // Cumple si la orden genero salidas de almacen, aunque se devolvieran
+  // Cumple si la orden genero salidas de almacen, aunque se devolvieran, o si se
+  // ejecuto sin necesitarlas. Sin ejecutar o sin datos de MB51 aun no se sabe
   if (salidas === 'conSalidas') poner('repuestos', 'cumple',
     `La orden generó salidas de almacén en MB51: ${plural(materiales.usados, 'material', 'materiales')}.`);
-  else poner('repuestos', salidas === 'devueltas' ? 'cumple' : 'revisar', TEXTO_SALIDAS[salidas]);
+  else poner('repuestos', salidas === 'devueltas' || salidas === 'sinSalidas' ? 'cumple' : 'revisar', TEXTO_SALIDAS[salidas]);
 
   if (!posicion?.estrategia) poner('frecuencia', 'no', 'El plan no tiene estrategia de frecuencia en IP18.');
   else poner('frecuencia', 'cumple', `Plan ${orden.planMantPrev}, estrategia ${posicion.estrategia}. ` +
@@ -281,16 +275,20 @@ function evaluarEvidencia({ orden, posicion, notif, materiales, frecuencia, hoy,
   poner('instrucciones', ...evaluarInstrucciones(horasPlan));
 
   // EJECUCION
+  // Ejecutar y notificar antes de la fecha planificada tambien cumple
+  const limite = parametros.toleranciaDias;
+  const textoLimite = `Límite: ${plural(limite, 'día', 'días')} después de la fecha planificada.`;
+  const cuando = d => d === 0 ? 'el mismo día' : `${plural(Math.abs(d), 'día', 'días')} ${d > 0 ? 'después' : 'antes'}`;
+  const vencida = plan && diasEntre(plan, hoy) > limite;
   const dias = plan && fin ? diasEntre(plan, fin) : null;
 
   if (dias != null) {
-    const cuando = dias === 0 ? 'el mismo día' : `${plural(Math.abs(dias), 'día', 'días')} ${dias > 0 ? 'después' : 'antes'}`;
-    poner('fecha', Math.abs(dias) <= parametros.toleranciaDias ? 'cumple' : 'no',
-      `Plan ${fechaCorta(plan)}, ejecutada ${fechaCorta(fin)} (${cuando}). Tolerancia ± ${parametros.toleranciaDias}.`,
-      `Ejecutada ${dias > 0 ? 'después' : 'antes'} de la fecha planificada, fuera de la tolerancia.`);
+    poner('fecha', dias <= limite ? 'cumple' : 'no',
+      `Plan ${fechaCorta(plan)}, ejecutada ${fechaCorta(fin)} (${cuando(dias)}). ${textoLimite}`,
+      'Ejecutada después del límite de días.');
   } else if (ejecutada) {
     poner('fecha', 'revisar', 'La orden figura terminada, pero falta alguna de las fechas.');
-  } else if (plan && diasEntre(plan, hoy) > parametros.toleranciaDias) {
+  } else if (vencida) {
     poner('fecha', 'no', `Planificada para el ${fechaCorta(plan)} y sin ejecutar.`, 'Ya pasó la fecha planificada y la orden sigue sin ejecutar.');
   } else {
     poner('fecha', 'revisar', `Planificada para el ${fechaCorta(plan)}. Aún está dentro del plazo.`, 'Sin ejecutar, aún dentro del plazo.');
@@ -303,7 +301,9 @@ function evaluarEvidencia({ orden, posicion, notif, materiales, frecuencia, hoy,
       ? 'Notificada fuera del periodo consultado. Abra la orden para ver el detalle.'
       : 'La orden no tiene notificaciones en IW47.';
     poner('notifClara', fuera ? 'revisar' : 'no', texto);
-    poner('notifTiempo', fuera ? 'revisar' : 'no', texto);
+    if (fuera || vencida) poner('notifTiempo', fuera ? 'revisar' : 'no', texto);
+    else poner('notifTiempo', 'revisar', `Planificada para el ${fechaCorta(plan)}. Aún está dentro del plazo para notificar.`,
+      'Sin notificar, aún dentro del plazo.');
   } else {
     const citas = `“${notif.textos.join('” · “')}”`;
     if (!notif.textos.length) poner('notifClara', 'no', 'La notificación no tiene texto.');
@@ -312,10 +312,14 @@ function evaluarEvidencia({ orden, posicion, notif, materiales, frecuencia, hoy,
     else if (notif.textos.some(textoEsClaro)) poner('notifClara', 'cumple', citas);
     else poner('notifClara', 'no', `${citas}. No dice qué trabajo se hizo.`, 'El texto de la notificación no dice qué trabajo se hizo.');
 
-    if (notif.demora == null) poner('notifTiempo', 'revisar', 'Falta la fecha de fin o de creación de la notificación.');
-    else poner('notifTiempo', notif.demora <= parametros.limiteNotificarDias ? 'cumple' : 'no',
-      (notif.demora <= 0 ? 'Notificada el mismo día.' : `Notificada ${plural(notif.demora, 'día', 'días')} después de terminar.`) +
-      ` Límite ${plural(parametros.limiteNotificarDias, 'día', 'días')}.`, 'Notificada después del límite de días.');
+    // Con varias notificaciones cuenta la ultima
+    if (!plan || !notif.creada) poner('notifTiempo', 'revisar', 'Falta la fecha planificada o la de creación de la notificación.');
+    else {
+      const demora = diasEntre(plan, notif.creada);
+      poner('notifTiempo', demora <= limite ? 'cumple' : 'no',
+        `Plan ${fechaCorta(plan)}, notificada ${fechaCorta(notif.creada)} (${cuando(demora)}). ${textoLimite}`,
+        'Notificada después del límite de días.');
+    }
   }
 
   if (salidas !== 'conSalidas') {

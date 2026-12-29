@@ -63,7 +63,6 @@ $('btnPasar').addEventListener('click', () => conBoton($('btnPasar'), async () =
 
 function pintarParametros() {
   $('tolerancia').value = editados.toleranciaDias;
-  $('limiteNotificar').value = editados.limiteNotificarDias;
   $('toleranciaHoras').value = editados.toleranciaHoras;
 
   for (const [clave, id] of Object.entries(LISTAS)) {
@@ -93,7 +92,6 @@ function agregarValor(clave, campo) {
 // Conserva lo escrito en los campos antes de volver a pintar
 function leerNumeros() {
   editados.toleranciaDias = $('tolerancia').value;
-  editados.limiteNotificarDias = $('limiteNotificar').value;
   editados.toleranciaHoras = $('toleranciaHoras').value;
 }
 
@@ -104,8 +102,7 @@ async function guardarParametros() {
     return Number(texto);
   };
   const valor = {
-    toleranciaDias: entero('tolerancia', 'La tolerancia'),
-    limiteNotificarDias: entero('limiteNotificar', 'El límite para notificar'),
+    toleranciaDias: entero('tolerancia', 'El límite de días'),
     toleranciaHoras: entero('toleranciaHoras', 'La diferencia de horas', 100),
     gruposInsumos: editados.gruposInsumos,
     palabrasInsumos: editados.palabrasInsumos,
