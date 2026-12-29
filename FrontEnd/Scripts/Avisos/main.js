@@ -48,7 +48,7 @@ function integrarEstadoTiempo(avisos, tiempos) {
 // ACTUALIZAR TODOS LOS COMPONENTES CON LOS MISMOS FILTROS
 function renderDashboard() {
     const filtrados = getFilteredData();
-    calcularIndicadores(filtrados);
+    pintarTotales(filtrados);
     renderCharts(filtrados);
     renderTable(filtrados);
 }

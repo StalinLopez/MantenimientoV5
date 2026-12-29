@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
 <link rel="stylesheet" href="../styles/wcmPreventivo/styles.css">
 <link rel="stylesheet" href="../styles/comun/menu.css">
+<link rel="stylesheet" href="../styles/comun/resumenEstado.css">
 <link rel="stylesheet" href="../styles/metrologia/styles.css">
 </head>
 <body>
@@ -37,12 +38,8 @@
     <div id="contenidoMetrologia" hidden>
 
       <!-- RESULTADO DEL PERIODO -->
-      <section class="rejilla tres" aria-label="Resultado del período">
-        <article class="tarjeta kpi">
-          <p class="nombre">Calibraciones planificadas</p>
-          <p class="valor" id="kTotal"></p>
-          <p class="nota" id="kPendientes"></p>
-        </article>
+      <section id="resumenEstado" aria-label="Totales de calibraciones por estado"></section>
+      <section class="rejilla dos" aria-label="Resultado del período">
         <article class="tarjeta kpi">
           <p class="nombre">Ejecutadas y notificadas en fecha</p>
           <p class="valor" id="kCumplimiento"></p>
@@ -164,6 +161,7 @@
 
 <script src="../../Scripts/wcmPreventivo/calculos.js"></script>
 <script src="../../Scripts/wcmPreventivo/datos.js"></script>
+<script src="../../Scripts/comun/resumenEstado.js"></script>
 <script src="../../Scripts/wcmPreventivo/comun.js"></script>
 <script src="../../Scripts/comun/filtroFecha.js"></script>
 <script src="../../Scripts/metrologia/calculos.js"></script>

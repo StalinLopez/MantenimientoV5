@@ -34,11 +34,13 @@ async function cargarResumen() {
 }
 
 function pintarIndicadores() {
-  const preventivas = filas.filter(f => !f.autonoma).length;
+  const preventivas = filas.filter(f => !f.autonoma);
 
-  $('kPreventivas').textContent = numero(preventivas);
-  $('kAutonomas').innerHTML = `Además hay ${numero(filas.length - preventivas)} de mantenimiento autónomo`
-    + ` y ${numero(enMetrologia)} en <a href="../metrologia/index.html">Metrología</a>`;
+  const enlace = document.createElement('a');
+  enlace.href = '../metrologia/index.html';
+  enlace.textContent = 'Metrología';
+  pintarEstados(preventivas, ['Preventivas. Además hay '
+    + `${numero(filas.length - preventivas.length)} de mantenimiento autónomo y ${numero(enMetrologia)} en `, enlace]);
 }
 
 function contarMarcas(id) {

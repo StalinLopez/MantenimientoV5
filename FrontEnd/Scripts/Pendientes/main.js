@@ -42,11 +42,6 @@ async function cargar() {
 
   filtroFecha.actualizar(datos.map(diaCreacion));
 
-  $('k-total').textContent = datos.length;
-  $('k-pend').textContent = datos.filter(d => d.estado === 'PENDIENTE').length;
-  $('k-proc').textContent = datos.filter(d => d.estado === 'EN PROCESO').length;
-  $('k-comp').textContent = datos.filter(d => d.estado === 'COMPLETADO').length;
-
   filtrar();
 }
 
@@ -173,7 +168,23 @@ function filtrar() {
   });
 
   pagina = 1;
+  pintarTotales();
   pintar();
+}
+
+// Abiertos = pendientes + en proceso. Cuenta lo filtrado
+function pintarTotales() {
+  const contar = estado => vista.filter(d => d.estado === estado).length;
+  const pendientes = contar('PENDIENTE'), enProceso = contar('EN PROCESO'), cancelados = contar('CANCELADO');
+
+  pintarResumenEstado($('resumenEstado'), [
+    { texto: 'Total de registros', valor: vista.length },
+    { texto: 'Completados', valor: contar('COMPLETADO'), tono: 'verde', porcentaje: true },
+    { texto: 'Abiertos', valor: pendientes + enProceso, tono: 'rojo', porcentaje: true },
+    { texto: 'Pendientes', valor: pendientes, tono: 'naranja', porcentaje: true },
+    { texto: 'En proceso', valor: enProceso, tono: 'azul', porcentaje: true },
+    ...(cancelados ? [{ texto: 'Cancelados', valor: cancelados, porcentaje: true }] : [])
+  ]);
 }
 
 

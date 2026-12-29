@@ -4,7 +4,6 @@
 ===================================================== */
 
 .quitar-dia { padding: 0 6px; border: 0; background: none; color: var(--azul); cursor: pointer; }
-.tres { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .filtros-metrologia, .registro-campos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
 #listaEvidencias li, #listaExternas li { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 
@@ -43,4 +42,3 @@
 
 @media (max-width: 1150px) { .filtros-metrologia { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 560px) { .filtros-metrologia, .registro-campos { grid-template-columns: minmax(0, 1fr); } }
-@media (max-width: 760px) { .tres { grid-template-columns: minmax(0, 1fr); } }

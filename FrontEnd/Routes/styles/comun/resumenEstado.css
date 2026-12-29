@@ -1,0 +1,27 @@
+/* =====================================================
+   ETIQUETAS CON LOS TOTALES POR ESTADO
+   Compartido (Scripts/comun/resumenEstado.js)
+===================================================== */
+
+.resumen-estado {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px;
+  margin: 0 0 20px;
+}
+.resumen-etiqueta {
+  --tono-estado: #14202e;
+  display: flex; flex-wrap: wrap; align-items: baseline; align-content: flex-start; gap: 6px 10px;
+  min-width: 0; padding: 14px 16px;
+  border: 1px solid #dfe6ee; border-top: 3px solid var(--tono-estado); border-radius: 10px;
+  background: #fff; color: #14202e;
+}
+.resumen-etiqueta span { flex-basis: 100%; color: #4b5a6b; font-size: 13px; font-weight: 600; }
+.resumen-etiqueta strong { color: var(--tono-estado); font-size: 28px; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.resumen-etiqueta em { color: #4b5a6b; font-size: 15px; font-style: normal; font-weight: 600; white-space: nowrap; }
+.resumen-etiqueta small { flex-basis: 100%; color: #5a6775; font-size: 12px; }
+
+.resumen-etiqueta.verde { --tono-estado: #1b7a43; }
+.resumen-etiqueta.azul { --tono-estado: #1762bd; }
+.resumen-etiqueta.rojo { --tono-estado: #c62828; }
+.resumen-etiqueta.naranja { --tono-estado: #b4530a; }
+
+@media (max-width: 560px) { .resumen-estado { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

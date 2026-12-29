@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
 <link rel="stylesheet" href="../styles/wcmPreventivo/styles.css">
 <link rel="stylesheet" href="../styles/comun/menu.css">
+<link rel="stylesheet" href="../styles/comun/resumenEstado.css">
 </head>
 <body>
 <aside class="menu-portal" id="menuPortal" data-activo="wcm-ordenes">
@@ -76,6 +77,7 @@
     </section>
 
     <!-- TOTALES DE LO FILTRADO -->
+    <section id="resumenEstado" aria-label="Totales de órdenes por estado"></section>
     <section class="rejilla rejilla-compacta cuatro" aria-label="Totales">
       <article class="tarjeta kpi kpi-compacto"><p class="nombre">Horas de trabajo</p><p class="valor" id="tHoras">—</p></article>
       <article class="tarjeta kpi kpi-compacto"><p class="nombre">Costo real IW39</p><p class="valor" id="tRegistrado">—</p></article>
@@ -103,6 +105,7 @@
 <script src="../../Scripts/wcmPreventivo/calculos.js"></script>
 <script src="../../Scripts/wcmPreventivo/datos.js"></script>
 <script src="../../Scripts/wcmPreventivo/almacen.js"></script>
+<script src="../../Scripts/comun/resumenEstado.js"></script>
 <script src="../../Scripts/wcmPreventivo/comun.js"></script>
 <script src="../../Scripts/wcmPreventivo/ordenes.js"></script>
 </body>

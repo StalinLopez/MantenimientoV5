@@ -156,6 +156,7 @@ function pintar() {
   const calculado = suma(f => f.materiales.costo);
 
   $('subtitulo').textContent = `${periodo.nombre} · ${plural(revisiones.size, 'orden en la muestra', 'órdenes en la muestra')}`;
+  pintarEstados(vista);
   $('tHoras').textContent = `${numero(suma(f => f.notif.horas), 1)} h`;
   $('tRegistrado').textContent = dinero(registrado);
   $('tCalculado').textContent = dinero(calculado);

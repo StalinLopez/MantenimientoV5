@@ -34,26 +34,6 @@ const tbody =
 
 
 // =========================================================
-// KPIs
-// =========================================================
-
-const kpiTotal =
-    document.getElementById("kpiTotal");
-
-const kpiClosed =
-    document.getElementById("kpiClosed");
-
-const kpiOpen =
-    document.getElementById("kpiOpen");
-
-const kpiPct =
-    document.getElementById("kpiPct");
-
-const kpiAvg =
-    document.getElementById("kpiAvg");
-
-
-// =========================================================
 // CANVAS
 // =========================================================
 
