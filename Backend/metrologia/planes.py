@@ -1,12 +1,16 @@
+import psycopg
+
+
 # =====================================================
 # QUE ORDENES SON DE METROLOGIA
 # =====================================================
-# El criterio exige los planes "PLAN 01xx": cuentan todos, digan o no METROLOGIA.
+# El modulo Metrologia usa unicamente las ordenes del plan semanal del Excel.
+# WCM Preventivo no cuenta esas ni las PLAN 01xx, que son de metrologia aunque
+# sean de otro año y por eso no esten en el Excel:
 #   PLAN 0101 -METROLOGIA TANQUE 3000LTS
 #   PLAN 0141 - METROLOGIA CALDEROS
-# Se busca en el texto breve de la orden y en el de su posicion del plan (IP18).
-# Lo usan el modulo Metrologia, que mide esas ordenes, y la consulta de ordenes
-# preventivas, que las marca para que WCM Preventivo no las cuente.
+# PLAN 01xx se busca en el texto breve de la orden y en el de su posicion del
+# plan (IP18).
 
 ES_PLAN_01 = r"{} ~* '\mPLAN[^A-Z0-9]*01[0-9]{{2}}(?![0-9])'"
 
@@ -29,3 +33,22 @@ WHERE o.plan_mant_prev IS NOT NULL
        OR o.plan_mant_prev::text IN (SELECT plan FROM posiciones WHERE equipo = '')
        OR (o.plan_mant_prev::text, COALESCE(o.equipo::text, '')) IN (SELECT plan, equipo FROM posiciones))
 """
+
+
+def leer_fechas_excel(conexion):
+    """Fecha de Calibración de cada OT en el Excel: cuando debía realizarse."""
+
+    try:
+        filas = conexion.execute(
+            """
+            SELECT orden, COALESCE(MIN(fecha_calibracion)::text, '') AS fecha
+            FROM public.plan_calibracion
+            WHERE orden IS NOT NULL
+            GROUP BY orden
+            """
+        ).fetchall()
+    except psycopg.errors.UndefinedTable:
+        conexion.rollback()   # el Excel todavia no se ha cargado
+        return {}
+
+    return {f["orden"]: f["fecha"] for f in filas}

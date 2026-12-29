@@ -163,7 +163,8 @@ const ultimoDiaDe = mes => {
 };
 
 // Todas las ordenes preventivas planificadas en esos meses, con su evidencia.
-// Las de metrologia (PLAN 01xx) se miden en su modulo: van aparte, sin evidencia
+// Las de metrologia van aparte, sin evidencia. En su modulo solo se miden las del
+// Excel, con la fecha del Excel: enMetrologia son esas
 async function cargarMeses(meses, parametros) {
   // Con varios meses se traen todas las notificaciones, sin pedir ordenes sueltas
   const fechasIW47 = meses.length > 1 ? {}
@@ -198,7 +199,8 @@ async function cargarMeses(meses, parametros) {
     fechas: agrupar(ordenes, claveActividad)
   };
 
-  return { filas: delMes.map(o => armarFila(o, contexto)), metrologia: planificadas.filter(o => o.metrologia), actualizado: iw47.actualizado };
+  return { filas: delMes.map(o => armarFila(o, contexto)), metrologia: planificadas.filter(o => o.metrologia),
+    enMetrologia: ordenes.filter(o => meses.includes((o.fechaMetrologia || '').slice(0, 7))), actualizado: iw47.actualizado };
 }
 
 // Una sola orden, con todas sus notificaciones y materiales

@@ -9,7 +9,6 @@ const traerTodasLasOrdenes = async () => (await pedirConCache('/api/ordenes/cons
 
 function pintarPuntos(o, explicacion, trabajo) {
   $('resultadoOrden').innerHTML = pildora(explicacion.general);
-  $('noExigida').hidden = o.exigida;
   $('listaPuntos').innerHTML = [...explicacion.puntos, ...trabajo].map(p => `<li>
     <div class="criterio-titulo"><strong>${p.nombre}</strong>${pildora(p.resultado)}</div>
     <p class="nota">${esc(p.texto)}</p>
@@ -28,7 +27,6 @@ function pintarInstrumento(o) {
       ? dato('Proveedor', esc(o.proveedor || '—')) + dato('Envío', fechaCorta(o.enviado)) + dato('Retorno', fechaCorta(o.retornado)) : '') +
     (o.observacion ? dato('Observación', esc(o.observacion)) : '');
   $('enlaceRegistrar').href = `ordenes.html?registrar=${o.orden}`;
-  $('enlaceRegistrar').hidden = !o.exigida;
 }
 
 // Lo primero que se busca al abrir la orden: cuando debia hacerse y cuando se notifico
@@ -63,7 +61,7 @@ iniciarPagina(async () => {
   const tolerancia = metrologia.toleranciaDias;
   const hoy = hoyLocal();
   const [orden] = conEstado(metrologia.data.filter(o => o.orden === numeroOrden), tolerancia, hoy);
-  if (!orden) throw new Error(`La orden ${numeroOrden} no es de metrología o ya no está en IW39.`);
+  if (!orden) throw new Error(`La orden ${numeroOrden} no está en el Excel del plan semanal o ya no está en IW39.`);
 
   const datos = preventiva || await cargarOrden(numeroOrden, Almacen.parametros(), traerTodasLasOrdenes);
   if (!datos) throw new Error(`La orden ${numeroOrden} ya no está en IW39.`);

@@ -3,7 +3,6 @@
 // =====================================================
 
 let instrumentos = [];
-let fueraDelExcel = [];   // PLAN 01xx de SAP que el Excel no trae
 
 const claveSemana = i => `${i.anio}-${String(i.semana).padStart(2, '0')}`;
 const nombreSemana = clave => `Semana ${clave.slice(5)} · ${clave.slice(0, 4)}`;
@@ -42,7 +41,6 @@ function pintar() {
   pintarTotales(base);
   pintarTabla(base.filter(i => !estado || (estado === 'difiere' ? i.difiere : i.estado.id === estado)), base.length);
   pintarSemanas(base);
-  pintarFuera();
 }
 
 function pintarTotales(base) {
@@ -98,14 +96,6 @@ function pintarSemanas(base) {
   }).join('') || '<tr><td colspan="7">No hay instrumentos con estos filtros.</td></tr>';
 }
 
-function pintarFuera() {
-  const lista = fueraDelExcel.filter(o => filtroFecha.acepta(o.fechaPlan));
-  $('seccionFuera').hidden = !lista.length;
-  $('conteoFuera').textContent = plural(lista.length, 'orden', 'órdenes');
-  $('tablaFuera').innerHTML = lista.map(o => `<tr><td class="fuerte">${enlaceOrden(o.orden)}</td><td>${esc(o.descripcion)}</td>
-    <td>${fechaCorta(o.fechaPlan)}</td><td>${pildora(ESTADOS_PLAN[estaCompletada(o) ? 'completada' : estadoDe(o).id === 'vencida' ? 'vencida' : 'pendiente'])}</td></tr>`).join('');
-}
-
 
 // ---------- Filtros al volver del detalle ----------
 
@@ -132,12 +122,11 @@ function restaurarFiltros(guardados) {
   try {
     const [plan, sap] = await Promise.all([pedir('/api/metrologia/plan-semanal'), pedir('/api/metrologia/consultar')]);
     if (!plan.data.length) {
-      mostrarMensaje('Todavía no se ha cargado el Excel del plan semanal. Ejecute PLAN_CALIBRACION.vbs en su PC. Las órdenes de SAP están en "Órdenes y certificados".', 'aviso');
+      mostrarMensaje('Todavía no se ha cargado el Excel del plan semanal. Ejecute PLAN_CALIBRACION.vbs en su PC.', 'aviso');
       return;
     }
     const hoy = hoyLocal();
     instrumentos = unirConSAP(plan.data, sap, hoy);
-    fueraDelExcel = conEstado(sap.data.filter(o => o.exigida && !o.enExcel), sap.toleranciaDias, hoy);
     $('lastUpdate').textContent = fechaHora(plan.actualizado);
 
     $('filtroEstado').innerHTML = opciones('Todos',

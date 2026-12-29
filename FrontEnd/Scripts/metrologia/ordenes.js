@@ -2,8 +2,7 @@
 // PAGINA ORDENES Y CERTIFICADOS DE METROLOGIA
 // =====================================================
 
-let ordenes = [];     // PLAN 01xx y las del Excel: las que exige el criterio
-let otras = [];       // otros planes de metrologia: se muestran aparte
+let ordenes = [];     // solo las del plan semanal del Excel
 let toleranciaDias = 0;
 let sinTablas = false;
 let abierta = null;   // orden abierta en el registro
@@ -15,9 +14,7 @@ const delPeriodo = () => ordenes.filter(o => filtroFecha.acepta(o.fechaPlan));
 
 async function cargar() {
   const json = await pedir('/api/metrologia/consultar');
-  const todas = conEstado(json.data, json.toleranciaDias, hoyLocal());
-  ordenes = todas.filter(o => o.exigida);
-  otras = todas.filter(o => !o.exigida);
+  ordenes = conEstado(json.data, json.toleranciaDias, hoyLocal());
   toleranciaDias = json.toleranciaDias;
   sinTablas = json.sinTablas;
   $('avisoTablas').hidden = !sinTablas;
@@ -50,7 +47,6 @@ function pintar() {
   pintarServicios(lista);
   pintarExternas();
   pintarOrdenes();
-  pintarOtras();
 }
 
 function pintarEvidencias(r) {
@@ -129,19 +125,8 @@ function pintarOrdenes() {
     </div></td>
   </tr>`).join('') || `<tr><td colspan="9">${ordenes.length
     ? 'No hay calibraciones con estos filtros.'
-    : 'No hay órdenes con PLAN 01 en el texto de la orden ni en su plan.'}</td></tr>`;
+    : 'No hay órdenes del Excel del plan semanal. Si aún no se ha cargado, ejecute PLAN_CALIBRACION.vbs en su PC.'}</td></tr>`;
   $('pieOrdenes').textContent = `${numero(lista.length)} de ${plural(base.length, 'calibración', 'calibraciones')} del período`;
-}
-
-
-// Son de metrologia, pero no de los planes que exige el criterio
-function pintarOtras() {
-  const lista = otras.filter(o => filtroFecha.acepta(o.fechaPlan));
-  $('seccionOtras').hidden = !lista.length;
-  $('conteoOtras').textContent = plural(lista.length, 'orden no contada', 'órdenes no contadas');
-  $('tablaOtras').innerHTML = lista.map(o => `<tr>
-    <td class="fuerte">${enlaceOrden(o)}</td><td>${esc(o.descripcion)}</td><td>${fechaCorta(o.fechaPlan)}</td>
-    <td>${pildora(estadoDe(o))}</td></tr>`).join('');
 }
 
 
@@ -306,7 +291,7 @@ function prepararPagina() {
   prepararPagina();
   try {
     await cargar();
-    filtroFecha.actualizar((ordenes.length ? ordenes : otras).map(o => o.fechaPlan));
+    filtroFecha.actualizar(ordenes.map(o => o.fechaPlan));
     // Se abre en el ultimo mes terminado: es el que ya se puede evaluar
     const meses = [...$('filtroMes').options].map(o => o.value).filter(Boolean);
     const actual = hoyLocal().slice(0, 7);
