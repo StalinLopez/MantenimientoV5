@@ -200,8 +200,8 @@ async function cargarMeses(meses, parametros) {
 }
 
 // Una sola orden, con todas sus notificaciones y materiales
-async function cargarOrden(numero, parametros) {
-  const ordenes = await traerOrdenes();
+async function cargarOrden(numero, parametros, traer = traerOrdenes) {
+  const ordenes = await traer();
   const orden = ordenes.find(o => o.orden === numero);
   if (!orden) return null;
 
