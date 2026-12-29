@@ -22,7 +22,7 @@
 <div class="app-shell">
 
   <main class="contenido">
-    <a class="volver" href="index.html?volver">← Volver a Metrología</a>
+    <a class="volver" id="volver" href="index.html?volver">← Volver a Metrología</a>
 
     <p class="mensaje cargando" id="mensaje" role="status">Consultando los datos de SAP…</p>
 
@@ -38,7 +38,7 @@
 
       <!-- PLAN SEMANAL DEL EXCEL -->
       <section class="tarjeta bloque" id="seccionPlan" hidden>
-        <div class="tarjeta-titulo"><h2>Instrumentos de esta orden</h2><a href="plan.html">Plan semanal (Excel)</a></div>
+        <div class="tarjeta-titulo"><h2>Instrumentos de esta orden</h2><span class="nota">Plan semanal del Excel</span></div>
         <div class="tabla-scroll">
           <table>
             <thead><tr><th>Código</th><th>Tipo</th><th>Máquina</th><th>Calibración</th><th>Próxima</th><th>Estado en el Excel</th></tr></thead>
@@ -52,7 +52,7 @@
           <!-- MOTIVO DEL RESULTADO -->
           <section class="tarjeta">
             <h2>Qué pasa con esta calibración</h2>
-            <p class="nota nota-pie" id="noExigida" hidden>No es de los planes PLAN 01 que exige el criterio: no cuenta en los resultados.</p>
+            <p class="nota nota-pie" id="noExigida" hidden>No es de los planes PLAN 01 que exige el criterio ni está en el Excel: no cuenta en los resultados.</p>
             <ul class="lista-criterios" id="listaPuntos"></ul>
           </section>
 

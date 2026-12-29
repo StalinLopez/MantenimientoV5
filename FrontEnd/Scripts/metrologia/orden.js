@@ -27,8 +27,15 @@ function pintarInstrumento(o) {
     (o.calibracion === 'EXTERNA'
       ? dato('Proveedor', esc(o.proveedor || '—')) + dato('Envío', fechaCorta(o.enviado)) + dato('Retorno', fechaCorta(o.retornado)) : '') +
     (o.observacion ? dato('Observación', esc(o.observacion)) : '');
-  $('enlaceRegistrar').href = `index.html?registrar=${o.orden}`;
+  $('enlaceRegistrar').href = `ordenes.html?registrar=${o.orden}`;
   $('enlaceRegistrar').hidden = !o.exigida;
+}
+
+// Lo primero que se busca al abrir la orden: cuando debia hacerse y cuando se notifico
+function pintarFechas(o) {
+  $('datosOrden').insertAdjacentHTML('afterbegin',
+    dato(o.fechaDelExcel ? 'Debía realizarse (Excel)' : 'Debía realizarse (SAP)', fechaCorta(o.fechaPlan)) +
+    dato('Fecha de notificación', o.fechaNotificada ? fechaCorta(o.fechaNotificada) : 'Sin notificar'));
 }
 
 // Es informacion aparte: si falla, el detalle de la orden se ve igual
@@ -39,10 +46,14 @@ async function pintarPlanSemanal() {
   $('tablaPlan').innerHTML = instrumentos.map(i => `<tr>
     <td class="fuerte">${esc(i.codigo || '—')}</td><td>${esc(i.tipo || '—')}</td><td>${esc(i.maquina || '—')}</td>
     <td>${fechaCorta(i.fecha)}<small>Semana ${i.semana} de ${i.anio}</small></td><td>${fechaCorta(i.proxima)}</td>
-    <td>${pildora(estadoPlan(i))}${i.observacion ? `<small>${esc(i.observacion)}</small>` : ''}</td></tr>`).join('');
+    <td>${marcaExcel(i)}${i.observacion ? `<small>${esc(i.observacion)}</small>` : ''}</td></tr>`).join('');
 }
 
 iniciarPagina(async () => {
+  if (new URLSearchParams(location.search).get('desde') === 'ordenes') {
+    $('volver').href = 'ordenes.html?volver';
+    $('volver').textContent = '← Volver a Órdenes y certificados';
+  }
   if (!/^\d{1,20}$/.test(numeroOrden)) throw new Error('Falta el número de orden. Vuelva a Metrología y elija una.');
 
   const [metrologia, preventiva] = await Promise.all([
@@ -60,6 +71,7 @@ iniciarPagina(async () => {
   document.title = `Orden ${numeroOrden} | Metrología`;
   $('lastUpdate').textContent = fechaHora(datos.actualizado);
   pintarCabecera(datos.fila);
+  pintarFechas(orden);
   pintarMateriales(datos.fila);
   pintarProcedimientos(datos.fila);
   pintarNotificacion(datos.fila);

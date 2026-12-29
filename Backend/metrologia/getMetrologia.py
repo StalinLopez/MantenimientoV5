@@ -62,7 +62,9 @@ WITH posiciones AS MATERIALIZED (
 ), candidatas AS (
     SELECT t.*,
            {ES_METROLOGIA.format(TEXTO_ORDEN)} OR COALESCE(p.metrologia, FALSE) AS dice_metrologia,
-           {ES_PLAN_01.format(TEXTO_ORDEN)} OR COALESCE(p.plan_01, FALSE) AS dice_plan_01
+           {ES_PLAN_01.format(TEXTO_ORDEN)} OR COALESCE(p.plan_01, FALSE) AS dice_plan_01,
+           -- Las del plan semanal del Excel son de metrologia, diga lo que diga su texto
+           t.orden::text = ANY(%s) AS en_excel
     FROM ({SQL_ORDENES}) t
     LEFT JOIN LATERAL (
         SELECT BOOL_OR(metrologia) AS metrologia, BOOL_OR(plan_01) AS plan_01
@@ -77,7 +79,7 @@ WITH posiciones AS MATERIALIZED (
            LEFT(MAX(fecha_fin_ejecucion::text), 10) AS fin_trabajo,
            LEFT(MAX(creado_el::text), 10) AS fecha_notificada
     FROM public.notificaciones
-    WHERE orden IN (SELECT orden FROM candidatas WHERE dice_metrologia OR dice_plan_01)
+    WHERE orden IN (SELECT orden FROM candidatas WHERE dice_metrologia OR dice_plan_01 OR en_excel)
       AND UPPER(TRIM(COALESCE(anulado::text, ''))) NOT IN ('X', '1', 'TRUE', 'SI', 'SÍ', 'S', 'Y')
       AND UPPER(TRIM(COALESCE(confirmacion_cancelada::text, ''))) NOT IN ('X', '1', 'TRUE', 'SI', 'SÍ', 'S', 'Y')
     GROUP BY orden
@@ -88,7 +90,7 @@ SELECT t.*, to_jsonb(u) ->> 'desc_ubicacion_tecnica' AS desc_ubicacion,
 FROM candidatas t
 JOIN public.ordenes u ON u.orden = t.orden
 LEFT JOIN avisadas a ON a.orden = t.orden
-WHERE t.dice_metrologia OR t.dice_plan_01
+WHERE t.dice_metrologia OR t.dice_plan_01 OR t.en_excel
 ORDER BY t.fecha_planificada, t.orden
 """
 
@@ -187,7 +189,26 @@ def leer_registros(cursor):
     return instrumentos, revisiones, certificados
 
 
-def armar_orden(orden, fila, instrumentos, revisiones, certificados):
+def leer_fechas_excel(conexion):
+    """Fecha de Calibración de cada OT en el Excel: cuando debía realizarse."""
+
+    try:
+        filas = conexion.execute(
+            """
+            SELECT orden, COALESCE(MIN(fecha_calibracion)::text, '') AS fecha
+            FROM public.plan_calibracion
+            WHERE orden IS NOT NULL
+            GROUP BY orden
+            """
+        ).fetchall()
+    except psycopg.errors.UndefinedTable:
+        conexion.rollback()   # el Excel todavia no se ha cargado
+        return {}
+
+    return {f["orden"]: f["fecha"] for f in filas}
+
+
+def armar_orden(orden, fila, fechas_excel, instrumentos, revisiones, certificados):
 
     clave = clave_instrumento(orden)
     i = instrumentos.get(clave, {})
@@ -195,6 +216,7 @@ def armar_orden(orden, fila, instrumentos, revisiones, certificados):
     ubicacion = (fila["desc_ubicacion"] or "").strip()
     automatico = servicio_por_texto(ubicacion)
     ejecutada = orden["estadoOrden"] in ("ORDEN CERRADA", "ORDEN NOTIFICADA")
+    fecha_excel = fechas_excel.get(orden["orden"], "")
     texto_fecha = lambda campo: r[campo].isoformat() if r.get(campo) else ""
 
     return dict(
@@ -205,13 +227,16 @@ def armar_orden(orden, fila, instrumentos, revisiones, certificados):
         descripcionEquipo=orden["descripcionEquipo"],
         responsable=orden["responsable"],
         statusSAP=orden["statusSAP"],
-        fechaPlan=orden["fechaPlanilla"],
+        fechaPlan=fecha_excel or orden["fechaPlanilla"],   # la del Excel manda
+        fechaPlanSAP=orden["fechaPlanilla"],
+        fechaDelExcel=bool(fecha_excel),
+        enExcel=fila["en_excel"],
         fechaReal=fila["fin_trabajo"] or (orden["fechaFin"] if ejecutada else ""),
         fechaNotificada=fila["fecha_notificada"] or "",
         ejecutada=ejecutada or bool(fila["fin_trabajo"]),
         notificada=fila["notificada"],
         estadoOrden=orden["estadoOrden"],
-        exigida=fila["dice_plan_01"],   # PLAN 01xx
+        exigida=fila["dice_plan_01"] or fila["en_excel"],   # PLAN 01xx o del Excel
         instrumento=clave,
         ubicacion=ubicacion,
         servicio=i.get("servicio") or automatico,   # lo elegido a mano manda
@@ -238,11 +263,12 @@ def consultar():
 
     with conectar() as conexion, conexion.cursor() as cursor:
 
-        cursor.execute(SQL_METROLOGIA, (False,))
+        fechas_excel = leer_fechas_excel(conexion)
+        cursor.execute(SQL_METROLOGIA, (list(fechas_excel), False))
         # procesar devuelve None si la orden esta borrada o cancelada
-        ordenes = [
-            (o, f) for o, f in ((procesar(f, hoy, TOLERANCIA_DIAS), f) for f in cursor.fetchall()) if o
-        ]
+        procesadas = [(procesar(f, hoy, TOLERANCIA_DIAS), f) for f in cursor.fetchall()]
+        ordenes = [(o, f) for o, f in procesadas if o]
+        canceladas = [f["orden"] for o, f in procesadas if not o]
 
         # Sin las tablas del modulo, las ordenes de SAP se ven igual
         try:
@@ -255,7 +281,8 @@ def consultar():
 
     return jsonify(
         ok=True,
-        data=[armar_orden(o, f, *registros) for o, f in ordenes],
+        data=[armar_orden(o, f, fechas_excel, *registros) for o, f in ordenes],
+        canceladas=canceladas,
         toleranciaDias=TOLERANCIA_DIAS,
         sinTablas=sin_tablas,
     )
