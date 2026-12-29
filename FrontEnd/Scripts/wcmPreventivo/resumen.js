@@ -44,6 +44,13 @@ function contarMarcas(id) {
   return c;
 }
 
+// Numero que abre las ordenes que cuenta, con el motivo de cada una
+function enlaceOrdenes(cantidad, filtro) {
+  if (!cantidad) return '0';
+  const { mes, dia } = periodo;
+  return `<a class="cifra" href="ordenes.html?${esc(new URLSearchParams({ ...filtro, mes, dia }))}">${numero(cantidad)}</a>`;
+}
+
 function pintarCriterios() {
   // Lo que dice SAP se cuenta en la muestra; sin muestra, en todo el mes
   const enMuestra = revisiones.map(r => filaPorOrden.get(r.orden)).filter(Boolean);
@@ -57,11 +64,13 @@ function pintarCriterios() {
     const sap = { cumple: 0, no: 0, na: 0, revisar: 0 };
     for (const f of base) sap[f.criterios[c.id].sugerencia]++;
     const m = contarMarcas(c.id);
+    const deSap = valor => enlaceOrdenes(sap[valor], { criterio: c.id, sap: valor, ...(enMuestra.length && { muestra: 1 }) });
+    const deMarca = valor => enlaceOrdenes(m[valor], { criterio: c.id, marca: valor });
     const titulo = c.fase === fase ? '' : `<tr class="fase"><th colspan="9" scope="rowgroup">${fase = c.fase}</th></tr>`;
     return `${titulo}<tr>
       <td class="fuerte">${c.nombre}</td><td class="nota">${c.fuente}</td>
-      <td class="num ok">${numero(sap.cumple)}</td><td class="num bajo">${numero(sap.no)}</td><td class="num">${numero(sap.na)}</td><td class="num medio">${numero(sap.revisar)}</td>
-      <td class="num separado ok">${m.cumple}</td><td class="num bajo">${m.no}</td><td class="num">${m.na} / ${m.falta}</td>
+      <td class="num ok">${deSap('cumple')}</td><td class="num bajo">${deSap('no')}</td><td class="num">${deSap('na')}</td><td class="num medio">${deSap('revisar')}</td>
+      <td class="num separado ok">${deMarca('cumple')}</td><td class="num bajo">${deMarca('no')}</td><td class="num">${deMarca('na')} / ${deMarca('falta')}</td>
     </tr>`;
   }).join('');
 }

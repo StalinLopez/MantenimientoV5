@@ -75,6 +75,7 @@ function leerPeriodo() {
   const dia = $('filtroDia').value;
   const todos = mes === TODOS_LOS_MESES;
   return {
+    mes,
     dia,
     meses: todos ? [...$('filtroMes').options].map(o => o.value).filter(m => m !== TODOS_LOS_MESES) : [mes],
     nombre: dia ? fechaCorta(dia) : todos ? 'Todos los meses' : nombreMes(mes),
@@ -87,11 +88,12 @@ function prepararPeriodo(ordenes, alCambiar) {
   const meses = mesesDisponibles(ordenes);
   if (!meses.length) throw new Error('No hay órdenes preventivas cargadas hasta este mes.');
 
-  const pedido = new URLSearchParams(location.search).get('mes') || sessionStorage.getItem('wcm-mes');
+  const url = new URL(location.href);
+  const pedido = url.searchParams.get('mes') || sessionStorage.getItem('wcm-mes');
   // Por defecto el mes anterior: es el que ya se puede evaluar completo
   const mes = pedido === TODOS_LOS_MESES || meses.includes(pedido) ? pedido
     : meses.find(m => m < hoyLocal().slice(0, 7)) || meses[0];
-  const dia = sessionStorage.getItem('wcm-dia') || '';
+  const dia = url.searchParams.get('mes') ? url.searchParams.get('dia') || '' : sessionStorage.getItem('wcm-dia') || '';
 
   $('filtroMes').innerHTML = `<option value="${TODOS_LOS_MESES}">Todos los meses</option>`
     + meses.map(m => `<option value="${m}">${nombreMes(m)}</option>`).join('');
@@ -121,6 +123,11 @@ function prepararPeriodo(ordenes, alCambiar) {
   });
   $('btnQuitarDia').addEventListener('click', () => { $('filtroDia').value = ''; cambiar(); });
   guardar();
+
+  // Ya quedo recordado: si siguiera en la direccion, al recargar taparia lo que se elija despues
+  url.searchParams.delete('mes');
+  url.searchParams.delete('dia');
+  history.replaceState(history.state, '', url);
 }
 
 // Con un dia elegido, solo las revisiones de las ordenes de ese dia

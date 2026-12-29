@@ -188,22 +188,28 @@ const REVISAR_HORAS = 'Se recomienda revisar las horas de trabajo.';
 
 // plan = total de horas de las actividades de la orden en IW49N:
 //   { actividades, horas, sinConvertir, conTexto }, o null si no se pudo consultar
-// Devuelve el tiempo como texto y, si no se puede usar, el motivo
+// Devuelve el tiempo como texto y, si no se puede usar, que falta
 function tiempoPlanificado(plan) {
   if (!plan) return { tiempo: 'sin dato', falta: 'No se pudo consultar IW49N.' };
   if (!plan.actividades) return { tiempo: 'sin dato', falta: 'La orden no tiene actividades cargadas de IW49N.' };
   if (plan.sinConvertir) return {
     tiempo: 'sin dato',
-    falta: `La unidad de duración de ${plural(plan.sinConvertir, 'actividad', 'actividades')} no se puede pasar a horas.`
+    falta: `La unidad de duración de ${plural(plan.sinConvertir, 'actividad', 'actividades')} no se puede pasar a horas.`,
+    motivo: 'La unidad de duración de alguna actividad no se puede pasar a horas.'
   };
   return { tiempo: `${conComa(plan.horas)} h (${plural(plan.actividades, 'actividad', 'actividades')} en IW49N)` };
 }
+
+const SIN_TIEMPO_PLAN = 'La orden tiene actividades en IW49N, pero suman 0 horas.';
+
+// Las funciones evaluar... devuelven [sugerencia, texto, motivo]. El motivo es el
+// texto sin los datos de la orden: sirve para agrupar. Si falta, es el mismo texto.
 
 // Las instrucciones clave son los procedimientos: el texto de cada actividad
 function evaluarInstrucciones(plan) {
   if (!plan) return ['revisar', 'No se pudieron consultar los procedimientos de IW49N.'];
   if (!plan.actividades) return ['no', 'La orden no tiene ninguna actividad en IW49N.'];
-  if (!plan.conTexto) return ['no', `Las actividades de la orden (${plan.actividades}) no tienen texto en IW49N.`];
+  if (!plan.conTexto) return ['no', `Las actividades de la orden (${plan.actividades}) no tienen texto en IW49N.`, 'Las actividades de la orden no tienen texto en IW49N.'];
   return ['cumple', `La orden tiene ${plural(plan.conTexto, 'procedimiento', 'procedimientos')} en IW49N.`];
 }
 
@@ -211,35 +217,38 @@ function evaluarInstrucciones(plan) {
 function evaluarParo(estado, plan) {
   if (!estado) return ['revisar', 'La orden no tiene estado de la instalación en IW39. Compruebe en SAP si necesita paro.'];
   const dato = `Estado de la instalación en IW39: ${estado}`;
-  if (!(estado in NECESITA_PARO)) return ['revisar', `${dato}. Solo se conocen los estados 0 (necesita paro) y 1 (no necesita paro).`];
+  if (!(estado in NECESITA_PARO)) return ['revisar', `${dato}. Solo se conocen los estados 0 (necesita paro) y 1 (no necesita paro).`,
+    'El estado de la instalación en IW39 no es 0 ni 1.'];
   if (!NECESITA_PARO[estado]) return ['na', `${dato}, no necesita paro.`];
 
-  const { tiempo, falta } = tiempoPlanificado(plan);
+  const { tiempo, falta, motivo = falta } = tiempoPlanificado(plan);
   const texto = `${dato}, necesita paro. Tiempo de paro: ${tiempo}.`;
-  if (falta) return ['revisar', `${texto} ${falta}`];
-  return plan.horas ? ['cumple', texto] : ['no', `${texto} La orden no tiene tiempo de paro planificado. ${REVISAR_HORAS}`];
+  if (falta) return ['revisar', `${texto} ${falta}`, `Necesita paro. ${motivo}`];
+  return plan.horas ? ['cumple', texto]
+    : ['no', `${texto} La orden no tiene tiempo de paro planificado. ${REVISAR_HORAS}`, `Necesita paro. ${SIN_TIEMPO_PLAN}`];
 }
 
 // El texto siempre muestra las horas planificadas y las notificadas
 function evaluarHoras(plan, notificadas, tolerancia) {
-  const { tiempo, falta } = tiempoPlanificado(plan);
+  const { tiempo, falta, motivo } = tiempoPlanificado(plan);
   const texto = `Horas planificadas: ${tiempo}. Horas notificadas: ${conComa(notificadas)} h.`;
 
-  if (falta) return ['revisar', `${texto} ${falta}`];
-  if (!plan.horas) return ['no', `${texto} La orden no tiene tiempo planificado. ${REVISAR_HORAS}`];
-  if (!(notificadas > 0)) return ['revisar', `${texto} Aún no hay horas para comparar.`];
+  if (falta) return ['revisar', `${texto} ${falta}`, motivo || falta];
+  if (!plan.horas) return ['no', `${texto} La orden no tiene tiempo planificado. ${REVISAR_HORAS}`, SIN_TIEMPO_PLAN];
+  if (!(notificadas > 0)) return ['revisar', `${texto} Aún no hay horas para comparar.`, 'La orden no tiene horas notificadas en IW47.'];
 
   const diferencia = redondear(notificadas - plan.horas);
   const detalle = `${texto} Diferencia: ${diferencia > 0 ? '+' : ''}${conComa(diferencia)} h (${Math.round(Math.abs(diferencia) / plan.horas * 100)} %), tolerancia ± ${tolerancia} %.`;
   return Math.abs(diferencia) <= redondear(plan.horas * tolerancia / 100)
-    ? ['cumple', detalle] : ['no', `${detalle} ${REVISAR_HORAS}`];
+    ? ['cumple', detalle]
+    : ['no', `${detalle} ${REVISAR_HORAS}`, `Se notificaron ${diferencia > 0 ? 'más' : 'menos'} horas que las planificadas, fuera de la tolerancia.`];
 }
 
-// Devuelve { criterio: { sugerencia: 'cumple' | 'no' | 'na' | 'revisar', texto } }
+// Devuelve { criterio: { sugerencia: 'cumple' | 'no' | 'na' | 'revisar', texto, motivo } }
 // 'revisar' = las APIs no traen el dato completo; lo comprueba la persona
 function evaluarEvidencia({ orden, posicion, notif, materiales, frecuencia, hoy, cubreMB51, horasPlan }, parametros) {
   const r = {};
-  const poner = (id, sugerencia, texto) => { r[id] = { sugerencia, texto }; };
+  const poner = (id, sugerencia, texto, motivo = texto) => { r[id] = { sugerencia, texto, motivo }; };
 
   const ejecutada = orden.estadoOrden === 'ORDEN CERRADA' || orden.estadoOrden === 'ORDEN NOTIFICADA';
   const plan = orden.fechaPlanilla;
@@ -277,13 +286,14 @@ function evaluarEvidencia({ orden, posicion, notif, materiales, frecuencia, hoy,
   if (dias != null) {
     const cuando = dias === 0 ? 'el mismo día' : `${plural(Math.abs(dias), 'día', 'días')} ${dias > 0 ? 'después' : 'antes'}`;
     poner('fecha', Math.abs(dias) <= parametros.toleranciaDias ? 'cumple' : 'no',
-      `Plan ${fechaCorta(plan)}, ejecutada ${fechaCorta(fin)} (${cuando}). Tolerancia ± ${parametros.toleranciaDias}.`);
+      `Plan ${fechaCorta(plan)}, ejecutada ${fechaCorta(fin)} (${cuando}). Tolerancia ± ${parametros.toleranciaDias}.`,
+      `Ejecutada ${dias > 0 ? 'después' : 'antes'} de la fecha planificada, fuera de la tolerancia.`);
   } else if (ejecutada) {
     poner('fecha', 'revisar', 'La orden figura terminada, pero falta alguna de las fechas.');
   } else if (plan && diasEntre(plan, hoy) > parametros.toleranciaDias) {
-    poner('fecha', 'no', `Planificada para el ${fechaCorta(plan)} y sin ejecutar.`);
+    poner('fecha', 'no', `Planificada para el ${fechaCorta(plan)} y sin ejecutar.`, 'Ya pasó la fecha planificada y la orden sigue sin ejecutar.');
   } else {
-    poner('fecha', 'revisar', `Planificada para el ${fechaCorta(plan)}. Aún está dentro del plazo.`);
+    poner('fecha', 'revisar', `Planificada para el ${fechaCorta(plan)}. Aún está dentro del plazo.`, 'Sin ejecutar, aún dentro del plazo.');
   }
 
   if (!notif.validas.length) {
@@ -297,23 +307,25 @@ function evaluarEvidencia({ orden, posicion, notif, materiales, frecuencia, hoy,
   } else {
     const citas = `“${notif.textos.join('” · “')}”`;
     if (!notif.textos.length) poner('notifClara', 'no', 'La notificación no tiene texto.');
-    else if (notif.textos.some(diceNoRealizado)) poner('notifClara', 'revisar', `${citas}. El texto indica que el trabajo no se hizo.`);
+    else if (notif.textos.some(diceNoRealizado)) poner('notifClara', 'revisar', `${citas}. El texto indica que el trabajo no se hizo.`,
+      'El texto de la notificación indica que el trabajo no se hizo.');
     else if (notif.textos.some(textoEsClaro)) poner('notifClara', 'cumple', citas);
-    else poner('notifClara', 'no', `${citas}. No dice qué trabajo se hizo.`);
+    else poner('notifClara', 'no', `${citas}. No dice qué trabajo se hizo.`, 'El texto de la notificación no dice qué trabajo se hizo.');
 
     if (notif.demora == null) poner('notifTiempo', 'revisar', 'Falta la fecha de fin o de creación de la notificación.');
     else poner('notifTiempo', notif.demora <= parametros.limiteNotificarDias ? 'cumple' : 'no',
       (notif.demora <= 0 ? 'Notificada el mismo día.' : `Notificada ${plural(notif.demora, 'día', 'días')} después de terminar.`) +
-      ` Límite ${plural(parametros.limiteNotificarDias, 'día', 'días')}.`);
+      ` Límite ${plural(parametros.limiteNotificarDias, 'día', 'días')}.`, 'Notificada después del límite de días.');
   }
 
   if (salidas !== 'conSalidas') {
     const texto = TEXTO_SALIDAS[salidas];
-    poner('reserva', 'revisar', `${texto} Si el trabajo no necesitó reserva, marque No aplica.`);
+    poner('reserva', 'revisar', `${texto} Si el trabajo no necesitó reserva, marque No aplica.`, texto);
     poner('evidenciaUso', salidas === 'sinSalidas' ? 'cumple' : 'revisar', texto);
   } else {
     poner('reserva', 'revisar',
-      `${plural(materiales.usados, 'material retirado', 'materiales retirados')} con esta orden. Confirme la reserva en MB25.`);
+      `${plural(materiales.usados, 'material retirado', 'materiales retirados')} con esta orden. Confirme la reserva en MB25.`,
+      'La orden retiró materiales. Falta confirmar la reserva en MB25.');
     if (materiales.repuestos) poner('evidenciaUso', 'cumple',
       `${plural(materiales.repuestos, 'repuesto', 'repuestos')} de ${plural(materiales.usados, 'material usado', 'materiales usados')} en MB51.`);
     else poner('evidenciaUso', 'no', 'Solo se usaron insumos básicos (trapos, lubricantes o limpieza).');
