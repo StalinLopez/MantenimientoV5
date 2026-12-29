@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
 <link rel="stylesheet" href="../styles/wcmPreventivo/styles.css">
 <link rel="stylesheet" href="../styles/comun/menu.css">
+<link rel="stylesheet" href="../styles/comun/resumenEstado.css">
 </head>
 <body>
 <aside class="menu-portal" id="menuPortal" data-activo="wcm-resumen">
@@ -40,11 +41,7 @@
     <p class="mensaje cargando" id="mensaje" role="status">Consultando los datos de SAP…</p>
 
     <!-- ORDENES DEL PERIODO -->
-    <article class="tarjeta kpi bloque">
-      <p class="nombre">Órdenes preventivas</p>
-      <p class="valor" id="kPreventivas">—</p>
-      <p class="nota" id="kAutonomas"></p>
-    </article>
+    <section id="resumenEstado" aria-label="Totales de órdenes preventivas"></section>
 
     <!-- CARACTERISTICAS DEL CHECKLIST -->
     <section class="tarjeta bloque">
@@ -85,6 +82,7 @@
 <script src="../../Scripts/wcmPreventivo/calculos.js"></script>
 <script src="../../Scripts/wcmPreventivo/datos.js"></script>
 <script src="../../Scripts/wcmPreventivo/almacen.js"></script>
+<script src="../../Scripts/comun/resumenEstado.js"></script>
 <script src="../../Scripts/wcmPreventivo/comun.js"></script>
 <script src="../../Scripts/wcmPreventivo/resumen.js"></script>
 </body>

@@ -10,6 +10,7 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.9"></script>
     <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
     <link rel="stylesheet" href="../styles/comun/menu.css">
+<link rel="stylesheet" href="../styles/comun/resumenEstado.css">
 </head>
 <body>
 
@@ -39,6 +40,7 @@
             <select id="filtroEstado">
                 <option value="">Todos</option>
                 <option value="ORDEN CERRADA">Orden cerrada</option>
+                <option value="ORDEN NOTIFICADA">Orden notificada</option>
                 <option value="ORDEN ABIERTA">Orden abierta</option>
                 <option value="REVISAR">Revisar</option>
             </select>
@@ -50,6 +52,7 @@
                 <option value="">Todos</option>
                 <option value="DENTRO DE TIEMPO">Dentro de tiempo</option>
                 <option value="FUERA DE TIEMPO">Fuera de tiempo</option>
+                <option value="VENCIDA">Vencida</option>
                 <option value="POR NOTIFICAR">Por notificar</option>
                 <option value="REVISAR">Revisar</option>
             </select>
@@ -104,34 +107,7 @@
         <section class="page-body">
 
             <!-- KPI -->
-            <section class="kpi-grid">
-
-                <article class="kpi-card kpi-blue">
-                    <div class="kpi-label">Órdenes Totales</div>
-                    <div id="kpiTotal" class="kpi-value">0</div>
-                </article>
-
-                <article class="kpi-card kpi-green">
-                    <div class="kpi-label">Órdenes Cerradas</div>
-                    <div id="kpiCerradas" class="kpi-value">0</div>
-                </article>
-
-                <article class="kpi-card kpi-red">
-                    <div class="kpi-label">Órdenes Abiertas</div>
-                    <div id="kpiAbiertas" class="kpi-value">0</div>
-                </article>
-
-                <article class="kpi-card kpi-purple">
-                    <div class="kpi-label">% Cierre</div>
-                    <div id="kpiCierre" class="kpi-value">0.0%</div>
-                </article>
-
-                <article class="kpi-card kpi-orange">
-                    <div class="kpi-label">Promedio Días Notificación</div>
-                    <div id="kpiPromedio" class="kpi-value">0.0</div>
-                </article>
-
-            </section>
+            <section id="resumenEstado" aria-label="Totales de órdenes"></section>
 
 
             <!-- PRIMERA FILA -->
@@ -339,7 +315,8 @@
         </div>
     </dialog>
 
-    <script src="../../Scripts/comun/filtroFecha.js"></script>
+    <script src="../../Scripts/comun/resumenEstado.js"></script>
+<script src="../../Scripts/comun/filtroFecha.js"></script>
     <script src="../../Scripts/ordenes/app.js"></script>
 </body>
 </html>

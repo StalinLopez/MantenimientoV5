@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="../styles/pendientes/styles.css">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../styles/comun/menu.css">
+<link rel="stylesheet" href="../styles/comun/resumenEstado.css">
 </head>
 <body>
 <aside class="menu-portal" id="menuPortal" data-activo="pendientes"></aside>
@@ -37,12 +38,7 @@
 </div>
   </div>
 
-  <section class="kpis">
-    <div class="kpi" style="--c:#1d4ed8"><small>Total de registros</small><b id="k-total">0</b></div>
-    <div class="kpi" style="--c:#f59e0b"><small>Pendientes</small><b id="k-pend">0</b></div>
-    <div class="kpi" style="--c:#06b6d4"><small>En proceso</small><b id="k-proc">0</b></div>
-    <div class="kpi" style="--c:#10b981"><small>Completados</small><b id="k-comp">0</b></div>
-  </section>
+  <section id="resumenEstado" aria-label="Totales de pendientes"></section>
 
   <section class="panel filters">
     <div class="ftitle"><span>Filtros de consulta</span><a id="limpiar">Limpiar filtros</a></div>
@@ -116,6 +112,7 @@
     </div>
   </form>
 </dialog>
+<script src="../../Scripts/comun/resumenEstado.js"></script>
 <script src="../../Scripts/comun/filtroFecha.js"></script>
 <script src="../../Scripts/Pendientes/main.js"></script>
 

@@ -12,9 +12,7 @@ h1{font-size:34px;margin:4px 0 6px;font-weight:800;color:var(--navy)}
 .sub{color:var(--muted);margin:0}
 .btn{background:var(--blue);color:#fff;border:0;border-radius:8px;padding:11px 18px;font:600 13px inherit;font-family:inherit;cursor:pointer}
 .btn:hover{background:#1e40af}
-.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:24px 0}
-.kpi{background:var(--card);border-radius:10px;padding:16px;border-left:4px solid var(--c);box-shadow:0 1px 4px #0f23500d}
-.kpi small{color:var(--muted);font-weight:500}.kpi b{display:block;font-size:28px;font-weight:800;color:var(--navy)}
+#resumenEstado{margin-top:24px}
 .panel{background:var(--card);border-radius:10px;box-shadow:0 1px 4px #0f23500d;margin-bottom:20px}
 .filters{padding:16px}
 .ftitle{display:flex;justify-content:space-between;font-weight:700;margin-bottom:14px}
@@ -49,8 +47,8 @@ dialog{border:0;border-radius:12px;padding:24px;max-width:420px;width:90%;box-sh
 dialog h3{margin:0 0 12px;color:var(--navy)}
 dialog dl{display:grid;grid-template-columns:120px 1fr;gap:8px;margin:0 0 16px}
 dialog dt{color:var(--muted)}dialog dd{margin:0;font-weight:600}
-@media(max-width:900px){.kpis{grid-template-columns:1fr 1fr}.fgrid{grid-template-columns:1fr 1fr}}
-@media(max-width:520px){.kpis,.fgrid{grid-template-columns:1fr}h1{font-size:26px}}
+@media(max-width:900px){.fgrid{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){.fgrid{grid-template-columns:1fr}h1{font-size:26px}}
 .acciones{display:flex;gap:10px;flex-wrap:wrap}
 .btn{display:inline-flex;align-items:center;gap:8px}
 .btn-sec{background:#fff;color:var(--navy);border:1px solid var(--line)}

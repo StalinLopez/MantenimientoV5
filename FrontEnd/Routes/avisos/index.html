@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="../styles/avisos/styles.css">
 <link rel="stylesheet" href="../styles/avisos/redesign.css">
 <link rel="stylesheet" href="../styles/comun/menu.css">
+<link rel="stylesheet" href="../styles/comun/resumenEstado.css">
 </head>
 <body>
 <aside class="menu-portal" id="menuPortal" data-activo="avisos"></aside>
@@ -258,53 +259,7 @@
 
 </section>
 
-<section class="kpi-grid">
-<!-- TOTAL -->
-<article class="kpi-card kpi-blue">
-<div class="kpi-label">
-                        Avisos Totales
-                    </div>
-<div class="kpi-value" id="kpiTotal">
-                        0
-                    </div>
-</article>
-<!-- CERRADOS -->
-<article class="kpi-card kpi-green">
-<div class="kpi-label">
-                        Avisos Cerrados
-                    </div>
-<div class="kpi-value" id="kpiClosed">
-                        0
-                    </div>
-</article>
-<!-- ABIERTOS -->
-<article class="kpi-card kpi-red">
-<div class="kpi-label">
-                        Avisos Abiertos
-                    </div>
-<div class="kpi-value" id="kpiOpen">
-                        0
-                    </div>
-</article>
-<!-- % CIERRE -->
-<article class="kpi-card kpi-purple">
-<div class="kpi-label">
-                        % Cierre
-                    </div>
-<div class="kpi-value" id="kpiPct">
-                        0.0%
-                    </div>
-</article>
-<!-- PROMEDIO -->
-<article class="kpi-card kpi-orange">
-<div class="kpi-label">
-                        Promedio Días Notificación
-                    </div>
-<div class="kpi-value" id="kpiAvg">
-                        0.0
-                    </div>
-</article>
-</section>
+<section id="resumenEstado" aria-label="Totales de avisos"></section>
 
 <section class="charts-grid charts-grid-four"><!-- ESTADO FINAL -->
 <article class="panel">
@@ -525,6 +480,7 @@
 </div>
 </div>
 </div>
+<script src="../../Scripts/comun/resumenEstado.js"></script>
 <script src="../../Scripts/comun/filtroFecha.js"></script>
 <script src="../../Scripts/comun/areas.js"></script>
 

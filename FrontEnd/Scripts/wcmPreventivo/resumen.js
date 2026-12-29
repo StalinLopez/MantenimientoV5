@@ -32,10 +32,9 @@ async function cargarResumen() {
 }
 
 function pintarIndicadores() {
-  const preventivas = filas.filter(f => !f.autonoma).length;
+  const preventivas = filas.filter(f => !f.autonoma);
 
-  $('kPreventivas').textContent = numero(preventivas);
-  $('kAutonomas').textContent = `Además hay ${numero(filas.length - preventivas)} de mantenimiento autónomo`;
+  pintarEstados(preventivas, `Preventivas. Además hay ${numero(filas.length - preventivas.length)} de mantenimiento autónomo`);
 }
 
 function contarMarcas(id) {

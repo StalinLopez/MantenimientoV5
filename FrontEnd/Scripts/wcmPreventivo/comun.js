@@ -156,6 +156,15 @@ async function cargarConRevisiones(periodo) {
 // Tipo de mantenimiento: por actividad PM
 const esDelTipo = (fila, tipo) => !tipo || (tipo === 'autonomo') === fila.autonoma;
 
+// Totales por estado, con el limite de dias de Fuentes y parametros
+function pintarEstados(filas, nota) {
+  const hoy = hoyLocal();
+  const { toleranciaDias } = Almacen.parametros();
+  pintarResumenEstado($('resumenEstado'), etiquetasOrdenes(filas.map(f => f.orden), {
+    nota, vencida: o => !!o.fechaPlanilla && diasEntre(o.fechaPlanilla, hoy) > toleranciaDias
+  }));
+}
+
 
 // ---------- Inicio de cada pagina ----------
 

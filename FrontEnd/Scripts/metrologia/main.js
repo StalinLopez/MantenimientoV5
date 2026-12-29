@@ -30,8 +30,10 @@ function pintar() {
   const lista = delPeriodo();
   const r = evaluarMetrologia(lista);
 
-  $('kTotal').textContent = numero(r.total);
-  $('kPendientes').textContent = r.pendientes ? `${numero(r.pendientes)} aún en plazo` : 'Ninguna pendiente en plazo';
+  pintarResumenEstado($('resumenEstado'), etiquetasOrdenes(lista, {
+    vencida: o => estadoDe(o).id === 'vencida',
+    nota: r.pendientes ? `${numero(r.pendientes)} aún en plazo` : 'Ninguna pendiente en plazo'
+  }));
   $('kCumplimiento').textContent = r.cumplimiento == null ? '—' : `${numero(Math.floor(r.cumplimiento * 1000) / 10, 1)} %`;
   $('kEnFecha').textContent = r.exigibles
     ? `${r.enFecha} de ${r.exigibles}, con ${plural(toleranciaDias, 'día', 'días')} para ejecutar y notificar`

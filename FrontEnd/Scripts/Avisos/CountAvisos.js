@@ -1,16 +1,16 @@
-// Calcula indicadores de los registros filtrados; no consulta la API.
-function calcularIndicadores(datos) {
-    const totalAvisos = datos.length;
-    const avisosCerrados = datos.filter(a => a.estadoFinal === "Aviso cerrado").length;
-    const avisosAbiertos = datos.filter(a => a.estadoFinal === "Aviso abierto").length;
-    const porcentajeCierre = totalAvisos ? avisosCerrados / totalAvisos * 100 : 0;
+// Etiquetas con los totales de los avisos filtrados; no consulta la API.
+function pintarTotales(datos) {
+    const contar = condicion => datos.filter(condicion).length;
     const dias = datos.map(a => validNumber(a.dias)).filter(v => v !== null && v >= 0);
-    const promedio = dias.length ? dias.reduce((s,v) => s+v,0)/dias.length : null;
-    kpiTotal.textContent = totalAvisos.toLocaleString("es-EC");
-    kpiOpen.textContent = avisosAbiertos.toLocaleString("es-EC");
-    kpiClosed.textContent = avisosCerrados.toLocaleString("es-EC");
-    kpiPct.textContent = porcentajeCierre.toFixed(1) + "%";
-    kpiAvg.textContent = promedio === null ? "—" : promedio.toFixed(1);
-    console.table({totalAvisos, avisosAbiertos, avisosCerrados, porcentajeCierre, promedio});
-    return {totalAvisos, avisosAbiertos, avisosCerrados, porcentajeCierre, promedio};
+    const promedio = dias.length ? dias.reduce((s, v) => s + v, 0) / dias.length : null;
+    const revisar = contar(a => a.estadoFinal === "Revisar");
+
+    pintarResumenEstado(document.getElementById("resumenEstado"), [
+        { texto: "Total avisos", valor: datos.length },
+        { texto: "Cerrados", valor: contar(a => a.estadoFinal === "Aviso cerrado"), tono: "verde", porcentaje: true },
+        { texto: "Abiertos", valor: contar(a => a.estadoFinal === "Aviso abierto"), tono: "rojo", porcentaje: true },
+        { texto: "Abiertos vencidos", valor: contar(a => a.estadoFinal === "Aviso abierto" && a.estadoTiempo === "VENCIDO"), tono: "naranja", porcentaje: true },
+        ...(revisar ? [{ texto: "Por revisar", valor: revisar, porcentaje: true }] : []),
+        { texto: "Promedio días notificación", valor: promedio, decimales: 1 }
+    ]);
 }

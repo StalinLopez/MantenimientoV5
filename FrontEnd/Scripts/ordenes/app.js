@@ -450,54 +450,17 @@
         // CALCULAR INDICADORES
         // -------------------------------------------------
 
-        const total = filtered.length;
+        pintarResumenEstado($('resumenEstado'), [
 
+            ...etiquetasOrdenes(filtered),
 
-        const closed = filtered.filter(
+            {
+                texto: 'Promedio días notificación',
+                valor: avg(filtered),
+                decimales: 2
+            }
 
-            x => x.estadoOrden === 'ORDEN CERRADA'
-
-        ).length;
-
-
-        const open = filtered.filter(
-
-            x => x.estadoOrden === 'ORDEN ABIERTA'
-
-        ).length;
-
-
-        // ÓRDENES TOTALES
-
-        $('kpiTotal').textContent =
-            nf.format(total);
-
-
-        // ÓRDENES CERRADAS
-
-        $('kpiCerradas').textContent =
-            nf.format(closed);
-
-
-        // ÓRDENES ABIERTAS
-
-        $('kpiAbiertas').textContent =
-            nf.format(open);
-
-
-        // PORCENTAJE DE CIERRE
-
-        $('kpiCierre').textContent = total
-
-            ? (closed / total * 100).toFixed(1) + '%'
-
-            : '—';
-
-
-        // PROMEDIO DE DÍAS DE NOTIFICACIÓN
-
-        $('kpiPromedio').textContent =
-            avg(filtered)?.toFixed(2) ?? '—';
+        ]);
 
 
         // -------------------------------------------------
