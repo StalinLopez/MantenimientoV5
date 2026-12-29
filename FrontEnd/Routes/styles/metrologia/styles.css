@@ -16,6 +16,11 @@
 .enlace-boton { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
 .datos-instrumento { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 14px 0 18px; overflow-wrap: anywhere; }
 
+/* ---------- Plan semanal (Excel) ---------- */
+.plan-resumen { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+.plan-semanas { max-height: 360px; overflow-y: auto; }
+#seccionPlan { margin-bottom: 24px; }
+
 /* ---------- Otras órdenes de metrología ---------- */
 .otras { margin-top: 24px; }
 .otras summary { cursor: pointer; }

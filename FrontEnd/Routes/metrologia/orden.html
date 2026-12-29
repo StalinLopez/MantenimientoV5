@@ -36,6 +36,17 @@
         <dl class="orden-datos" id="datosOrden"></dl>
       </header>
 
+      <!-- PLAN SEMANAL DEL EXCEL -->
+      <section class="tarjeta bloque" id="seccionPlan" hidden>
+        <div class="tarjeta-titulo"><h2>Instrumentos de esta orden</h2><a href="plan.html">Plan semanal (Excel)</a></div>
+        <div class="tabla-scroll">
+          <table>
+            <thead><tr><th>Código</th><th>Tipo</th><th>Máquina</th><th>Calibración</th><th>Próxima</th><th>Estado en el Excel</th></tr></thead>
+            <tbody id="tablaPlan"></tbody>
+          </table>
+        </div>
+      </section>
+
       <div class="detalle">
         <div class="columna">
           <!-- MOTIVO DEL RESULTADO -->
@@ -97,6 +108,7 @@
 <script src="../../Scripts/wcmPreventivo/comun.js"></script>
 <script src="../../Scripts/wcmPreventivo/detalle.js"></script>
 <script src="../../Scripts/metrologia/calculos.js"></script>
+<script src="../../Scripts/metrologia/planSemanal.js"></script>
 <script src="../../Scripts/metrologia/orden.js"></script>
 </body>
 </html>
