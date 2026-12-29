@@ -11,6 +11,15 @@ let pagina = 1;
 let cargaActual = 0;
 let periodo;
 
+// Al llegar desde un numero del resumen: { criterio, tipo, valor, motivo }
+//   tipo 'sap' = lo que sugiere SAP; 'marca' = lo que marco la persona
+let detalle = null;
+
+const NOMBRES_DETALLE = {
+  sap: { cumple: 'Cumple según SAP', no: 'No cumple según SAP', na: 'No aplica según SAP', revisar: 'Comprobar' },
+  marca: { cumple: 'Marcadas Cumple', no: 'Marcadas No cumple', na: 'Marcadas No aplica', falta: 'Sin marcar' }
+};
+
 const FILTROS_TIEMPO = {
   sin: h => !h,
   corta: h => h > 0 && h < 2,
@@ -66,7 +75,7 @@ function filtrar() {
   const buscar = normalizar(v('buscarOrden'));
   const revision = document.querySelector('input[name="revision"]:checked').value;
 
-  vista = filas.filter(f => {
+  const coinciden = filas.filter(f => {
     const o = f.orden;
     const estado = resultadoRevision(revisiones.get(o.orden)).estado;
     return esDelTipo(f, v('filtroTipo'))
@@ -79,10 +88,63 @@ function filtrar() {
         || (revision === 'muestra' && estado !== 'fuera')
         || (revision === 'pendiente' && estado === 'pendiente')
         || (revision === 'revisada' && (estado === 'cumple' || estado === 'no')))
-      && (!buscar || normalizar([o.orden, o.descripcion, o.descripcionEquipo, o.equipo, f.linea, f.posicion?.ubicacion_tecnica].join(' ')).includes(buscar));
+      && (!buscar || normalizar([o.orden, o.descripcion, o.descripcionEquipo, o.equipo, f.linea, f.posicion?.ubicacion_tecnica].join(' ')).includes(buscar))
+      && (!detalle || valorDetalle(f) === detalle.valor);
   });
+  pintarDetalle(coinciden);
+  vista = detalle?.motivo ? coinciden.filter(f => motivoDe(f) === detalle.motivo) : coinciden;
   pagina = 1;
   pintar();
+}
+
+
+// ---------- Ordenes de un numero del resumen ----------
+
+function leerDetalle() {
+  const url = new URLSearchParams(location.search);
+  const criterio = CRITERIOS.find(c => c.id === url.get('criterio'));
+  const tipo = url.has('marca') ? 'marca' : 'sap';
+  const valor = url.get(tipo);
+  if (!criterio || !Object.hasOwn(NOMBRES_DETALLE[tipo], valor)) return;
+
+  detalle = { criterio, tipo, valor, motivo: '', deMuestra: tipo === 'marca' || url.has('muestra') };
+  filtrosIniciales();
+}
+
+// El resumen cuenta la muestra completa, o solo las preventivas si no hay muestra
+function filtrosIniciales() {
+  $('filtroTipo').value = detalle?.deMuestra ? '' : 'preventivo';
+  document.querySelector(`input[name="revision"][value="${detalle?.deMuestra ? 'muestra' : ''}"]`).checked = true;
+}
+
+const motivoDe = f => f.criterios[detalle.criterio.id].motivo;
+
+const valorDetalle = f => detalle.tipo === 'sap' ? f.criterios[detalle.criterio.id].sugerencia
+  : revisiones.get(f.orden.orden)?.marcas[detalle.criterio.id] || 'falta';
+
+// Los motivos y cuantas ordenes tiene cada uno; al pulsar uno se ven solo esas
+function pintarDetalle(lista) {
+  $('detalleCriterio').hidden = !detalle;
+  $('columnaSugerencia').textContent = detalle ? 'Motivo' : 'SAP sugiere';
+  if (!detalle) return;
+
+  $('tituloDetalle').textContent = `${detalle.criterio.nombre}: ${NOMBRES_DETALLE[detalle.tipo][detalle.valor]}`;
+  $('totalDetalle').textContent = `${numero(lista.length)} ${lista.length === 1 ? 'orden' : 'órdenes'} · ${detalle.criterio.fuente}`;
+
+  const conMotivos = detalle.tipo === 'sap' && (detalle.valor === 'no' || detalle.valor === 'revisar');
+  const motivos = conMotivos ? [...agrupar(lista, motivoDe)].sort((a, b) => b[1].length - a[1].length) : [];
+  // Otro mes u otro filtro puede dejar sin ordenes el motivo elegido
+  if (!motivos.some(([motivo]) => motivo === detalle.motivo)) detalle.motivo = '';
+
+  $('listaMotivos').innerHTML = motivos.map(([motivo, suyas]) => `<li>
+    <button type="button" data-motivo="${esc(motivo)}" aria-pressed="${motivo === detalle.motivo}">
+      <span>${esc(motivo)}</span><strong>${numero(suyas.length)}</strong></button></li>`).join('');
+}
+
+// Lo que dice SAP de la caracteristica y, si la hay, la observacion de quien reviso
+function motivoHtml(f, revision) {
+  const observacion = revision?.observaciones[detalle.criterio.id];
+  return `<td class="motivo">${esc(f.criterios[detalle.criterio.id].texto)}${observacion ? `<small>Observación: ${esc(observacion)}</small>` : ''}</td>`;
 }
 
 
@@ -109,6 +171,7 @@ function pintar() {
   $('btnAnterior').disabled = pagina === 1;
   $('btnSiguiente').disabled = pagina === paginas;
   $('btnAzar').disabled = !vista.some(f => !revisiones.has(f.orden.orden));
+  recordarLista();
 }
 
 function filaHtml(f) {
@@ -122,15 +185,49 @@ function filaHtml(f) {
   return `<tr>
     <td><input type="checkbox" data-orden="${o.orden}" ${revision ? 'checked' : ''} aria-label="Incluir la orden ${o.orden} en la muestra"></td>
     <td><a href="orden.html?orden=${o.orden}">${o.orden}</a><small>${esc(o.responsable)}</small></td>
-    <td>${esc(o.descripcionEquipo || o.equipo)}<small>${esc(f.linea)}</small><small>${esc(o.descripcion)}</small></td>
+    <td class="equipo">${esc(o.descripcionEquipo || o.equipo)}<small>${esc(f.linea)}</small><small>${esc(o.descripcion)}</small></td>
     <td><span class="pildora estado">${esc(o.estadoOrden.replace('ORDEN ', ''))}</span></td>
     <td>${fechaCorta(o.fechaPlanilla)}<small>Ejec. ${fechaCorta(f.fin)}</small></td>
     <td class="num">${f.notif.horas ? numero(f.notif.horas, 1) : '—'}</td>
     <td class="num">${numero(o.costoReal, 2)}</td>
     <td class="num">${numero(f.materiales.costo, 2)}<small class="${dif > 0 ? 'bajo' : ''}">${dif > 0 ? '+' : ''}${numero(dif, 2)}</small>${f.salidas === 'sinSalidas' ? '<small>Sin salidas de almacén</small>' : ''}</td>
-    <td><span class="ok">${cuantas('cumple')} cumplen</span><small class="bajo">${cuantas('no')} no cumplen</small>${cuantas('na') ? `<small>${cuantas('na')} no aplican</small>` : ''}<small>${cuantas('revisar')} por comprobar</small></td>
+    ${detalle ? motivoHtml(f, revision) : `<td><span class="ok">${cuantas('cumple')} cumplen</span><small class="bajo">${cuantas('no')} no cumplen</small>${cuantas('na') ? `<small>${cuantas('na')} no aplican</small>` : ''}<small>${cuantas('revisar')} por comprobar</small></td>`}
     <td>${pildora(RESULTADOS[r.estado])}${r.estado === 'pendiente' ? `<small>${r.marcadas} de ${CRITERIOS.length} marcadas</small>` : ''}</td>
   </tr>`;
+}
+
+
+// ---------- Volver a la lista como estaba ----------
+
+const CAMPOS_FILTRO = ['filtroTipo', 'filtroLinea', 'filtroEstado', 'filtroPuesto', 'filtroTiempo', 'filtroCosto', 'buscarOrden'];
+
+// En el historial sirve al boton Atras; en la sesion, al enlace "Volver a órdenes"
+function recordarLista() {
+  const lista = {
+    direccion: location.pathname + location.search,
+    campos: Object.fromEntries(CAMPOS_FILTRO.map(id => [id, $(id).value])),
+    revision: document.querySelector('input[name="revision"]:checked').value,
+    motivo: detalle?.motivo || '',
+    pagina
+  };
+  history.replaceState(lista, '');
+  sessionStorage.setItem('wcm-lista', JSON.stringify(lista));
+}
+
+function listaRecordada() {
+  if (!new URLSearchParams(location.search).has('volver')) return history.state;
+  const lista = JSON.parse(sessionStorage.getItem('wcm-lista'));
+  history.replaceState(lista, '', lista?.direccion || location.pathname);
+  return lista;
+}
+
+function restaurarLista(lista) {
+  for (const id of CAMPOS_FILTRO) $(id).value = lista.campos[id];
+  document.querySelector(`input[name="revision"][value="${lista.revision}"]`).checked = true;
+  if (detalle) detalle.motivo = lista.motivo;
+  filtrar();
+  pagina = lista.pagina;
+  pintar();
 }
 
 
@@ -217,14 +314,29 @@ function exportar() {
 
 // ---------- Eventos ----------
 
-for (const id of ['filtroTipo', 'filtroLinea', 'filtroEstado', 'filtroPuesto', 'filtroTiempo', 'filtroCosto']) $(id).addEventListener('change', filtrar);
+for (const id of CAMPOS_FILTRO) if (id !== 'buscarOrden') $(id).addEventListener('change', filtrar);
 for (const r of document.querySelectorAll('input[name="revision"]')) r.addEventListener('change', filtrar);
 $('buscarOrden').addEventListener('input', filtrar);
 
+$('listaMotivos').addEventListener('click', e => {
+  const motivo = e.target.closest('[data-motivo]')?.dataset.motivo;
+  if (!motivo) return;
+  detalle.motivo = motivo === detalle.motivo ? '' : motivo;   // pulsar otra vez lo quita
+  filtrar();
+});
+
+// Deja la pagina con todas las ordenes, sin tocar los demas filtros
+$('btnVerTodas').addEventListener('click', () => {
+  detalle = null;
+  history.replaceState(null, '', location.pathname);
+  filtrosIniciales();
+  filtrar();
+});
+
 $('btnLimpiar').addEventListener('click', () => {
+  if (detalle) detalle.motivo = '';
   for (const id of ['filtroLinea', 'filtroEstado', 'filtroPuesto', 'filtroTiempo', 'filtroCosto', 'buscarOrden']) $(id).value = '';
-  $('filtroTipo').value = 'preventivo';
-  document.querySelector('input[name="revision"][value=""]').checked = true;
+  filtrosIniciales();
   filtrar();
 });
 
@@ -235,9 +347,12 @@ $('btnAzar').addEventListener('click', async () => { await conBoton($('btnAzar')
 $('tablaOrdenes').addEventListener('change', e => { if (e.target.dataset.orden) cambiarMuestra(e.target); });
 
 iniciarPagina(async () => {
+  const recordada = listaRecordada();
   prepararPeriodo(await traerOrdenes(), () => cargarOrdenes().catch(e => mostrarMensaje(e.message, 'error')));
+  leerDetalle();
   await cargarOrdenes();
 
   const linea = new URLSearchParams(location.search).get('linea');
-  if (linea) { $('filtroLinea').value = linea; filtrar(); }
+  if (recordada) restaurarLista(recordada);
+  else if (linea) { $('filtroLinea').value = linea; filtrar(); }
 });

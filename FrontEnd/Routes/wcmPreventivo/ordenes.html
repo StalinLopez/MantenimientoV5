@@ -34,6 +34,13 @@
 
     <p class="mensaje cargando" id="mensaje" role="status">Consultando los datos de SAP…</p>
 
+    <!-- ORDENES DE UN NUMERO DEL RESUMEN -->
+    <section class="tarjeta bloque" id="detalleCriterio" hidden>
+      <div class="tarjeta-titulo"><h2 id="tituloDetalle"></h2><span class="nota" id="totalDetalle"></span></div>
+      <ul class="motivos" id="listaMotivos"></ul>
+      <p class="detalle-pie"><a href="index.html">Volver al resumen</a><button class="btn-texto" id="btnVerTodas" type="button">Ver todas las órdenes</button></p>
+    </section>
+
     <!-- FILTROS -->
     <section class="tarjeta filtros" aria-label="Filtros">
       <div class="filtros-campos">
@@ -80,7 +87,7 @@
     <section class="tarjeta tabla-ordenes">
       <div class="tabla-scroll">
         <table class="tabla-fondo">
-          <thead><tr><th>Muestra</th><th>Orden</th><th>Equipo · línea</th><th>Estado</th><th>Fecha plan</th><th class="num">Horas</th><th class="num">Costo IW39</th><th class="num">Costo<br>calculado</th><th>SAP sugiere</th><th>Revisión</th></tr></thead>
+          <thead><tr><th>Muestra</th><th>Orden</th><th>Equipo · línea</th><th>Estado</th><th>Fecha plan</th><th class="num">Horas</th><th class="num">Costo IW39</th><th class="num">Costo<br>calculado</th><th id="columnaSugerencia">SAP sugiere</th><th>Revisión</th></tr></thead>
           <tbody id="tablaOrdenes"></tbody>
         </table>
       </div>
