@@ -2,7 +2,7 @@
 // PAGINA METROLOGIA: PLAN SEMANAL DEL EXCEL
 // =====================================================
 
-let instrumentos = [];
+let calibraciones = [];   // una fila por orden de cada instrumento del Excel
 
 const claveSemana = i => `${i.anio}-${String(i.semana).padStart(2, '0')}`;
 const nombreSemana = clave => `Semana ${clave.slice(5)} · ${clave.slice(0, 4)}`;
@@ -15,7 +15,7 @@ const opciones = (primera, pares) => `<option value="">${primera}</option>`
 
 // Solo las semanas y areas que hay en el periodo; conserva lo elegido si sigue
 function cambiarPeriodo() {
-  const base = instrumentos.filter(i => filtroFecha.acepta(i.fecha));
+  const base = calibraciones.filter(i => filtroFecha.acepta(i.fecha));
   const llenar = (id, valores, texto = v => v) => {
     const elegido = $(id).value;
     $(id).innerHTML = opciones('Todas', valores.map(v => [v, texto(v)]));
@@ -34,7 +34,7 @@ function pintar() {
   const texto = normalizar($('filtroTexto').value);
 
   // El estado filtra solo la tabla: si filtrara los totales, siempre darian 0 o 100 %
-  const base = instrumentos.filter(i => filtroFecha.acepta(i.fecha)
+  const base = calibraciones.filter(i => filtroFecha.acepta(i.fecha)
     && (!semana || claveSemana(i) === semana) && (!area || i.area === area)
     && normalizar([i.orden, i.plan, i.codigo, i.tipo, i.maquina, i.observacion].join(' ')).includes(texto));
 
@@ -48,7 +48,8 @@ function pintarTotales(base) {
   const difieren = base.filter(i => i.difiere).length;
   const tarde = base.filter(i => i.tarde).length;
   pintarResumenEstado($('resumenEstado'), [
-    { texto: 'Total instrumentos', valor: r.total, nota: `En ${plural(r.ordenes, 'orden', 'órdenes')} de trabajo` },
+    { texto: 'Total calibraciones', valor: r.total,
+      nota: `${plural(r.instrumentos, 'instrumento', 'instrumentos')} en ${plural(r.ordenes, 'orden', 'órdenes')} de trabajo` },
     { texto: 'Completadas', valor: r.completadas, tono: 'verde', porcentaje: true, nota: tarde ? `${numero(tarde)} fuera de plazo` : '' },
     { texto: 'Pendientes', valor: r.pendientes, tono: 'azul', porcentaje: true, nota: 'Aún en plazo' },
     { texto: 'Vencidas', valor: r.vencidas, tono: 'rojo', porcentaje: true, nota: 'Orden abierta y fuera de plazo' },
@@ -57,16 +58,9 @@ function pintarTotales(base) {
   ]);
 }
 
-const notaNotificada = sap => sap?.fechaNotificada
-  && `${estaCompletada(sap) ? 'Notificada' : 'Notificación parcial'} ${fechaCorta(sap.fechaNotificada)}`;
-
 function notasEstado(i) {
-  // Con varias ordenes en distinto estado hay que saber como va cada una
-  const distintas = i.detalle.some(d => d.estado !== i.detalle[0].estado);
-  const deOrdenes = distintas ? i.detalle.map(d => `${d.orden}: ${d.estado.texto}`)
-    : [...new Set(i.detalle.map(d => notaNotificada(d.sap)))];
   return [
-    ...deOrdenes,
+    i.sap?.fechaNotificada && `${estaCompletada(i.sap) ? 'Notificada' : 'Notificación parcial'} ${fechaCorta(i.sap.fechaNotificada)}`,
     i.tarde && 'Fuera de plazo',
     i.difiere && 'No coincide con el Excel',
     i.observacion && esc(i.observacion)
@@ -76,7 +70,7 @@ function notasEstado(i) {
 function pintarTabla(lista, total) {
   $('tablaPlan').innerHTML = lista.map(i => `<tr>
     <td class="corto">${esc(i.dia || '—')}<small>Semana ${i.semana}</small></td>
-    <td class="fuerte">${i.detalle.map(d => d.sap ? enlaceOrden(d.orden) : esc(d.orden)).join('<br>') || esc(i.orden || '—')}</td>
+    <td class="fuerte">${i.sap ? enlaceOrden(i.orden) : esc(i.orden || '—')}</td>
     <td>${esc(i.plan || '—')}</td>
     <td>${esc(i.item || '—')}</td>
     <td class="ancho">${esc(i.area || '—')}</td>
@@ -89,10 +83,10 @@ function pintarTabla(lista, total) {
     <td class="num">${i.realizado === true ? 1 : ''}</td>
     <td class="num">${i.realizado === false ? 1 : ''}</td>
     <td class="corto fija">${pildora(i.estado)}${notasEstado(i)}</td>
-  </tr>`).join('') || '<tr><td colspan="14">No hay instrumentos con estos filtros.</td></tr>';
-  const sinFecha = instrumentos.filter(i => !i.fecha).length;
-  $('piePlan').textContent = `${numero(lista.length)} de ${plural(total, 'instrumento', 'instrumentos')} del período`
-    + (sinFecha ? `. ${plural(sinFecha, 'instrumento no tiene', 'instrumentos no tienen')} Fecha de Calibración: se ${sinFecha === 1 ? 've' : 'ven'} en "Todos los meses"` : '');
+  </tr>`).join('') || '<tr><td colspan="14">No hay calibraciones con estos filtros.</td></tr>';
+  const sinFecha = calibraciones.filter(i => !i.fecha).length;
+  $('piePlan').textContent = `${numero(lista.length)} de ${plural(total, 'calibración', 'calibraciones')} del período`
+    + (sinFecha ? `. ${plural(sinFecha, 'calibración no tiene', 'calibraciones no tienen')} Fecha de Calibración: se ${sinFecha === 1 ? 've' : 'ven'} en "Todos los meses"` : '');
 }
 
 function pintarSemanas(base) {
@@ -100,7 +94,7 @@ function pintarSemanas(base) {
     const r = resumirPlan(lista);
     return `<tr><td class="fuerte">${nombreSemana(clave)}</td><td class="num">${r.total}</td><td class="num">${r.completadas}</td>
       <td class="num">${r.pendientes}</td><td class="num">${r.vencidas}</td><td class="num">${r.sinDato}</td><td class="num">${porcentajePlan(r)}</td></tr>`;
-  }).join('') || '<tr><td colspan="7">No hay instrumentos con estos filtros.</td></tr>';
+  }).join('') || '<tr><td colspan="7">No hay calibraciones con estos filtros.</td></tr>';
 }
 
 
@@ -133,7 +127,7 @@ function restaurarFiltros(guardados) {
       return;
     }
     const hoy = hoyLocal();
-    instrumentos = unirConSAP(plan.data, sap, hoy);
+    calibraciones = unirConSAP(plan.data, sap, hoy);
     $('lastUpdate').textContent = fechaHora(plan.actualizado);
 
     $('filtroEstado').innerHTML = opciones('Todos',
@@ -142,7 +136,7 @@ function restaurarFiltros(guardados) {
     $('filtroTexto').addEventListener('input', pintar);
 
     // Se abre en el mes actual o, si no tiene plan, en el ultimo que ya empezo
-    filtroFecha.actualizar(instrumentos.map(i => i.fecha));
+    filtroFecha.actualizar(calibraciones.map(i => i.fecha));
     const meses = [...$('filtroMes').options].map(o => o.value).filter(Boolean);
     $('filtroMes').value = meses.find(m => m <= hoy.slice(0, 7)) || meses.at(-1) || '';
 
