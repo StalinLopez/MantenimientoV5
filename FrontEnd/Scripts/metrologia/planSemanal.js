@@ -3,6 +3,8 @@
 // =====================================================
 // El Excel dice que instrumentos calibrar y cuando. Si se completaron lo dice
 // SAP: la orden cerrada, notificada o ambas. Usa estaCompletada y evaluarFechas.
+// Una celda del Excel puede traer varias ordenes (800222156 / 800226823): cada una
+// va en su fila, con su propio estado. Por eso puede haber mas filas que instrumentos.
 
 const ESTADOS_PLAN = {
   completada: { id: 'completada', clase: 'ok',    texto: 'Completada' },
@@ -12,12 +14,16 @@ const ESTADOS_PLAN = {
   cancelada:  { id: 'cancelada',  clase: '',      texto: 'OT cancelada' }
 };
 
-// Agrega a cada instrumento su orden de SAP, su estado y si coincide con el Excel
+// Una fila por orden de cada instrumento, con su orden de SAP, su estado y si
+// coincide con el Excel
 function unirConSAP(instrumentos, { data, canceladas = [], toleranciaDias }, hoy) {
   const ordenes = new Map(data.map(o => [o.orden, o]));
   const anuladas = new Set(canceladas);
 
-  return instrumentos.map(i => {
+  const filas = instrumentos.flatMap(i => i.ordenes.length
+    ? i.ordenes.map(orden => ({ ...i, orden, instrumento: i })) : [{ ...i, instrumento: i }]);
+
+  return filas.map(i => {
     const sap = ordenes.get(i.orden);
     const completada = !!sap && estaCompletada(sap);
     const id = anuladas.has(i.orden) ? 'cancelada' : !sap ? 'sinOrden' : completada ? 'completada'
@@ -32,12 +38,12 @@ function unirConSAP(instrumentos, { data, canceladas = [], toleranciaDias }, hoy
   });
 }
 
-function resumirPlan(instrumentos) {
-  const contar = id => instrumentos.filter(i => i.estado.id === id).length;
+function resumirPlan(filas) {
+  const contar = id => filas.filter(i => i.estado.id === id).length;
   return {
-    total: instrumentos.length, completadas: contar('completada'), pendientes: contar('pendiente'),
+    total: filas.length, instrumentos: new Set(filas.map(i => i.instrumento)).size, completadas: contar('completada'), pendientes: contar('pendiente'),
     vencidas: contar('vencida'), sinDato: contar('sinOrden') + contar('cancelada'),
-    ordenes: new Set(instrumentos.map(i => i.orden).filter(Boolean)).size
+    ordenes: new Set(filas.map(i => i.orden).filter(Boolean)).size
   };
 }
 

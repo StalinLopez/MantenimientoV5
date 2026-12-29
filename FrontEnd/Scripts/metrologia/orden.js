@@ -39,7 +39,7 @@ function pintarFechas(o) {
 // Es informacion aparte: si falla, el detalle de la orden se ve igual
 async function pintarPlanSemanal() {
   const { data } = await pedir('/api/metrologia/plan-semanal');
-  const instrumentos = data.filter(i => i.orden === numeroOrden);
+  const instrumentos = data.filter(i => i.ordenes.includes(numeroOrden));
   $('seccionPlan').hidden = !instrumentos.length;
   $('tablaPlan').innerHTML = instrumentos.map(i => `<tr>
     <td class="fuerte">${esc(i.codigo || '—')}</td><td>${esc(i.tipo || '—')}</td><td>${esc(i.maquina || '—')}</td>
