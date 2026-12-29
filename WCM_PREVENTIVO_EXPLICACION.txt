@@ -26,7 +26,8 @@ Pasos de uso cada mes:
 
 RESUMEN (index.html)
   - Filtro por un mes, todos los meses o un día del calendario.
-  - Órdenes preventivas y autónomas del período.
+  - Órdenes preventivas del período, y cuántas más hay de mantenimiento
+    autónomo y en Metrología.
   - Tabla con las características del checklist: lo que dice SAP junto a lo
     que marcó la revisión. Al pulsar un número se abren sus órdenes.
   - Avance por línea, acciones de mejora y reporte del período.
@@ -94,6 +95,11 @@ Qué órdenes entran en el mes:
   - Las de actividad PM 100, 101 y 102 se tratan como mantenimiento autónomo.
     No se cuentan como preventivas, pero se
     pueden ver con el filtro "Tipo de mantenimiento".
+  - Las de metrología (PLAN 01xx, en el texto de la orden o de su posición en
+    IP18) no entran: se miden en el módulo Metrología, que usa la misma regla.
+    El resumen solo indica cuántas hay. Las que dicen METROLOGIA pero no son
+    PLAN 01xx siguen aquí. Si alguna ya se había revisado aquí, su revisión
+    queda guardada pero no se cuenta.
 
 
 4. CÁLCULOS

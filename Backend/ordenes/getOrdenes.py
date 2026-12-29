@@ -5,6 +5,8 @@ import psycopg
 from psycopg.rows import dict_row
 from flask import Blueprint, jsonify, current_app, request
 
+from metrologia.planes import SQL_ORDENES_PLAN_01
+
 bp = Blueprint("ordenes", __name__)
 
 ZONA = ZoneInfo('America/Guayaquil')
@@ -151,8 +153,17 @@ def consultar():
                 cur.execute(SQL, (solo_preventivo,))
                 rows = cur.fetchall()
 
+                # Las de metrologia van marcadas: WCM Preventivo no las cuenta
+                metrologia = set()
+                if solo_preventivo:
+                    cur.execute(SQL_ORDENES_PLAN_01)
+                    metrologia = {r['orden'] for r in cur.fetchall()}
+
         hoy = datetime.now(ZONA).date()
         data = [x for x in (procesar(r, hoy, tolerancia) for r in rows) if x]
+        if solo_preventivo:
+            for x in data:
+                x['metrologia'] = x['orden'] in metrologia
 
         contar = lambda t: sum(1 for x in data if x['estadoTiempo'] == t)
         dentro = contar('DENTRO DE TIEMPO')

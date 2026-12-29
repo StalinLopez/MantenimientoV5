@@ -6,6 +6,7 @@ import unicodedata
 import psycopg
 from flask import Blueprint, Response, jsonify, request
 
+from metrologia.planes import ES_PLAN_01, TEXTO_POSICION
 from ordenes.getOrdenes import SQL as SQL_ORDENES, TOLERANCIA_DIAS, ZONA, procesar
 from wcmPreventivo.getRevisiones import (
     TAMANO_MAXIMO, conectar, cuerpo, proteger, tipo_archivo, validar_orden, validar_texto
@@ -41,17 +42,13 @@ PATRON_SERVICIO = {
 CALIBRACIONES = {"", "INTERNA", "EXTERNA"}
 ROLES = {"CALIDAD", "METROLOGO"}
 
-# El criterio exige los planes "PLAN 01xx": cuentan todos, digan o no METROLOGIA.
-#   PLAN 0101 -METROLOGIA TANQUE 3000LTS
-#   PLAN 0141 - METROLOGIA CALDEROS
+# Las PLAN 01xx, que son las que cuentan, se definen en planes.py.
 # Los demas planes que dicen METROLOGIA (por ejemplo PLAN 05xx) tambien se
 # devuelven, pero no cuentan para el cumplimiento. Se busca en el texto breve
 # de la orden y en el de su posicion del plan (IP18).
 ES_METROLOGIA = "{} ILIKE '%%metrolog%%'"
-ES_PLAN_01 = r"{} ~* '\mPLAN[^A-Z0-9]*01[0-9]{{2}}(?![0-9])'"
 
 TEXTO_ORDEN = "COALESCE(t.texto_breve, '')"
-TEXTO_POSICION = "CONCAT_WS(' ', texto_posicion_mantenimiento, descripcion)"
 
 SQL_METROLOGIA = f"""
 WITH posiciones AS MATERIALIZED (
