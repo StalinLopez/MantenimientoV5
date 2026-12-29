@@ -95,11 +95,14 @@ Qué órdenes entran en el mes:
   - Las de actividad PM 100, 101 y 102 se tratan como mantenimiento autónomo.
     No se cuentan como preventivas, pero se
     pueden ver con el filtro "Tipo de mantenimiento".
-  - Las de metrología (PLAN 01xx, en el texto de la orden o de su posición en
-    IP18) no entran: se miden en el módulo Metrología, que usa la misma regla.
-    El resumen solo indica cuántas hay. Las que dicen METROLOGIA pero no son
-    PLAN 01xx siguen aquí. Si alguna ya se había revisado aquí, su revisión
-    queda guardada pero no se cuenta.
+  - Las de metrología no entran: son las del Excel del plan semanal de
+    calibración y las PLAN 01xx (en el texto de la orden o de su posición en
+    IP18). El módulo Metrología mide solo las del Excel, y el resumen indica
+    cuántas hay según la Fecha de Calibración. Las PLAN 01xx que no están en
+    el Excel son de otros años y no se cuentan en ningún módulo. Las demás que
+    dicen METROLOGIA pero no son PLAN 01xx siguen aquí. Si alguna de las que
+    no entran ya se había revisado aquí, su revisión queda guardada pero no se
+    cuenta.
 
 
 4. CÁLCULOS

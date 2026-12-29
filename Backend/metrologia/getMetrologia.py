@@ -6,7 +6,7 @@ import unicodedata
 import psycopg
 from flask import Blueprint, Response, jsonify, request
 
-from metrologia.planes import ES_PLAN_01, TEXTO_POSICION
+from metrologia.planes import leer_fechas_excel
 from ordenes.getOrdenes import SQL as SQL_ORDENES, TOLERANCIA_DIAS, ZONA, procesar
 from wcmPreventivo.getRevisiones import (
     TAMANO_MAXIMO, conectar, cuerpo, proteger, tipo_archivo, validar_orden, validar_texto
@@ -42,36 +42,11 @@ PATRON_SERVICIO = {
 CALIBRACIONES = {"", "INTERNA", "EXTERNA"}
 ROLES = {"CALIDAD", "METROLOGO"}
 
-# Las PLAN 01xx, que son las que cuentan, se definen en planes.py.
-# Los demas planes que dicen METROLOGIA (por ejemplo PLAN 05xx) tambien se
-# devuelven, pero no cuentan para el cumplimiento. Se busca en el texto breve
-# de la orden y en el de su posicion del plan (IP18).
-ES_METROLOGIA = "{} ILIKE '%%metrolog%%'"
-
-TEXTO_ORDEN = "COALESCE(t.texto_breve, '')"
-
+# Solo cuentan las ordenes del plan semanal del Excel (plan_calibracion).
+# Las PLAN 01xx que el Excel no trae son de otros años y no se devuelven.
 SQL_METROLOGIA = f"""
-WITH posiciones AS MATERIALIZED (
-    SELECT plan_mantenimiento_preventivo::text AS plan,
-           COALESCE(equipo::text, '') AS equipo,
-           BOOL_OR({ES_METROLOGIA.format(TEXTO_POSICION)}) AS metrologia,
-           BOOL_OR({ES_PLAN_01.format(TEXTO_POSICION)}) AS plan_01
-    FROM public."Pos_Plan_Mantenimiento"
-    WHERE {ES_METROLOGIA.format(TEXTO_POSICION)} OR {ES_PLAN_01.format(TEXTO_POSICION)}
-    GROUP BY 1, 2
-), candidatas AS (
-    SELECT t.*,
-           {ES_METROLOGIA.format(TEXTO_ORDEN)} OR COALESCE(p.metrologia, FALSE) AS dice_metrologia,
-           {ES_PLAN_01.format(TEXTO_ORDEN)} OR COALESCE(p.plan_01, FALSE) AS dice_plan_01,
-           -- Las del plan semanal del Excel son de metrologia, diga lo que diga su texto
-           t.orden::text = ANY(%s) AS en_excel
-    FROM ({SQL_ORDENES}) t
-    LEFT JOIN LATERAL (
-        SELECT BOOL_OR(metrologia) AS metrologia, BOOL_OR(plan_01) AS plan_01
-        FROM posiciones
-        WHERE plan = t.plan_mant_prev::text
-          AND equipo IN ('', COALESCE(t.equipo::text, ''))
-    ) p ON TRUE
+WITH candidatas AS MATERIALIZED (
+    SELECT t.* FROM ({SQL_ORDENES}) t WHERE t.orden::text = ANY(%s)
 ), avisadas AS (
     -- Igual que WCM Preventivo: fin del trabajo y fecha en que se creo la
     -- ultima notificacion, sin contar las anuladas ni canceladas
@@ -79,7 +54,7 @@ WITH posiciones AS MATERIALIZED (
            LEFT(MAX(fecha_fin_ejecucion::text), 10) AS fin_trabajo,
            LEFT(MAX(creado_el::text), 10) AS fecha_notificada
     FROM public.notificaciones
-    WHERE orden IN (SELECT orden FROM candidatas WHERE dice_metrologia OR dice_plan_01 OR en_excel)
+    WHERE orden IN (SELECT orden FROM candidatas)
       AND UPPER(TRIM(COALESCE(anulado::text, ''))) NOT IN ('X', '1', 'TRUE', 'SI', 'SÍ', 'S', 'Y')
       AND UPPER(TRIM(COALESCE(confirmacion_cancelada::text, ''))) NOT IN ('X', '1', 'TRUE', 'SI', 'SÍ', 'S', 'Y')
     GROUP BY orden
@@ -90,7 +65,6 @@ SELECT t.*, to_jsonb(u) ->> 'desc_ubicacion_tecnica' AS desc_ubicacion,
 FROM candidatas t
 JOIN public.ordenes u ON u.orden = t.orden
 LEFT JOIN avisadas a ON a.orden = t.orden
-WHERE t.dice_metrologia OR t.dice_plan_01 OR t.en_excel
 ORDER BY t.fecha_planificada, t.orden
 """
 
@@ -189,25 +163,6 @@ def leer_registros(cursor):
     return instrumentos, revisiones, certificados
 
 
-def leer_fechas_excel(conexion):
-    """Fecha de Calibración de cada OT en el Excel: cuando debía realizarse."""
-
-    try:
-        filas = conexion.execute(
-            """
-            SELECT orden, COALESCE(MIN(fecha_calibracion)::text, '') AS fecha
-            FROM public.plan_calibracion
-            WHERE orden IS NOT NULL
-            GROUP BY orden
-            """
-        ).fetchall()
-    except psycopg.errors.UndefinedTable:
-        conexion.rollback()   # el Excel todavia no se ha cargado
-        return {}
-
-    return {f["orden"]: f["fecha"] for f in filas}
-
-
 def armar_orden(orden, fila, fechas_excel, instrumentos, revisiones, certificados):
 
     clave = clave_instrumento(orden)
@@ -230,13 +185,11 @@ def armar_orden(orden, fila, fechas_excel, instrumentos, revisiones, certificado
         fechaPlan=fecha_excel or orden["fechaPlanilla"],   # la del Excel manda
         fechaPlanSAP=orden["fechaPlanilla"],
         fechaDelExcel=bool(fecha_excel),
-        enExcel=fila["en_excel"],
         fechaReal=fila["fin_trabajo"] or (orden["fechaFin"] if ejecutada else ""),
         fechaNotificada=fila["fecha_notificada"] or "",
         ejecutada=ejecutada or bool(fila["fin_trabajo"]),
         notificada=fila["notificada"],
         estadoOrden=orden["estadoOrden"],
-        exigida=fila["dice_plan_01"] or fila["en_excel"],   # PLAN 01xx o del Excel
         instrumento=clave,
         ubicacion=ubicacion,
         servicio=i.get("servicio") or automatico,   # lo elegido a mano manda
@@ -264,7 +217,7 @@ def consultar():
     with conectar() as conexion, conexion.cursor() as cursor:
 
         fechas_excel = leer_fechas_excel(conexion)
-        cursor.execute(SQL_METROLOGIA, (list(fechas_excel), False))
+        cursor.execute(SQL_METROLOGIA, (False, list(fechas_excel)))
         # procesar devuelve None si la orden esta borrada o cancelada
         procesadas = [(procesar(f, hoy, TOLERANCIA_DIAS), f) for f in cursor.fetchall()]
         ordenes = [(o, f) for o, f in procesadas if o]

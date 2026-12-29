@@ -5,7 +5,7 @@ import psycopg
 from psycopg.rows import dict_row
 from flask import Blueprint, jsonify, current_app, request
 
-from metrologia.planes import SQL_ORDENES_PLAN_01
+from metrologia.planes import SQL_ORDENES_PLAN_01, leer_fechas_excel
 
 bp = Blueprint("ordenes", __name__)
 
@@ -154,16 +154,20 @@ def consultar():
                 rows = cur.fetchall()
 
                 # Las de metrologia van marcadas: WCM Preventivo no las cuenta
-                metrologia = set()
+                metrologia, fechas_excel = set(), {}
                 if solo_preventivo:
                     cur.execute(SQL_ORDENES_PLAN_01)
                     metrologia = {r['orden'] for r in cur.fetchall()}
+                    fechas_excel = leer_fechas_excel(conn)
 
         hoy = datetime.now(ZONA).date()
         data = [x for x in (procesar(r, hoy, tolerancia) for r in rows) if x]
         if solo_preventivo:
             for x in data:
-                x['metrologia'] = x['orden'] in metrologia
+                en_excel = x['orden'] in fechas_excel
+                x['metrologia'] = en_excel or x['orden'] in metrologia
+                # Con que fecha la cuenta el modulo Metrologia. Vacia si no la cuenta
+                x['fechaMetrologia'] = (fechas_excel[x['orden']] or x['fechaPlanilla']) if en_excel else ''
 
         contar = lambda t: sum(1 for x in data if x['estadoTiempo'] == t)
         dentro = contar('DENTRO DE TIEMPO')

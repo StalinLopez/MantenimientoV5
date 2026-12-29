@@ -30,12 +30,6 @@
 .plan-semanas { max-height: 360px; overflow-y: auto; }
 #seccionPlan { margin-bottom: 24px; }
 
-/* ---------- Otras órdenes de metrología ---------- */
-.otras { margin-top: 24px; }
-.otras summary { cursor: pointer; }
-.otras > .nota { margin: 12px 0; }
-.otras .tabla-scroll { max-height: 420px; overflow-y: auto; }
-
 /* ---------- Registro de una calibración ---------- */
 .registro { width: min(680px, calc(100vw - 24px)); max-height: calc(100vh - 40px); padding: 24px; border: 0; border-radius: 12px; color: var(--texto); }
 .registro::backdrop { background: #14202e80; }
