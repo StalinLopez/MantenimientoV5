@@ -5,6 +5,7 @@
 // Metrología. Cuenta la lista que recibe: cada página le pasa lo ya filtrado.
 
 // etiquetas: [{ texto, valor, decimales, tono, porcentaje, nota }]
+//   nota: texto, o lista de textos y elementos (un enlace)
 //   valor null = sin dato, se ve como raya
 //   porcentaje: true = agrega qué parte del total (la primera etiqueta) es
 function pintarResumenEstado(contenedor, etiquetas) {
@@ -17,7 +18,7 @@ function pintarResumenEstado(contenedor, etiquetas) {
     caja.className = `resumen-etiqueta ${tono}`;
     const agregar = (tipo, contenido) => {
       const e = document.createElement(tipo);
-      e.textContent = contenido;
+      e.append(...[contenido].flat());
       caja.append(e);
     };
     agregar('span', texto);

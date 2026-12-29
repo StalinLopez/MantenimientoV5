@@ -31,6 +31,17 @@ function pintarInstrumento(o) {
   $('enlaceRegistrar').hidden = !o.exigida;
 }
 
+// Es informacion aparte: si falla, el detalle de la orden se ve igual
+async function pintarPlanSemanal() {
+  const { data } = await pedir('/api/metrologia/plan-semanal');
+  const instrumentos = data.filter(i => i.orden === numeroOrden);
+  $('seccionPlan').hidden = !instrumentos.length;
+  $('tablaPlan').innerHTML = instrumentos.map(i => `<tr>
+    <td class="fuerte">${esc(i.codigo || '—')}</td><td>${esc(i.tipo || '—')}</td><td>${esc(i.maquina || '—')}</td>
+    <td>${fechaCorta(i.fecha)}<small>Semana ${i.semana} de ${i.anio}</small></td><td>${fechaCorta(i.proxima)}</td>
+    <td>${pildora(estadoPlan(i))}${i.observacion ? `<small>${esc(i.observacion)}</small>` : ''}</td></tr>`).join('');
+}
+
 iniciarPagina(async () => {
   if (!/^\d{1,20}$/.test(numeroOrden)) throw new Error('Falta el número de orden. Vuelva a Metrología y elija una.');
 
@@ -56,4 +67,5 @@ iniciarPagina(async () => {
   pintarInstrumento(orden);
   mostrarMensaje('');
   $('cuerpoOrden').hidden = false;
+  pintarPlanSemanal().catch(console.error);
 });

@@ -8,7 +8,7 @@ const API_BASE = 'https://mantenimiento-v5-five.vercel.app';
 const LIMITE_PAGINA = 2000;      // maximo que acepta el backend
 const CONSULTAS_A_LA_VEZ = 6;
 const MINUTOS_CACHE = 10;
-const NOMBRE_CACHE = 'wcm-sap-2';   // cambiar si cambia lo que devuelven las APIs
+const NOMBRE_CACHE = 'wcm-sap-4';   // cambiar si cambia lo que devuelven las APIs
 
 // Dias alrededor del mes en que se buscan sus notificaciones
 const DIAS_ANTES = 31;
@@ -86,7 +86,7 @@ async function traerActividades(orden) {
   }
 }
 
-const SIN_ACTIVIDADES = { actividades: 0, horas: 0, sinConvertir: 0, conTexto: 0 };
+const SIN_ACTIVIDADES = { actividades: 0, horas: 0, dias: 0, sinConvertir: 0, conTexto: 0 };
 
 const traerOrdenes = async () => (await pedirConCache('/api/ordenes/consultar?preventivo=1')).data;
 
@@ -162,7 +162,8 @@ const ultimoDiaDe = mes => {
   return new Date(Date.UTC(ano, numero, 0)).toISOString().slice(0, 10);
 };
 
-// Todas las ordenes preventivas planificadas en esos meses, con su evidencia
+// Todas las ordenes preventivas planificadas en esos meses, con su evidencia.
+// Las de metrologia (PLAN 01xx) se miden en su modulo: van aparte, sin evidencia
 async function cargarMeses(meses, parametros) {
   // Con varios meses se traen todas las notificaciones, sin pedir ordenes sueltas
   const fechasIW47 = meses.length > 1 ? {}
@@ -177,7 +178,8 @@ async function cargarMeses(meses, parametros) {
     traerActividades()
   ]);
 
-  const delMes = ordenes.filter(o => meses.includes(o.fechaPlanilla.slice(0, 7)));
+  const planificadas = ordenes.filter(o => meses.includes(o.fechaPlanilla.slice(0, 7)));
+  const delMes = planificadas.filter(o => !o.metrologia);
   const notificaciones = agrupar(iw47.data, n => n.orden);
 
   // Notificadas mucho antes o despues del mes: se piden una por una
@@ -196,7 +198,7 @@ async function cargarMeses(meses, parametros) {
     fechas: agrupar(ordenes, claveActividad)
   };
 
-  return { filas: delMes.map(o => armarFila(o, contexto)), actualizado: iw47.actualizado };
+  return { filas: delMes.map(o => armarFila(o, contexto)), metrologia: planificadas.filter(o => o.metrologia), actualizado: iw47.actualizado };
 }
 
 // Una sola orden, con todas sus notificaciones y materiales

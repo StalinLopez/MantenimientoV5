@@ -1,5 +1,6 @@
 import os
 import re
+import unicodedata
 
 import psycopg
 from psycopg import sql
@@ -29,12 +30,14 @@ COLUMNAS = {
 }
 
 # Cuantas horas vale cada unidad de medida de SAP.
-# Un dia no se convierte: depende de la jornada de cada puesto.
+# Los dias se suman aparte: cuantas horas valen depende de para que se usen.
 HORAS_POR_UNIDAD = {
     "H": 1, "HR": 1, "HRA": 1, "STD": 1,
     "MIN": 1 / 60,
     "S": 1 / 3600, "SEG": 1 / 3600,
 }
+
+UNIDADES_DIA = {"D", "DIA", "DIAS"}
 
 
 class SinOperaciones(Exception):
@@ -55,13 +58,21 @@ def a_numero(valor):
     return float(texto or 0)
 
 
+def normalizar_unidad(unidad):
+    """Mayusculas y sin tildes: "Día" -> "DIA" """
+
+    texto = unicodedata.normalize("NFD", (unidad or "").strip().upper())
+
+    return "".join(c for c in texto if not unicodedata.combining(c))
+
+
 def a_horas(duracion, unidad):
-    """Horas de la actividad, o None si la unidad no se puede convertir."""
+    """Horas de la actividad, o None si esta en dias o sin unidad conocida."""
 
     if duracion == 0:
         return 0.0
 
-    factor = HORAS_POR_UNIDAD.get((unidad or "").strip().upper())
+    factor = HORAS_POR_UNIDAD.get(normalizar_unidad(unidad))
 
     return None if factor is None else duracion * factor
 
@@ -113,13 +124,20 @@ def leer_actividades(orden=None):
 
 
 def resumir(actividades):
-    """Horas planificadas y procedimientos de una orden."""
+    """Tiempo planificado y procedimientos de una orden."""
+
+    en_dias = [
+        a for a in actividades
+        if a["horas"] is None and normalizar_unidad(a["unidad"]) in UNIDADES_DIA
+    ]
 
     return dict(
         actividades=len(actividades),
         horas=round(sum(a["horas"] or 0 for a in actividades), 2),
-        # Tienen duracion, pero en una unidad que no se puede sumar
-        sinConvertir=sum(a["horas"] is None for a in actividades),
+        # No estan incluidos en las horas
+        dias=round(sum(a["duracion"] for a in en_dias), 2),
+        # Tienen duracion, pero sin unidad o en una que no se conoce
+        sinConvertir=sum(a["horas"] is None for a in actividades) - len(en_dias),
         # Procedimientos: actividades con texto breve
         conTexto=sum(bool((a["descripcion"] or "").strip()) for a in actividades),
     )
