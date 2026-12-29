@@ -4,6 +4,7 @@
 
 let filas = [];
 let revisiones = [];
+let enMetrologia = 0;     // ordenes del periodo que se miden en el modulo Metrologia
 let filaPorOrden = new Map();
 let cargaActual = 0;
 let periodo;
@@ -20,6 +21,7 @@ async function cargarResumen() {
   periodo = elegido;
   filas = datos.filas;
   revisiones = datos.revisiones;
+  enMetrologia = datos.enMetrologia;
   filaPorOrden = new Map(filas.map(f => [f.orden.orden, f]));
 
   $('lastUpdate').textContent = fechaHora(datos.actualizado);
@@ -35,7 +37,8 @@ function pintarIndicadores() {
   const preventivas = filas.filter(f => !f.autonoma).length;
 
   $('kPreventivas').textContent = numero(preventivas);
-  $('kAutonomas').textContent = `Además hay ${numero(filas.length - preventivas)} de mantenimiento autónomo`;
+  $('kAutonomas').innerHTML = `Además hay ${numero(filas.length - preventivas)} de mantenimiento autónomo`
+    + ` y ${numero(enMetrologia)} en <a href="../metrologia/index.html">Metrología</a>`;
 }
 
 function contarMarcas(id) {

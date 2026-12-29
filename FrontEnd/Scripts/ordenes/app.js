@@ -776,9 +776,9 @@
 
                 mensaje = 'Esta orden no tiene actividades cargadas de IW49N.';
 
-            } else if (json.resumen.sinConvertir) {
+            } else if (json.resumen.dias || json.resumen.sinConvertir) {
 
-                mensaje = 'El total no incluye las actividades cuya unidad no se puede pasar a horas.';
+                mensaje = 'El total no incluye las actividades en días o sin una unidad de tiempo válida.';
 
             } else if (!json.resumen.horas) {
 

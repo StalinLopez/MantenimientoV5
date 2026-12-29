@@ -143,14 +143,17 @@ async function cargarConRevisiones(periodo) {
   const [datos, todas] = await Promise.all([
     cargarMeses(periodo.meses, Almacen.parametros()), Almacen.revisionesDe(periodo.meses)]);
   const delPeriodo = datos.filas.filter(f => f.orden.fechaPlanilla.startsWith(periodo.dia));
-  const revisiones = revisionesDeFilas(todas, delPeriodo, periodo);
+  const metrologia = datos.metrologia.filter(o => o.fechaPlanilla.startsWith(periodo.dia));
+  // Lo revisado antes en ordenes de metrologia sigue guardado, pero aqui no se cuenta
+  const deMetrologia = new Set(datos.metrologia.map(o => o.orden));
+  const revisiones = revisionesDeFilas(todas, delPeriodo, periodo).filter(r => !deMetrologia.has(r.orden));
 
   const criticas = Almacen.parametros().lineasCriticas;
   const enMuestra = new Set(revisiones.map(r => r.orden));
   const filas = criticas.length
     ? delPeriodo.filter(f => criticas.includes(f.linea) || enMuestra.has(f.orden.orden))
     : delPeriodo;
-  return { filas, revisiones, actualizado: datos.actualizado };
+  return { filas, revisiones, enMetrologia: metrologia.length, actualizado: datos.actualizado };
 }
 
 // Tipo de mantenimiento: por actividad PM
