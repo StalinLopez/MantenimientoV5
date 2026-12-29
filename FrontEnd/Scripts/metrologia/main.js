@@ -86,6 +86,9 @@ function pintarExternas() {
 
 // ---------- Tabla de ordenes ----------
 
+const rutaOrden = o => `orden.html?orden=${encodeURIComponent(o.orden)}`;
+const enlaceOrden = o => `<a href="${rutaOrden(o)}">${esc(o.orden)}</a>`;
+
 function pildoraCertificado(o) {
   if (o.validadoPor) return pildora({ clase: 'ok', texto: 'Validado' });
   if (o.certificados.length) return pildora({ clase: 'medio', texto: 'Por validar' });
@@ -93,6 +96,7 @@ function pildoraCertificado(o) {
 }
 
 function pintarOrdenes() {
+  recordarFiltros();
   const servicio = $('filtroServicio').value;
   const calibracion = $('filtroCalibracion').value;
   const estado = $('filtroEstado').value;
@@ -105,7 +109,7 @@ function pintarOrdenes() {
     && normalizar(`${o.orden} ${o.plan} ${o.descripcion} ${o.equipo} ${o.descripcionEquipo} ${o.ubicacion} ${o.proveedor}`).includes(texto));
 
   $('tablaOrdenes').innerHTML = lista.map(o => `<tr>
-    <td class="fuerte">${esc(o.orden)}<small>${o.plan ? `Plan ${esc(o.plan)}` : 'Sin plan'}</small></td>
+    <td class="fuerte">${enlaceOrden(o)}<small>${o.plan ? `Plan ${esc(o.plan)}` : 'Sin plan'}</small></td>
     <td>${esc(o.descripcion)}<small>${esc([o.equipo, o.descripcionEquipo].filter(Boolean).join(' · '))}</small></td>
     <td>${porServicio(o)}<small>${esc(o.ubicacion)}</small></td>
     <td>${TIPOS_CALIBRACION[o.calibracion] || 'Sin asignar'}${o.patron ? '<small>Patrón</small>' : ''}</td>
@@ -113,7 +117,10 @@ function pintarOrdenes() {
     <td>${fechaCorta(o.fechaReal)}${o.dias > 0 ? `<small>${plural(o.dias, 'día', 'días')} después</small>` : ''}</td>
     <td>${pildora(estadoDe(o))}</td>
     <td>${pildoraCertificado(o)}</td>
-    <td><button class="btn btn-archivo" type="button" data-orden="${esc(o.orden)}" aria-label="Abrir orden ${esc(o.orden)}">Abrir</button></td>
+    <td><div class="acciones-fila">
+      <a class="btn btn-archivo enlace-boton" href="${rutaOrden(o)}" aria-label="Ver orden ${esc(o.orden)}">Ver orden</a>
+      <button class="btn btn-archivo" type="button" data-orden="${esc(o.orden)}" aria-label="Registrar orden ${esc(o.orden)}">Registrar</button>
+    </div></td>
   </tr>`).join('') || `<tr><td colspan="9">${ordenes.length
     ? 'No hay calibraciones con estos filtros.'
     : 'No hay órdenes con PLAN 01 en el texto de la orden ni en su plan.'}</td></tr>`;
@@ -127,7 +134,7 @@ function pintarOtras() {
   $('seccionOtras').hidden = !lista.length;
   $('conteoOtras').textContent = plural(lista.length, 'orden no contada', 'órdenes no contadas');
   $('tablaOtras').innerHTML = lista.map(o => `<tr>
-    <td class="fuerte">${esc(o.orden)}</td><td>${esc(o.descripcion)}</td><td>${fechaCorta(o.fechaPlan)}</td>
+    <td class="fuerte">${enlaceOrden(o)}</td><td>${esc(o.descripcion)}</td><td>${fechaCorta(o.fechaPlan)}</td>
     <td>${pildora(estadoDe(o))}</td></tr>`).join('');
 }
 
@@ -226,6 +233,23 @@ async function guardarRegistro() {
 }
 
 
+// ---------- Filtros al volver del detalle ----------
+
+const CAMPOS_FILTRO = ['filtroServicio', 'filtroCalibracion', 'filtroEstado', 'filtroTexto', 'filtroMes', 'filtroDia'];
+
+const recordarFiltros = () => sessionStorage.setItem('metrologia-filtros',
+  JSON.stringify(Object.fromEntries(CAMPOS_FILTRO.map(id => [id, $(id).value]))));
+
+// El dia va por su evento: asi aparece tambien "Quitar día"
+function restaurarFiltros(guardados) {
+  for (const id of CAMPOS_FILTRO) if (id !== 'filtroDia') $(id).value = guardados[id];
+  if (guardados.filtroDia) {
+    $('filtroDia').value = guardados.filtroDia;
+    $('filtroDia').dispatchEvent(new Event('change'));
+  }
+}
+
+
 // ---------- Inicio ----------
 
 const opciones = (primera, valores) => `<option value="">${primera}</option>`
@@ -281,9 +305,16 @@ function prepararPagina() {
     const meses = [...$('filtroMes').options].map(o => o.value).filter(Boolean);
     const actual = hoyLocal().slice(0, 7);
     $('filtroMes').value = meses.find(m => m < actual) || meses.at(-1) || '';
+    const direccion = new URLSearchParams(location.search);
+    const registrar = direccion.get('registrar');
+    const guardados = JSON.parse(sessionStorage.getItem('metrologia-filtros'));
+    if (guardados && (direccion.has('volver') || registrar)) restaurarFiltros(guardados);
+    history.replaceState(null, '', location.pathname);   // al recargar no se repite
+
     mostrarMensaje('');
     $('contenidoMetrologia').hidden = false;
     pintar();
+    if (ordenes.some(o => o.orden === registrar)) abrirRegistro(registrar);
   } catch (error) {
     console.error(error);
     mostrarMensaje(error.message, 'error');

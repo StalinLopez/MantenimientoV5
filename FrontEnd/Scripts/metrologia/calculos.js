@@ -64,3 +64,57 @@ const DIAS_AVISO_EXTERNAS = 45;
 
 const externasPorCoordinar = (ordenes, hoy) => ordenes.filter(o =>
   o.calibracion === 'EXTERNA' && !estaEjecutada(o) && o.fechaPlan && diasEntre(hoy, o.fechaPlan) <= DIAS_AVISO_EXTERNAS);
+
+
+// ---------- Que pasa con una orden ----------
+
+// Explica la fecha. finTrabajo = fin del trabajo segun las notificaciones de IW47:
+// la fecha que se evalua es la de contabilizacion, que puede ser posterior.
+function explicarFecha(o, tolerancia, hoy, finTrabajo) {
+  if (!o.fechaPlan) return 'La orden no tiene fecha planificada en IW39.';
+  const limite = sumarDias(o.fechaPlan, tolerancia);
+  const plan = `Planificada para el ${fechaCorta(o.fechaPlan)}, con plazo hasta el ${fechaCorta(limite)} (${plural(tolerancia, 'día', 'días')} de tolerancia).`;
+
+  switch (estadoDe(o).id) {
+    case 'pendiente': return `${plan} Aún no se ejecuta y sigue en plazo.`;
+    case 'vencida': return `${plan} El plazo venció hace ${plural(diasEntre(limite, hoy), 'día', 'días')} y SAP no la tiene notificada ni cerrada.`;
+    case 'sinFecha': return `${plan} SAP la da por ejecutada, pero sin fecha: no se puede comprobar si fue a tiempo.`;
+  }
+
+  const cuando = o.dias > 0 ? `${plural(o.dias, 'día', 'días')} después de lo planificado`
+    : o.dias < 0 ? `${plural(-o.dias, 'día', 'días')} antes de lo planificado` : 'el mismo día planificado';
+  const texto = `${plan} SAP registra el cierre el ${fechaCorta(o.fechaReal)}, ${cuando}.`;
+  if (!finTrabajo || finTrabajo === o.fechaReal) return texto;
+
+  const aTiempo = diasEntre(o.fechaPlan, finTrabajo) <= tolerancia;
+  return `${texto} Según IW47, el trabajo terminó el ${fechaCorta(finTrabajo)}` + (
+    estadoDe(o).id === 'tarde' && aTiempo ? ': se hizo a tiempo, pero se notificó tarde.' : '.');
+}
+
+// Los cuatro puntos que decide el criterio en una orden, y por que
+function explicarOrden(o, { tolerancia, hoy, finTrabajo }) {
+  const ejecutada = estaEjecutada(o);
+  const CUMPLE = { clase: 'ok', texto: 'Cumple' };
+  const FALTA = { clase: 'bajo', texto: 'Falta' };
+  const AUN_NO = { clase: '', texto: 'Aún no' };
+  const certificados = o.certificados.length;
+
+  const puntos = [
+    { id: 'fecha', nombre: 'Ejecución en fecha', resultado: estadoDe(o), texto: explicarFecha(o, tolerancia, hoy, finTrabajo) },
+    { id: 'plan', nombre: 'Plan de mantenimiento', resultado: o.plan ? CUMPLE : FALTA,
+      texto: o.plan ? `La orden viene del plan ${o.plan} de SAP.` : 'La orden no viene de un plan de SAP.' },
+    { id: 'certificado', nombre: 'Certificado o etiqueta', resultado: certificados ? CUMPLE : ejecutada ? FALTA : AUN_NO,
+      texto: certificados ? `Tiene ${plural(certificados, 'archivo', 'archivos')}.`
+        : ejecutada ? 'La calibración ya se ejecutó y no tiene certificado ni etiqueta.' : 'Se sube cuando se ejecute la calibración.' },
+    { id: 'validacion', nombre: 'Validación de Calidad o metrólogo', resultado: o.validadoPor ? CUMPLE : ejecutada ? FALTA : AUN_NO,
+      texto: o.validadoPor ? `Validado por ${o.validadoPor} (${ROLES[o.validadoRol]}).`
+        : certificados ? 'El certificado está subido, pero nadie lo ha validado.' : 'Se valida después de subir el certificado o la etiqueta.' }
+  ];
+
+  // En plazo no se juzga todavia
+  const estado = estadoDe(o).id;
+  const general = estado === 'pendiente' ? { clase: 'medio', texto: 'Por ejecutar' }
+    : estado === 'fecha' && puntos.slice(1).every(p => p.resultado === CUMPLE) ? CUMPLE
+    : { clase: 'bajo', texto: 'No cumple' };
+  return { puntos, general };
+}
