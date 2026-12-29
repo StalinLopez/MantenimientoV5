@@ -255,8 +255,9 @@ function prepararPagina() {
     if (!archivo) return;
     const cuerpo = new FormData();
     cuerpo.append('archivo', archivo, archivo.name);
-    await pedir(`/api/metrologia/ordenes/${abierta.orden}/certificados`, { method: 'POST', body: cuerpo });
+    const { enviada } = await pedir(`/api/metrologia/ordenes/${abierta.orden}/certificados`, { method: 'POST', body: cuerpo });
     await recargarCertificados();
+    if (enviada === false) throw new Error(SIN_ENVIO_ONEDRIVE);
   }));
   $('rCertificados').addEventListener('click', e => {
     const boton = e.target.closest('[data-quitar]');

@@ -50,6 +50,8 @@ function mostrarMensaje(texto, tipo = 'ok') {
   caja.hidden = !texto;
 }
 
+const SIN_ENVIO_ONEDRIVE = 'El archivo quedó guardado en el portal, pero no se pudo enviar a OneDrive. Para reintentarlo, elimínelo y súbalo otra vez.';
+
 // Ejecuta una accion con el boton bloqueado y muestra el error si falla
 async function conBoton(boton, accion) {
   boton.disabled = true;
