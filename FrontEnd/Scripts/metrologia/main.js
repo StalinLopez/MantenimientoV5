@@ -61,10 +61,10 @@ const notaNotificada = sap => sap?.fechaNotificada
   && `${estaCompletada(sap) ? 'Notificada' : 'Notificación parcial'} ${fechaCorta(sap.fechaNotificada)}`;
 
 function notasEstado(i) {
-  // Con varias ordenes hay que saber como va cada una
-  const deOrdenes = i.detalle.length > 1
-    ? i.detalle.map(d => [`${d.orden}: ${d.estado.texto}`, notaNotificada(d.sap)].filter(Boolean).join('. '))
-    : i.detalle.map(d => notaNotificada(d.sap));
+  // Con varias ordenes en distinto estado hay que saber como va cada una
+  const distintas = i.detalle.some(d => d.estado !== i.detalle[0].estado);
+  const deOrdenes = distintas ? i.detalle.map(d => `${d.orden}: ${d.estado.texto}`)
+    : [...new Set(i.detalle.map(d => notaNotificada(d.sap)))];
   return [
     ...deOrdenes,
     i.tarde && 'Fuera de plazo',
