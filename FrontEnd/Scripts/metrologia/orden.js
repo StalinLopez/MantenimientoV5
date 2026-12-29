@@ -7,10 +7,10 @@ const numeroOrden = new URLSearchParams(location.search).get('orden') || '';
 // Las ordenes sin plan no vienen en la consulta de preventivas
 const traerTodasLasOrdenes = async () => (await pedirConCache('/api/ordenes/consultar')).data;
 
-function pintarPuntos(o, explicacion) {
+function pintarPuntos(o, explicacion, trabajo) {
   $('resultadoOrden').innerHTML = pildora(explicacion.general);
   $('noExigida').hidden = o.exigida;
-  $('listaPuntos').innerHTML = explicacion.puntos.map(p => `<li>
+  $('listaPuntos').innerHTML = [...explicacion.puntos, ...trabajo].map(p => `<li>
     <div class="criterio-titulo"><strong>${p.nombre}</strong>${pildora(p.resultado)}</div>
     <p class="nota">${esc(p.texto)}</p>
     ${p.id === 'certificado' ? o.certificados.map(c =>
@@ -38,7 +38,9 @@ iniciarPagina(async () => {
     pedir('/api/metrologia/consultar'),
     cargarOrden(numeroOrden, Almacen.parametros())
   ]);
-  const orden = metrologia.data.find(o => o.orden === numeroOrden);
+  const tolerancia = metrologia.toleranciaDias;
+  const hoy = hoyLocal();
+  const [orden] = conEstado(metrologia.data.filter(o => o.orden === numeroOrden), tolerancia, hoy);
   if (!orden) throw new Error(`La orden ${numeroOrden} no es de metrología o ya no está en IW39.`);
 
   const datos = preventiva || await cargarOrden(numeroOrden, Almacen.parametros(), traerTodasLasOrdenes);
@@ -50,11 +52,7 @@ iniciarPagina(async () => {
   pintarMateriales(datos.fila);
   pintarProcedimientos(datos.fila);
   pintarNotificacion(datos.fila);
-  pintarPuntos(orden, explicarOrden(orden, {
-    tolerancia: metrologia.toleranciaDias,
-    hoy: hoyLocal(),
-    finTrabajo: datos.fila.notif.fin.slice(0, 10)
-  }));
+  pintarPuntos(orden, explicarOrden(orden, { tolerancia, hoy }), explicarTrabajo(datos.fila));
   pintarInstrumento(orden);
   mostrarMensaje('');
   $('cuerpoOrden').hidden = false;

@@ -73,11 +73,24 @@ WITH posiciones AS MATERIALIZED (
         WHERE plan = t.plan_mant_prev::text
           AND equipo IN ('', COALESCE(t.equipo::text, ''))
     ) p ON TRUE
+), avisadas AS (
+    -- Igual que WCM Preventivo: fin del trabajo y fecha en que se creo la
+    -- ultima notificacion, sin contar las anuladas ni canceladas
+    SELECT orden,
+           LEFT(MAX(fecha_fin_ejecucion::text), 10) AS fin_trabajo,
+           LEFT(MAX(creado_el::text), 10) AS fecha_notificada
+    FROM public.notificaciones
+    WHERE orden IN (SELECT orden FROM candidatas WHERE dice_metrologia OR dice_plan_01)
+      AND UPPER(TRIM(COALESCE(anulado::text, ''))) NOT IN ('X', '1', 'TRUE', 'SI', 'SÍ', 'S', 'Y')
+      AND UPPER(TRIM(COALESCE(confirmacion_cancelada::text, ''))) NOT IN ('X', '1', 'TRUE', 'SI', 'SÍ', 'S', 'Y')
+    GROUP BY orden
 )
 -- to_jsonb: si la tabla no tuviera la columna, queda en NULL
-SELECT t.*, to_jsonb(u) ->> 'desc_ubicacion_tecnica' AS desc_ubicacion
+SELECT t.*, to_jsonb(u) ->> 'desc_ubicacion_tecnica' AS desc_ubicacion,
+       a.orden IS NOT NULL AS notificada, a.fin_trabajo, a.fecha_notificada
 FROM candidatas t
 JOIN public.ordenes u ON u.orden = t.orden
+LEFT JOIN avisadas a ON a.orden = t.orden
 WHERE t.dice_metrologia OR t.dice_plan_01
 ORDER BY t.fecha_planificada, t.orden
 """
@@ -184,6 +197,7 @@ def armar_orden(orden, fila, instrumentos, revisiones, certificados):
     r = revisiones.get(orden["orden"], {})
     ubicacion = (fila["desc_ubicacion"] or "").strip()
     automatico = servicio_por_texto(ubicacion)
+    ejecutada = orden["estadoOrden"] in ("ORDEN CERRADA", "ORDEN NOTIFICADA")
     texto_fecha = lambda campo: r[campo].isoformat() if r.get(campo) else ""
 
     return dict(
@@ -195,10 +209,11 @@ def armar_orden(orden, fila, instrumentos, revisiones, certificados):
         responsable=orden["responsable"],
         statusSAP=orden["statusSAP"],
         fechaPlan=orden["fechaPlanilla"],
-        fechaReal=orden["fechaFin"],
-        dias=orden["dias"],
+        fechaReal=fila["fin_trabajo"] or (orden["fechaFin"] if ejecutada else ""),
+        fechaNotificada=fila["fecha_notificada"] or "",
+        ejecutada=ejecutada or bool(fila["fin_trabajo"]),
+        notificada=fila["notificada"],
         estadoOrden=orden["estadoOrden"],
-        estadoTiempo=orden["estadoTiempo"],
         exigida=fila["dice_plan_01"],   # PLAN 01xx
         instrumento=clave,
         ubicacion=ubicacion,

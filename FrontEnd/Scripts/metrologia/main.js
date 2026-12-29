@@ -15,8 +15,9 @@ const delPeriodo = () => ordenes.filter(o => filtroFecha.acepta(o.fechaPlan));
 
 async function cargar() {
   const json = await pedir('/api/metrologia/consultar');
-  ordenes = json.data.filter(o => o.exigida);
-  otras = json.data.filter(o => !o.exigida);
+  const todas = conEstado(json.data, json.toleranciaDias, hoyLocal());
+  ordenes = todas.filter(o => o.exigida);
+  otras = todas.filter(o => !o.exigida);
   toleranciaDias = json.toleranciaDias;
   sinTablas = json.sinTablas;
   $('avisoTablas').hidden = !sinTablas;
@@ -30,15 +31,18 @@ function pintar() {
   const r = evaluarMetrologia(lista);
 
   $('kTotal').textContent = numero(r.total);
-  $('kPendientes').textContent = r.pendientes ? `${numero(r.pendientes)} por ejecutar, aún en plazo` : 'Ninguna por ejecutar';
+  $('kPendientes').textContent = r.pendientes ? `${numero(r.pendientes)} aún en plazo` : 'Ninguna pendiente en plazo';
   $('kCumplimiento').textContent = r.cumplimiento == null ? '—' : `${numero(Math.floor(r.cumplimiento * 1000) / 10, 1)} %`;
   $('kEnFecha').textContent = r.exigibles
-    ? `${r.enFecha} de ${r.exigibles}, con tolerancia de ${plural(toleranciaDias, 'día', 'días')}`
+    ? `${r.enFecha} de ${r.exigibles}, con ${plural(toleranciaDias, 'día', 'días')} para ejecutar y notificar`
     : 'Aún no hay calibraciones que evaluar';
   $('kFuera').textContent = numero(r.exigibles - r.enFecha);
   $('kFueraDetalle').textContent = [
-    `${r.tarde} tarde`, plural(r.vencidas, 'vencida', 'vencidas'),
-    r.sinFecha && `${r.sinFecha} sin fecha de cierre`].filter(Boolean).join(' · ');
+    r.tarde && `${plural(r.tarde, 'ejecutada', 'ejecutadas')} tarde`,
+    r.notificadasTarde && `${plural(r.notificadasTarde, 'notificada', 'notificadas')} tarde`,
+    r.sinNotificar && `${r.sinNotificar} sin notificar`,
+    r.vencidas && plural(r.vencidas, 'vencida', 'vencidas'),
+    r.sinFecha && `${r.sinFecha} sin alguna fecha`].filter(Boolean).join(' · ');
 
   pintarEvidencias(r);
   pintarServicios(lista);
@@ -114,7 +118,7 @@ function pintarOrdenes() {
     <td>${porServicio(o)}<small>${esc(o.ubicacion)}</small></td>
     <td>${TIPOS_CALIBRACION[o.calibracion] || 'Sin asignar'}${o.patron ? '<small>Patrón</small>' : ''}</td>
     <td>${fechaCorta(o.fechaPlan)}</td>
-    <td>${fechaCorta(o.fechaReal)}${o.dias > 0 ? `<small>${plural(o.dias, 'día', 'días')} después</small>` : ''}</td>
+    <td>${fechaCorta(o.fechaReal)}${o.fechaNotificada ? `<small>Notificada ${fechaCorta(o.fechaNotificada)}</small>` : ''}</td>
     <td>${pildora(estadoDe(o))}</td>
     <td>${pildoraCertificado(o)}</td>
     <td><div class="acciones-fila">
