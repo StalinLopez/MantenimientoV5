@@ -145,7 +145,8 @@ Qué órdenes entran en el mes:
     Si las actividades suman 0 horas, no cumple: la orden no tiene tiempo
     planificado.
     Pide comprobarlo si la orden no tiene actividades en IW49N, si aún no hay
-    horas notificadas o si la unidad no se puede convertir.
+    horas notificadas, si alguna actividad está en días (falta definir cuántas
+    horas de trabajo tiene un día) o si tiene duración sin unidad.
 
 4.6 Costo calculado de materiales
     Cantidad neta = salidas (261) - devoluciones (262)
@@ -183,10 +184,12 @@ Qué órdenes entran en el mes:
     Tiempo de paro: se usa el estado de la instalación de la orden (IW39).
       1    no necesita paro. Cumple
       0    necesita paro. El tiempo de paro es la suma de "Duración normal" de
-           las actividades de la orden en IW49N, en horas (ver 4.5)
+           las actividades de la orden en IW49N, en horas (ver 4.5).
+           Una actividad en días (DÍA) cuenta como 24 horas por día
     Con estado 0 cumple si la suma es mayor que cero, y no cumple si es cero.
     Pide comprobarlo si la orden no trae el estado, si no tiene actividades en
-    IW49N o si la unidad no se puede convertir.
+    IW49N o si alguna tiene duración sin unidad. Sin unidad y con duración 0
+    suma 0 horas.
 
     Instrucciones clave: son los procedimientos de la orden, es decir, el
     texto breve de cada actividad en IW49N. Cumple si hay al menos uno con

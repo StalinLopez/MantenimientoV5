@@ -32,6 +32,9 @@ const PARAMETROS_DEFECTO = {
 // Estado de la instalacion en IW39 -> el equipo necesita paro
 const NECESITA_PARO = { 0: true, 1: false };
 
+// Una actividad de 1 dia en IW49N = 24 horas de paro
+const HORAS_PARO_POR_DIA = 24;
+
 
 // Clases de actividad PM autonomas
 const ACTIVIDADES_AUTONOMAS = ['100', '101', '102'];
@@ -180,15 +183,16 @@ const TEXTO_SALIDAS = {
 const REVISAR_HORAS = 'Se recomienda revisar las horas de trabajo.';
 
 // plan = total de horas de las actividades de la orden en IW49N:
-//   { actividades, horas, sinConvertir, conTexto }, o null si no se pudo consultar
+//   { actividades, horas, dias, sinConvertir, conTexto }, o null si no se pudo consultar
+// Los dias no estan incluidos en las horas
 // Devuelve el tiempo como texto y, si no se puede usar, que falta
 function tiempoPlanificado(plan) {
   if (!plan) return { tiempo: 'sin dato', falta: 'No se pudo consultar IW49N.' };
   if (!plan.actividades) return { tiempo: 'sin dato', falta: 'La orden no tiene actividades cargadas de IW49N.' };
   if (plan.sinConvertir) return {
     tiempo: 'sin dato',
-    falta: `La unidad de duración de ${plural(plan.sinConvertir, 'actividad', 'actividades')} no se puede pasar a horas.`,
-    motivo: 'La unidad de duración de alguna actividad no se puede pasar a horas.'
+    falta: `Hay ${plural(plan.sinConvertir, 'actividad', 'actividades')} con duración, pero sin una unidad de tiempo válida en IW49N.`,
+    motivo: 'Alguna actividad tiene duración, pero no una unidad de tiempo válida en IW49N.'
   };
   return { tiempo: `${conComa(plan.horas)} h (${plural(plan.actividades, 'actividad', 'actividades')} en IW49N)` };
 }
@@ -214,15 +218,23 @@ function evaluarParo(estado, plan) {
     'El estado de la instalación en IW39 no es 0 ni 1.'];
   if (!NECESITA_PARO[estado]) return ['cumple', `${dato}, no necesita paro.`];
 
-  const { tiempo, falta, motivo = falta } = tiempoPlanificado(plan);
-  const texto = `${dato}, necesita paro. Tiempo de paro: ${tiempo}.`;
+  const dias = plan?.dias || 0;
+  const horas = plan && redondear(plan.horas + dias * HORAS_PARO_POR_DIA);
+  const { tiempo, falta, motivo = falta } = tiempoPlanificado(plan && { ...plan, horas });
+  const texto = `${dato}, necesita paro. Tiempo de paro: ${tiempo}.${dias && !falta ? ` Cada día cuenta como ${HORAS_PARO_POR_DIA} horas.` : ''}`;
   if (falta) return ['revisar', `${texto} ${falta}`, `Necesita paro. ${motivo}`];
-  return plan.horas ? ['cumple', texto]
+  return horas ? ['cumple', texto]
     : ['no', `${texto} La orden no tiene tiempo de paro planificado. ${REVISAR_HORAS}`, `Necesita paro. ${SIN_TIEMPO_PLAN}`];
 }
 
 // El texto siempre muestra las horas planificadas y las notificadas
 function evaluarHoras(plan, notificadas, tolerancia) {
+  // Un dia de paro no es un dia de trabajo: falta acordar cuantas horas tiene
+  if (plan?.dias && !plan.sinConvertir) return ['revisar',
+    `Horas planificadas: ${conComa(plan.horas)} h y ${conComa(plan.dias)} ${plan.dias === 1 ? 'día' : 'días'} en IW49N. Horas notificadas: ${conComa(notificadas)} h. ` +
+    'Falta definir cuántas horas de trabajo tiene un día.',
+    'Hay actividades en días: falta definir cuántas horas de trabajo tiene un día.'];
+
   const { tiempo, falta, motivo } = tiempoPlanificado(plan);
   const texto = `Horas planificadas: ${tiempo}. Horas notificadas: ${conComa(notificadas)} h.`;
 

@@ -8,7 +8,7 @@ const API_BASE = 'https://mantenimiento-v5-five.vercel.app';
 const LIMITE_PAGINA = 2000;      // maximo que acepta el backend
 const CONSULTAS_A_LA_VEZ = 6;
 const MINUTOS_CACHE = 10;
-const NOMBRE_CACHE = 'wcm-sap-2';   // cambiar si cambia lo que devuelven las APIs
+const NOMBRE_CACHE = 'wcm-sap-3';   // cambiar si cambia lo que devuelven las APIs
 
 // Dias alrededor del mes en que se buscan sus notificaciones
 const DIAS_ANTES = 31;
@@ -86,7 +86,7 @@ async function traerActividades(orden) {
   }
 }
 
-const SIN_ACTIVIDADES = { actividades: 0, horas: 0, sinConvertir: 0, conTexto: 0 };
+const SIN_ACTIVIDADES = { actividades: 0, horas: 0, dias: 0, sinConvertir: 0, conTexto: 0 };
 
 const traerOrdenes = async () => (await pedirConCache('/api/ordenes/consultar?preventivo=1')).data;
 
