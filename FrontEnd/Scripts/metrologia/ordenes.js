@@ -108,7 +108,7 @@ function pintarOrdenes() {
 
   const lista = base.filter(o => cumple(servicio, o.servicio) && cumple(calibracion, o.calibracion)
     && (!estado || estadoDe(o).id === estado)
-    && normalizar(`${o.orden} ${o.plan} ${o.descripcion} ${o.equipo} ${o.descripcionEquipo} ${o.ubicacion} ${o.proveedor}`).includes(texto));
+    && normalizar(`${o.orden} ${o.statusSAP} ${o.plan} ${o.descripcion} ${o.equipo} ${o.descripcionEquipo} ${o.ubicacion} ${o.proveedor}`).includes(texto));
 
   $('tablaOrdenes').innerHTML = lista.map(o => `<tr>
     <td class="fuerte">${enlaceOrden(o)}<small>${o.plan ? `Plan ${esc(o.plan)}` : 'Sin plan'}</small></td>
@@ -117,7 +117,7 @@ function pintarOrdenes() {
     <td>${TIPOS_CALIBRACION[o.calibracion] || 'Sin asignar'}${o.patron ? '<small>Patrón</small>' : ''}</td>
     <td>${fechaCorta(o.fechaPlan)}</td>
     <td>${fechaCorta(o.fechaReal)}${o.fechaNotificada ? `<small>Notificada ${fechaCorta(o.fechaNotificada)}</small>` : ''}</td>
-    <td>${pildora(estadoDe(o))}</td>
+    <td>${pildora(estadoDe(o))}${estatusSAP(o)}</td>
     <td>${pildoraCertificado(o)}</td>
     <td><div class="acciones-fila">
       <a class="btn btn-archivo enlace-boton" href="${rutaOrden(o)}" aria-label="Ver orden ${esc(o.orden)}">Ver orden</a>
@@ -241,6 +241,16 @@ function restaurarFiltros(guardados) {
 }
 
 
+// Desde el resumen de WCM Preventivo: las mismas ordenes que cuenta alli
+function abrirEnPeriodo(mes, dia) {
+  $('filtroMes').value = mes === 'todos' ? '' : mes;
+  if (dia) {
+    $('filtroDia').value = dia;
+    $('filtroDia').dispatchEvent(new Event('change'));
+  }
+}
+
+
 // ---------- Inicio ----------
 
 const opciones = (primera, valores) => `<option value="">${primera}</option>`
@@ -300,6 +310,7 @@ function prepararPagina() {
     const registrar = direccion.get('registrar');
     const guardados = JSON.parse(sessionStorage.getItem('metrologia-filtros'));
     if (guardados && (direccion.has('volver') || registrar)) restaurarFiltros(guardados);
+    else if (direccion.has('mes')) abrirEnPeriodo(direccion.get('mes'), direccion.get('dia'));
     history.replaceState(null, '', location.pathname);   // al recargar no se repite
 
     mostrarMensaje('');

@@ -17,6 +17,7 @@ function pintarCabecera(fila) {
     dato('Clase', esc([o.claseOrden, p?.clase_actividad_pm].filter(Boolean).join(' · '))) +
     dato('Puesto', esc(o.responsable)) +
     dato('Estado', esc(o.estadoOrden.replace('ORDEN ', ''))) +
+    dato('Estatus en SAP', esc(o.statusSAP || 'Sin dato')) +
     dato('Hoja de ruta', esc(fila.hojaRuta || '—')) +
     dato('Costo plan', dinero(o.costoPlan)) +
     dato('Costo real IW39', dinero(o.costoReal)) +

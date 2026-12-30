@@ -36,7 +36,7 @@ function pintar() {
   // El estado filtra solo la tabla: si filtrara los totales, siempre darian 0 o 100 %
   const base = calibraciones.filter(i => filtroFecha.acepta(i.fecha)
     && (!semana || claveSemana(i) === semana) && (!area || i.area === area)
-    && normalizar([i.orden, i.plan, i.codigo, i.tipo, i.maquina, i.observacion].join(' ')).includes(texto));
+    && normalizar([i.orden, i.sap?.statusSAP, i.plan, i.codigo, i.tipo, i.maquina, i.observacion].join(' ')).includes(texto));
 
   pintarTotales(base);
   pintarTabla(base.filter(i => !estado || (estado === 'difiere' ? i.difiere : i.estado.id === estado)), base.length);
@@ -82,7 +82,7 @@ function pintarTabla(lista, total) {
     <td class="corto">${fechaCorta(i.proxima)}</td>
     <td class="num">${i.realizado === true ? 1 : ''}</td>
     <td class="num">${i.realizado === false ? 1 : ''}</td>
-    <td class="corto fija">${pildora(i.estado)}${notasEstado(i)}</td>
+    <td class="corto fija">${pildora(i.estado)}${i.sap ? estatusSAP(i.sap) : ''}${notasEstado(i)}</td>
   </tr>`).join('') || '<tr><td colspan="14">No hay calibraciones con estos filtros.</td></tr>';
   const sinFecha = calibraciones.filter(i => !i.fecha).length;
   $('piePlan').textContent = `${numero(lista.length)} de ${plural(total, 'calibración', 'calibraciones')} del período`
