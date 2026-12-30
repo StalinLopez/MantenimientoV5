@@ -37,6 +37,9 @@ const RESULTADOS = {
 
 const TIPOS_EVIDENCIA = { ANTES: 'Foto antes', DESPUES: 'Foto después', PDA: 'PDA' };
 
+// Estatus de sistema de IW39, tal como viene de SAP ("CTEC NOTI IMPR")
+const estatusSAP = o => `<small class="estatus-sap">SAP: ${esc(o.statusSAP || 'sin dato')}</small>`;
+
 const pildora = ({ clase, texto }) => `<span class="pildora ${clase}">${texto}</span>`;
 
 

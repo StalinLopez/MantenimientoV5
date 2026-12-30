@@ -140,6 +140,7 @@ tfoot td { border-top: 1px solid var(--borde-campo); font-weight: 600; }
 .pildora.bajo { background: var(--rojo-claro); color: var(--rojo); }
 .pildora.info { background: #dceefb; color: #1560b5; }
 .pildora.estado { border-radius: 5px; }
+.estatus-sap { max-width: 150px; margin-top: 4px; }
 .pildora + small { margin-top: 4px; }
 
 /* ---------- Motivos de una característica ---------- */

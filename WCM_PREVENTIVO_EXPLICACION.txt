@@ -30,6 +30,8 @@ RESUMEN (index.html)
     autónomo y en Metrología.
   - Tabla con las características del checklist: lo que dice SAP junto a lo
     que marcó la revisión. Al pulsar un número se abren sus órdenes.
+    Lo que dice SAP cuenta todas las preventivas del período; lo que marcó la
+    revisión, solo las órdenes de la muestra.
   - Avance por línea, acciones de mejora y reporte del período.
 
 ÓRDENES POR VERIFICAR (ordenes.html)
@@ -38,6 +40,8 @@ RESUMEN (index.html)
     hay por cada motivo y el motivo de cada orden. Al pulsar un motivo se ven
     solo las suyas. Los filtros de mes, día, línea y demás se aplican sobre
     esas órdenes. "Ver todas las órdenes" vuelve a la lista completa.
+  - Cada orden muestra su estatus de SAP (IW39) debajo del estado del portal.
+    También se ve en el detalle, en Metrología y en el archivo exportado.
   - Selección de la muestra y exportación a un archivo CSV que abre en Excel.
 
 DETALLE DE LA ORDEN (orden.html)

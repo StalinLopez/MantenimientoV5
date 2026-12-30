@@ -37,7 +37,8 @@ function pintarIndicadores() {
   const preventivas = filas.filter(f => !f.autonoma);
 
   const enlace = document.createElement('a');
-  enlace.href = '../metrologia/ordenes.html';
+  enlace.href = '../metrologia/ordenes.html'
+    + (enMetrologia ? `?${new URLSearchParams({ mes: periodo.mes, dia: periodo.dia })}` : '');
   enlace.textContent = 'Metrología';
   pintarEstados(preventivas, ['Preventivas. Además hay '
     + `${numero(filas.length - preventivas.length)} de mantenimiento autónomo y ${numero(enMetrologia)} en `, enlace]);
@@ -57,19 +58,18 @@ function enlaceOrdenes(cantidad, filtro) {
 }
 
 function pintarCriterios() {
-  // Lo que dice SAP se cuenta en la muestra; sin muestra, en todo el mes
-  const enMuestra = revisiones.map(r => filaPorOrden.get(r.orden)).filter(Boolean);
-  const base = enMuestra.length ? enMuestra : filas.filter(f => !f.autonoma);
-  $('baseCriterios').textContent = enMuestra.length
-    ? 'Sugerencias de SAP sobre las órdenes de la muestra'
-    : 'Sin muestra: sugerencias de SAP sobre todas las preventivas del período';
+  // Lo que dice SAP se cuenta en todas las preventivas, igual que "Total órdenes";
+  // lo que marco la revision, solo en la muestra
+  const base = filas.filter(f => !f.autonoma);
+  $('baseCriterios').textContent = `SAP: ${plural(base.length, 'orden preventiva', 'órdenes preventivas')} del período · Revisión: `
+    + (revisiones.length ? plural(revisiones.length, 'orden de la muestra', 'órdenes de la muestra') : 'aún sin muestra');
 
   let fase = '';
   $('tablaCriterios').innerHTML = CRITERIOS.map(c => {
     const sap = { cumple: 0, no: 0, na: 0, revisar: 0 };
     for (const f of base) sap[f.criterios[c.id].sugerencia]++;
     const m = contarMarcas(c.id);
-    const deSap = valor => enlaceOrdenes(sap[valor], { criterio: c.id, sap: valor, ...(enMuestra.length && { muestra: 1 }) });
+    const deSap = valor => enlaceOrdenes(sap[valor], { criterio: c.id, sap: valor });
     const deMarca = valor => enlaceOrdenes(m[valor], { criterio: c.id, marca: valor });
     const titulo = c.fase === fase ? '' : `<tr class="fase"><th colspan="9" scope="rowgroup">${fase = c.fase}</th></tr>`;
     return `${titulo}<tr>
@@ -83,7 +83,7 @@ function pintarCriterios() {
 function pintarLineas() {
   const porOrden = new Map(revisiones.map(r => [r.orden, r]));
   const lineas = [...agrupar(filas.filter(f => !f.autonoma || porOrden.has(f.orden.orden)), f => f.linea)].map(([linea, lista]) => ({
-    linea, total: lista.length, ...resumenRevisiones(lista.map(f => porOrden.get(f.orden.orden)).filter(Boolean))
+    linea, total: lista.filter(f => !f.autonoma).length, ...resumenRevisiones(lista.map(f => porOrden.get(f.orden.orden)).filter(Boolean))
   })).sort((a, b) => b.muestra - a.muestra || b.total - a.total);
 
   $('tablaLineas').innerHTML = lineas.map(l => `<tr>
@@ -123,7 +123,8 @@ async function generarReporte() {
 
     return `<section class="reporte-orden">
       <h2>Orden ${rev.orden} · ${RESULTADOS[resultadoRevision(rev).estado].texto}</h2>
-      ${f ? `<p>${esc(f.orden.descripcion)}. ${esc(f.orden.descripcionEquipo)}, ${esc(f.linea)}</p>` : ''}
+      ${f ? `<p>${esc(f.orden.descripcion)}. ${esc(f.orden.descripcionEquipo)}, ${esc(f.linea)}</p>
+        <p>Estatus en SAP: ${esc(f.orden.statusSAP || 'sin dato')}</p>` : ''}
       <table><thead><tr><th>Característica</th><th>Resultado</th><th>Dato de SAP</th><th>Observación</th></tr></thead><tbody>
       ${CRITERIOS.map(c => `<tr><td>${c.nombre}</td><td>${MARCA[rev.marcas[c.id]] || 'Sin marcar'}</td>
         <td>${f ? esc(f.criterios[c.id].texto) : ''}</td><td>${esc(rev.observaciones[c.id] || '')}</td></tr>`).join('')}

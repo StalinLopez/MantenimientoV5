@@ -88,7 +88,7 @@ function filtrar() {
         || (revision === 'muestra' && estado !== 'fuera')
         || (revision === 'pendiente' && estado === 'pendiente')
         || (revision === 'revisada' && (estado === 'cumple' || estado === 'no')))
-      && (!buscar || normalizar([o.orden, o.descripcion, o.descripcionEquipo, o.equipo, f.linea, f.posicion?.ubicacion_tecnica].join(' ')).includes(buscar))
+      && (!buscar || normalizar([o.orden, o.statusSAP, o.descripcion, o.descripcionEquipo, o.equipo, f.linea, f.posicion?.ubicacion_tecnica].join(' ')).includes(buscar))
       && (!detalle || valorDetalle(f) === detalle.valor);
   });
   pintarDetalle(coinciden);
@@ -107,11 +107,11 @@ function leerDetalle() {
   const valor = url.get(tipo);
   if (!criterio || !Object.hasOwn(NOMBRES_DETALLE[tipo], valor)) return;
 
-  detalle = { criterio, tipo, valor, motivo: '', deMuestra: tipo === 'marca' || url.has('muestra') };
+  detalle = { criterio, tipo, valor, motivo: '', deMuestra: tipo === 'marca' };
   filtrosIniciales();
 }
 
-// El resumen cuenta la muestra completa, o solo las preventivas si no hay muestra
+// El resumen cuenta las marcas en toda la muestra y lo que dice SAP en todas las preventivas
 function filtrosIniciales() {
   $('filtroTipo').value = detalle?.deMuestra ? '' : 'preventivo';
   document.querySelector(`input[name="revision"][value="${detalle?.deMuestra ? 'muestra' : ''}"]`).checked = true;
@@ -187,7 +187,7 @@ function filaHtml(f) {
     <td><input type="checkbox" data-orden="${o.orden}" ${revision ? 'checked' : ''} aria-label="Incluir la orden ${o.orden} en la muestra"></td>
     <td><a href="orden.html?orden=${o.orden}">${o.orden}</a><small>${esc(o.responsable)}</small></td>
     <td class="equipo">${esc(o.descripcionEquipo || o.equipo)}<small>${esc(f.linea)}</small><small>${esc(o.descripcion)}</small></td>
-    <td><span class="pildora estado">${esc(o.estadoOrden.replace('ORDEN ', ''))}</span></td>
+    <td><span class="pildora estado">${esc(o.estadoOrden.replace('ORDEN ', ''))}</span>${estatusSAP(o)}</td>
     <td>${fechaCorta(o.fechaPlanilla)}<small>Ejec. ${fechaCorta(f.fin)}</small></td>
     <td class="num">${f.notif.horas ? numero(f.notif.horas, 1) : '—'}</td>
     <td class="num">${numero(o.costoReal, 2)}</td>
@@ -290,13 +290,13 @@ function exportar() {
   // Un texto que empieza con = + - @ Excel lo ejecutaria como formula
   const texto = v => `"${String(v ?? '').replace(/^(?=[=+\-@\t])/, "'").replace(/"/g, '""')}"`;
 
-  const titulos = ['Orden', 'Descripción', 'Equipo', 'Línea', 'Puesto', 'Estado', 'Fecha plan', 'Ejecución', 'Días de diferencia', 'Horas',
+  const titulos = ['Orden', 'Descripción', 'Equipo', 'Línea', 'Puesto', 'Estado', 'Estatus SAP', 'Fecha plan', 'Ejecución', 'Días de diferencia', 'Horas',
     'Costo plan IW39', 'Costo real IW39', 'Costo calculado', 'Revisión', 'Revisado por', 'Acción de mejora', ...CRITERIOS.flatMap(c => [`${c.nombre}: marca`, `${c.nombre}: SAP`])];
 
   const lineas = vista.map(f => {
     const o = f.orden;
     const r = revisiones.get(o.orden);
-    return [texto(o.orden), texto(o.descripcion), texto(o.descripcionEquipo), texto(f.linea), texto(o.responsable), texto(o.estadoOrden),
+    return [texto(o.orden), texto(o.descripcion), texto(o.descripcionEquipo), texto(f.linea), texto(o.responsable), texto(o.estadoOrden), texto(o.statusSAP),
       fechaCorta(o.fechaPlanilla), fechaCorta(f.fin), f.dias ?? '', decimal(f.notif.horas), decimal(o.costoPlan), decimal(o.costoReal),
       decimal(f.materiales.costo), RESULTADOS[resultadoRevision(r).estado].texto, texto(r?.revisor), texto(r?.accionMejora),
       ...CRITERIOS.flatMap(c => [{ cumple: 'Cumple', no: 'No cumple', na: 'No aplica' }[r?.marcas[c.id]] || '', texto(f.criterios[c.id].texto)])
